@@ -139,7 +139,7 @@ export function ExportPanel({
       <Dialog open={done !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Your carousel is ready to post</DialogTitle>
+            <DialogTitle>Ready to post</DialogTitle>
             <DialogDescription>
               {done?.count} PNGs at {done?.width} by {done?.height}, in{" "}
               <span className="font-medium">{done?.filename}</span>.
@@ -173,8 +173,7 @@ export function ExportPanel({
             ) : (
               <>
                 <p className="text-muted-foreground text-sm">
-                  The slides carry the argument. Compose can write the caption that sets it up, from
-                  the same content and your brand voice.
+                  Written from the same content, in your brand voice.
                 </p>
                 <div>
                   <Button size="sm" disabled={captionPending} onClick={writeCaption}>

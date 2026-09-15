@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/**
+ * One face across the whole product, set at weight and negative tracking where a
+ * heading is wanted. A second display family would be decoration: at this craft
+ * level the hierarchy comes from size, weight and space, not from a new voice.
+ */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -14,28 +20,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/**
- * The display face, used on headings, the wordmark and figures.
- *
- * It is already one of the five families a Brand Kit can pick, so the chrome
- * speaks the product's own typographic language. This copy comes from
- * next/font as a subset woff2 rather than the full TTF in public/fonts, which
- * exists for Satori and is an order of magnitude larger.
- */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
 export const metadata: Metadata = {
   title: {
     default: "Compose",
     template: "%s · Compose",
   },
-  description:
-    "Your personal AI content designer. Turn ideas, projects and lessons into on-brand Instagram posts.",
+  description: "Paste what you wrote. Get an Instagram carousel that looks like you.",
 };
+
+const contract = `<!--
+THESIS: Compose is a quiet workshop around loud work. The chrome spends nothing on
+itself so a user's slide is the only saturated thing on screen. Refuses the
+branded-shell approach where the app competes with its own output.
+OWN-WORLD: Warm dark first, at Notion and Attio craft. Warm near-black grounds,
+warm ink on the light edition, soft hairlines, generous space, 8px radii, Inter at
+600 with negative tracking. The primary action is the highest-contrast neutral,
+never a brand colour. Amber is the single chromatic token and is reserved for
+focus, the active route and links.
+STORY: Someone who writes but cannot design sees real slides, re-inks them in one
+click, and signs up free.
+FIRST VIEWPORT: A dark band carrying the wordmark, one headline at display scale,
+one neutral action, and the real product beside it: three rendered slides plus a
+row of Brand Kits that re-render them live.
+FORM: Notion and Attio register, set by the user after the Overprint round was rejected.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->`;
 
 export default function RootLayout({
   children,
@@ -49,8 +58,11 @@ export default function RootLayout({
           element only, so real mismatches inside the app still surface. */}
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
+        className={`${inter.variable} ${geistMono.variable} antialiased`}
       >
+        {/* React only emits a comment through this door, and the contract has to
+            survive into the built markup to be auditable. */}
+        <div hidden dangerouslySetInnerHTML={{ __html: contract }} />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

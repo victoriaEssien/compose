@@ -6,15 +6,14 @@ import { cn } from "@/lib/utils";
 import { templateNames } from "@/templates/names";
 import type { EditableSlide } from "./editor-state";
 
-const thumbWidth = 56;
-
 /**
- * The post as a sequence, which is what a carousel actually is. Replaces a row
- * of numerals: you can see the arc, and drag a slide to a new position rather
- * than stepping it one place per round trip.
+ * The post as one unbroken row of steps, which is what a carousel is.
  *
- * Dragging is an accelerator, never the only way. Move earlier and Move later
- * stay in the editor for keyboard and screen reader use.
+ * The row scales instead of wrapping: a nine-slide post and a three-slide post
+ * are the same shape at different sizes, so the arc stays readable and the
+ * position light always means the same thing. Dragging is an accelerator, never
+ * the only way; Move earlier and Move later stay in the editor for keyboard and
+ * screen reader use.
  */
 export function SlideFilmstrip({
   slides,
@@ -38,6 +37,8 @@ export function SlideFilmstrip({
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
 
+  // The row owns a fixed width and divides it, rather than growing past the edge.
+  const thumbWidth = Math.round(Math.max(34, Math.min(62, 460 / slides.length)));
   const scale = thumbWidth / slideWidth;
 
   function drop(at: number) {
@@ -47,9 +48,9 @@ export function SlideFilmstrip({
   }
 
   return (
-    <ol className="flex max-w-full flex-wrap items-end justify-center gap-2">
+    <ol className="flex max-w-full items-end justify-center gap-1.5 overflow-x-auto pb-1">
       {slides.map((row, at) => (
-        <li key={row.id}>
+        <li key={row.id} className="shrink-0">
           <button
             type="button"
             draggable={!disabled && slides.length > 1}
@@ -72,14 +73,16 @@ export function SlideFilmstrip({
             aria-current={at === index ? "true" : undefined}
             title={`Slide ${at + 1}: ${templateNames[row.template]}`}
             className={cn(
-              "focus-visible:ring-ring block cursor-pointer rounded-md p-1 transition-[opacity,box-shadow] focus-visible:ring-2 focus-visible:outline-none",
-              at === index ? "ring-foreground ring-2" : "opacity-60 hover:opacity-100",
-              dragging === at && "opacity-30",
-              over === at && dragging !== at && "ring-muted-foreground ring-2",
+              "focus-visible:ring-ring group block cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none",
+              dragging === at && "opacity-25",
             )}
           >
             <span
-              className="block overflow-hidden rounded-sm border"
+              className={cn(
+                "block overflow-hidden rounded-md border transition-colors",
+                at === index ? "border-foreground/45" : "border-border",
+                over === at && dragging !== at && "border-tone",
+              )}
               style={{ width: thumbWidth, height: Math.round(slideHeight * scale) }}
             >
               <span
@@ -94,7 +97,19 @@ export function SlideFilmstrip({
                 {thumbs[at]}
               </span>
             </span>
-            <span className="text-muted-foreground mt-1 block text-center text-[10px] tabular-nums">
+
+            {/* The position light: which step is running, lit rather than implied. */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "mt-1.5 block h-0.75 rounded-full transition-colors",
+                at === index ? "bg-foreground" : "bg-border group-hover:bg-muted-foreground/50",
+              )}
+            />
+            <span
+              className="text-muted-foreground mt-1 block text-center text-[10px]"
+              data-numeric
+            >
               {at + 1}
             </span>
           </button>

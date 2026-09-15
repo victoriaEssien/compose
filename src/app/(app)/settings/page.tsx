@@ -17,8 +17,8 @@ export default async function Page() {
   return (
     <>
       <PageHeader
-        title="Account settings"
-        description="You and your sign-in. Everything about how your posts look lives in the Brand Kit."
+        title="Account"
+        description="How your posts look lives in the Brand Kit."
       />
 
       <div className="mt-8 grid gap-5">

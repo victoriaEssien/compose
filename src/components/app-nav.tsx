@@ -34,13 +34,15 @@ export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none",
+              "focus-visible:ring-ring relative flex items-center gap-2.5 rounded-md px-2.5 py-[0.4375rem] text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none",
               active
-                ? "bg-card text-foreground shadow-card font-medium"
+                ? "bg-accent text-foreground font-medium"
                 : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
             )}
           >
-            <Icon className={cn("size-4 shrink-0", active ? "text-primary" : "opacity-70")} />
+            <Icon
+              className={cn("size-4 shrink-0", active ? "text-tone" : "text-muted-foreground")}
+            />
             {label}
           </Link>
         );

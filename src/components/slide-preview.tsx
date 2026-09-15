@@ -8,6 +8,11 @@ import type { BrandKit } from "@/types/brand";
 /**
  * The same element Satori draws, scaled down with a transform. The @font-face
  * rules in globals.css load the same TTFs, so the preview matches the export.
+ *
+ * The scale is computed here rather than in CSS: a container query unit cannot
+ * feed `scale()`, because dividing a length by a number is still a length. So
+ * callers pick a width per breakpoint and the wrapper refuses to exceed its
+ * column, which is what keeps a row of slides on a phone screen.
  */
 export async function SlidePreview({
   input,
@@ -33,7 +38,7 @@ export async function SlidePreview({
 
   return (
     <div
-      className={cn("overflow-hidden rounded-xl border", className)}
+      className={cn("max-w-full overflow-hidden rounded-xl border", className)}
       style={{ width, height: Math.round(size.height * scale) }}
     >
       <div

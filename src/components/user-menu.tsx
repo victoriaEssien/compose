@@ -26,9 +26,9 @@ const themes = [
 export type SessionUser = { name: string; email: string; image: string | null };
 
 /**
- * Who you are, and everything that is about you rather than about the work:
- * account settings, appearance, sign out. Keeping these out of the main nav is
- * what lets the nav be only the three places your posts live.
+ * Who you are, and everything about you rather than about the work. Keeping
+ * these out of the main nav is what lets the nav be only the three places your
+ * posts live.
  */
 export function UserMenu({ user }: { user: SessionUser }) {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="hover:bg-accent/60 focus-visible:ring-ring flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+      <DropdownMenuTrigger className="hover:bg-accent focus-visible:ring-ring flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
         <Avatar name={user.name} email={user.email} image={user.image} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{user.name || "Your account"}</span>
@@ -86,7 +86,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
             <Icon className="size-4" />
             {label}
             {mounted && theme === value && (
-              <span aria-hidden="true" className="bg-primary ml-auto size-1.5 rounded-full" />
+              <span aria-hidden="true" className="bg-tone ml-auto size-1.5 rounded-full" />
             )}
           </DropdownMenuItem>
         ))}

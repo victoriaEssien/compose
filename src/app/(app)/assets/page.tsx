@@ -15,7 +15,7 @@ export default async function Page() {
     <>
       <PageHeader
         title="Assets"
-        description="Screenshots, logos, avatars and illustrations you can reuse across posts."
+        description="Screenshots, logos and avatars you can reuse across posts."
       />
 
       <div className="mt-8">
@@ -28,7 +28,7 @@ export default async function Page() {
         ) : (
           <EmptyState
             title="No assets yet"
-            description="Upload a screenshot or a logo and it will be available in every post you create."
+            description="Anything you upload here is available in every post."
           />
         )}
       </div>

@@ -48,7 +48,7 @@ export function ProfileForm({
     <form onSubmit={onSubmit}>
       <SettingsCard
         title="Profile"
-        description="Your name and picture, shown in this app. Neither is drawn on your slides: the handle and avatar on a slide come from your Brand Kit."
+        description="Shown in this app only. Slides use your Brand Kit."
         footer={
           <Button type="submit" disabled={pending || !dirty || !name.trim()}>
             {pending ? "Saving..." : "Save profile"}
@@ -72,7 +72,7 @@ export function ProfileForm({
             id="profileImage"
             label="Picture"
             shape="circle"
-            hint="Pick one from your assets, or leave it and Compose uses your initials."
+            hint="Leave it empty to use your initials."
             assets={assets}
             value={image}
             onChange={setImage}

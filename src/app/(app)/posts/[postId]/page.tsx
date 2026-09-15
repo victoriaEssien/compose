@@ -63,7 +63,7 @@ export default async function Page({
       <nav aria-label="Breadcrumb" className="mb-5">
         <Link
           href="/dashboard"
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded-sm text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1 rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
           <ChevronLeft className="size-4" />
           Posts
@@ -72,18 +72,18 @@ export default async function Page({
 
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <p className="text-muted-foreground text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
-            {postTypeLabels[post.type]} · {slides.length} slides
-          </p>
-          <h1 className="font-display mt-2 text-[1.6rem] leading-tight font-semibold wrap-break-word sm:text-[1.875rem]">
+          <h1 className="display-lg text-[1.5rem] wrap-break-word sm:text-[1.875rem]">
             {post.title}
           </h1>
+          <p className="text-muted-foreground mt-2 text-[0.8125rem]" data-numeric>
+            {postTypeLabels[post.type]} · {slides.length} slides
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <PostStatusSelect postId={post.id} status={post.status} />
           {/* Two states of one setting, so they read as one control. */}
-          <div className="bg-muted flex items-center gap-0.5 rounded-lg p-0.5">
+          <div className="bg-muted flex items-center gap-0.5 rounded-md p-0.5">
             {(["carousel", "square"] as const).map((option) => (
               <Link
                 key={option}
@@ -95,7 +95,7 @@ export default async function Page({
                     : "Square format, 1080 by 1080"
                 }
                 className={cn(
-                  "focus-visible:ring-ring flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                  "focus-visible:ring-ring flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-[0.8125rem] transition-colors focus-visible:ring-2 focus-visible:outline-none",
                   option === format
                     ? "bg-card text-foreground shadow-card font-medium"
                     : "text-muted-foreground hover:text-foreground",

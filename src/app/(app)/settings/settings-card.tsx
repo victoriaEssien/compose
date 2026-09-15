@@ -22,7 +22,7 @@ export function SettingsCard({
     <section className={cn("bg-card shadow-card overflow-hidden rounded-xl border", className)}>
       <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-8">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-semibold">{title}</h2>
+          <h2 className="font-display text-[0.9375rem]">{title}</h2>
           {description && (
             <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed text-pretty">
               {description}
