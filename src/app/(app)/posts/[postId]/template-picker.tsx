@@ -75,7 +75,7 @@ export function TemplatePicker({
                 kind === value ? "border-foreground" : "hover:border-foreground/30",
               )}
             >
-              <span className="bg-muted relative block aspect-[4/5] overflow-hidden rounded-sm">
+              <span className="bg-muted relative block aspect-4/5 overflow-hidden rounded-lg">
                 {/* Cookie-authed route, so it cannot go through the optimizer. */}
                 <Image
                   src={`/api/templates/${kind}/png?format=${format}`}

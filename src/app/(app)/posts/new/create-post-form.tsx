@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -13,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { exampleContent, postTypeLabels, postTypes, toneLabels, tonePresets } from "@/types/post";
 import type { PostTypeRequest } from "@/types/post";
 
@@ -59,7 +60,7 @@ export function CreatePostForm() {
     setError(null);
 
     if (tooShort) {
-      setError("Give Compose a bit more to work with, at least a couple of sentences.");
+      setError("A couple more sentences and Compose has enough to work with.");
       return;
     }
 
@@ -129,65 +130,116 @@ export function CreatePostForm() {
     }
   }
 
+  /*
+   * While it runs, the composer is replaced rather than disabled in place. The
+   * wait is twenty seconds, and a greyed-out form full of your own text is a
+   * worse thing to look at than the work being done.
+   */
+  if (pending && stage) {
+    const current = stageOrder.indexOf(stage);
+
+    return (
+      <div className="bg-card shadow-card rounded-xl border p-6 sm:p-8">
+        <ol className="grid gap-3.5">
+          {stageOrder.map((step, at) => {
+            const state = at < current ? "done" : at === current ? "now" : "next";
+
+            return (
+              <li
+                key={step}
+                className={cn(
+                  "flex items-center gap-3 text-sm transition-colors",
+                  state === "next" ? "text-muted-foreground/45" : "text-foreground",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 shrink-0 rounded-full",
+                    state === "done" && "bg-foreground",
+                    state === "now" && "bg-tone animate-pulse",
+                    state === "next" && "bg-muted-foreground/35",
+                  )}
+                />
+                {stageCopy[step]}
+              </li>
+            );
+          })}
+        </ol>
+
+        <p aria-live="polite" className="sr-only">
+          {stageCopy[stage]}
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4 border-t pt-5">
+          <Button type="button" variant="outline" size="sm" onClick={cancel}>
+            Cancel
+          </Button>
+          <p className="text-muted-foreground text-xs text-pretty">
+            About twenty seconds. The draft saves itself, so you can close this tab.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6">
-      <div className="grid gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <Label htmlFor="content">What do you want to talk about?</Label>
+    <form onSubmit={onSubmit}>
+      {/*
+        One surface, divided by hairlines: the thing you are writing, the aside,
+        then the controls. Three bordered boxes stacked down a page made the one
+        field that matters look like the least important of the three.
+      */}
+      <div className="bg-card shadow-card focus-within:border-muted-foreground/40 overflow-hidden rounded-xl border transition-colors">
+        <div className="relative">
+          <Label htmlFor="content" className="sr-only">
+            What do you want to talk about?
+          </Label>
+          <Textarea
+            id="content"
+            rows={9}
+            autoFocus
+            placeholder="Paste anything you wrote. A debugging story, a project update, three things you learned. Rough is fine."
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+            aria-invalid={tooLong || undefined}
+            aria-describedby="contentCount"
+            required
+            className="min-h-52 resize-none rounded-none border-0 bg-transparent p-5 text-base leading-relaxed shadow-none focus-visible:ring-0 sm:p-6 md:text-base"
+          />
           {content.length === 0 && (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              disabled={pending}
+              className="absolute right-5 bottom-5 sm:right-6 sm:bottom-6"
               onClick={() => setContent(exampleContent)}
             >
               Try an example
             </Button>
           )}
         </div>
-        <Textarea
-          id="content"
-          rows={10}
-          placeholder="Paste your content here. A rough idea, a project update, or something you learned."
-          value={content}
-          onChange={(event) => setContent(event.target.value)}
-          disabled={pending}
-          aria-invalid={tooLong || undefined}
-          aria-describedby="contentCount"
-          required
-        />
-        <p
-          id="contentCount"
-          className={tooLong ? "text-destructive text-xs" : "text-muted-foreground text-xs"}
-        >
-          {tooLong
-            ? `${length - maxContent} characters over the ${maxContent} limit. Trim it down.`
-            : `${length} / ${maxContent} characters. Compose works best with a few sentences of detail.`}
-        </p>
-      </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="context">Anything else it should know?</Label>
-        <Textarea
-          id="context"
-          rows={3}
-          placeholder="Optional. Who this is for, what to emphasize, what to leave out."
-          value={context}
-          onChange={(event) => setContext(event.target.value)}
-          disabled={pending}
-        />
-      </div>
+        <div className="border-t">
+          <Label htmlFor="context" className="sr-only">
+            Anything else it should know?
+          </Label>
+          <Textarea
+            id="context"
+            rows={2}
+            placeholder="Anything else it should know? Who it is for, what to emphasise. Optional."
+            value={context}
+            onChange={(event) => setContext(event.target.value)}
+            className="min-h-14 resize-none rounded-none border-0 bg-transparent px-5 py-4 text-sm shadow-none focus-visible:ring-0 sm:px-6"
+          />
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="postType">Post type</Label>
-          <Select
-            value={postType}
-            onValueChange={(value) => setPostType(value as PostTypeRequest)}
-            disabled={pending}
-          >
-            <SelectTrigger id="postType" className="w-full">
+        <div className="bg-surface flex flex-wrap items-center gap-2 border-t px-4 py-3 sm:px-5">
+          <Label htmlFor="postType" className="sr-only">
+            Post type
+          </Label>
+          <Select value={postType} onValueChange={(value) => setPostType(value as PostTypeRequest)}>
+            <SelectTrigger id="postType" size="sm" className="w-auto min-w-32 bg-transparent">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -198,16 +250,15 @@ export function CreatePostForm() {
               ))}
             </SelectContent>
           </Select>
-        </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="tone">Tone</Label>
+          <Label htmlFor="tone" className="sr-only">
+            Tone
+          </Label>
           <Select
             value={tone}
             onValueChange={(value) => setTone(value as keyof typeof toneLabels)}
-            disabled={pending}
           >
-            <SelectTrigger id="tone" className="w-full">
+            <SelectTrigger id="tone" size="sm" className="w-auto min-w-32 bg-transparent">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -218,74 +269,29 @@ export function CreatePostForm() {
               ))}
             </SelectContent>
           </Select>
+
+          <span
+            id="contentCount"
+            data-numeric
+            className={cn(
+              "ml-auto text-xs tabular-nums",
+              tooLong ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {tooLong ? `${length - maxContent} over` : `${length} / ${maxContent}`}
+          </span>
+
+          <Button type="submit" disabled={tooShort || tooLong}>
+            Generate
+            <ArrowRight className="size-4" />
+          </Button>
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-destructive mt-4 text-sm">
           {error}
         </p>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending || tooShort || tooLong}>
-          {pending ? "Generating..." : "Generate"}
-        </Button>
-        {pending && (
-          <Button type="button" variant="ghost" onClick={cancel}>
-            Cancel
-          </Button>
-        )}
-      </div>
-
-      {pending && stage && (
-        <div className="grid gap-5 rounded-lg border p-5">
-          <ol className="grid gap-2">
-            {stageOrder.map((step, at) => {
-              const current = stageOrder.indexOf(stage);
-              const state = at < current ? "done" : at === current ? "now" : "next";
-
-              return (
-                <li
-                  key={step}
-                  className={
-                    state === "next"
-                      ? "text-muted-foreground/50 flex items-center gap-2.5 text-sm"
-                      : "flex items-center gap-2.5 text-sm"
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className={
-                      state === "done"
-                        ? "bg-foreground size-1.5 shrink-0 rounded-full"
-                        : state === "now"
-                          ? "bg-foreground size-1.5 shrink-0 animate-pulse rounded-full"
-                          : "bg-muted-foreground/40 size-1.5 shrink-0 rounded-full"
-                    }
-                  />
-                  {stageCopy[step]}
-                </li>
-              );
-            })}
-          </ol>
-
-          <p aria-live="polite" className="sr-only">
-            {stageCopy[stage]}
-          </p>
-
-          {/* The slide count is not known yet, but the shape of the result is. */}
-          <div aria-hidden="true" className="flex gap-2">
-            {[0, 1, 2].map((at) => (
-              <Skeleton key={at} className="aspect-[4/5] w-14 rounded-md" />
-            ))}
-          </div>
-
-          <p className="text-muted-foreground text-xs text-pretty">
-            Around twenty seconds in total. You can cancel, and the draft is saved as soon as it
-            exists, so closing this tab will not lose it.
-          </p>
-        </div>
       )}
     </form>
   );

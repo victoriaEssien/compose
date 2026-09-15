@@ -24,7 +24,7 @@ export function Appearance() {
   return (
     <SettingsCard
       title="Appearance"
-      description="Applies to this app only. Your slides always use the colours in your Brand Kit."
+      description="This app only. Slides use your Brand Kit."
     >
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Theme</legend>

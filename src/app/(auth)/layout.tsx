@@ -1,75 +1,52 @@
-import Link from "next/link";
-
 import { Logo } from "@/components/logo";
 import { SlidePreview } from "@/components/slide-preview";
 import { sampleSlides } from "@/templates/fixtures";
 import type { BrandKit } from "@/types/brand";
 
-/** The same demo identity the landing page uses, so the two pages agree. */
+/** The same demo identity the landing hero uses, so the two surfaces agree. */
 const demoKit: BrandKit = {
   name: "The Codebreaker",
   username: "@thecodebreaker",
   logoUrl: null,
   avatarUrl: null,
-  fonts: { primary: "Space Grotesk", secondary: "IBM Plex Sans" },
-  colors: { background: "#0B0B0F", text: "#F5F5F7", accent: "#6E56CF", muted: "#8A8A96" },
-  style: { radius: 16, card: "flat", illustration: "line", codeBlock: "dark" },
+  fonts: { primary: "Playfair Display", secondary: "IBM Plex Sans" },
+  colors: { background: "#FBFAF7", text: "#16150F", accent: "#B4432A", muted: "#6B675C" },
+  style: { radius: 4, card: "outlined", illustration: "line", codeBlock: "light" },
   voice: null,
 };
 
 /**
- * Sign-in and password reset share this. The panel on the left is not
- * decoration: it is a slide the renderer drew, which is the one claim the
- * product has to make before anyone will hand over an email address.
+ * Sign-in and password reset share this. The panel carries one real slide,
+ * because the only claim worth making before someone hands over an email
+ * address is the thing itself.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-2">
-      <aside className="bg-foreground text-background relative hidden flex-col justify-between overflow-hidden p-10 lg:flex">
-        <Link
-          href="/"
-          className="focus-visible:ring-background/60 w-fit rounded-md focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <Logo markClassName="text-background" />
-          <span className="sr-only">Compose home</span>
-        </Link>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <aside className="bg-ink text-ink-foreground hidden flex-col justify-between border-r p-12 lg:flex">
+        <Logo size="md" />
 
         <div className="flex justify-center py-8">
           <SlidePreview
-            input={{
-              content: sampleSlides.cover,
-              designConfig: null,
-              imageUrl: null,
-              index: 0,
-            }}
+            input={{ content: sampleSlides.cover, designConfig: null, imageUrl: null, index: 0 }}
             brand={demoKit}
             format="carousel"
             total={3}
             assetUrls={new Map()}
-            width={296}
-            className="shadow-pop border-white/10"
+            width={300}
+            className="shadow-pop rounded-lg border-0 ring-1 ring-white/15"
           />
         </div>
 
-        <div className="max-w-sm">
-          <p className="font-display text-xl leading-snug font-semibold text-balance">
-            You already wrote the post. Compose designs it.
-          </p>
-          <p className="text-background/60 mt-3 text-sm leading-relaxed text-pretty">
-            Paste a rough idea and get a branded carousel in minutes. The slide above was drawn by
-            the same renderer that produces the exported PNGs.
-          </p>
-        </div>
+        <p className="display-lg max-w-sm text-[1.75rem] text-balance">
+          Paste your notes. Post the carousel.
+        </p>
       </aside>
 
-      <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 sm:px-8">
-        <Link
-          href="/"
-          className="focus-visible:ring-ring mb-8 rounded-md focus-visible:ring-2 focus-visible:outline-none lg:hidden"
-        >
-          <Logo />
-          <span className="sr-only">Compose home</span>
-        </Link>
+      <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-12 sm:px-8">
+        <div className="mb-10 lg:hidden">
+          <Logo size="md" />
+        </div>
         {children}
       </main>
     </div>

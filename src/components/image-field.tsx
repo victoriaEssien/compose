@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import { AssetPicker } from "@/components/asset-picker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import type { AssetRow } from "@/server/db/schema";
@@ -13,11 +12,9 @@ import type { AssetRow } from "@/server/db/schema";
 /**
  * An image field that shows the image.
  *
- * This used to be a bare url input, so picking a logo from the asset library
- * filled the box with 90 characters of Blob URL and no picture: the one thing
- * the field exists to confirm was the one thing it would not show. The URL is
- * still reachable, because pasting one is a legitimate way to set this, but it
- * is behind a disclosure rather than in your face.
+ * Pictures come from the asset library and nowhere else. There used to be a
+ * paste-a-URL escape hatch beside it, which put 90 characters of Blob URL in a
+ * box where a picture belongs and gave the field a second way to be wrong.
  */
 export function ImageField({
   id,
@@ -37,7 +34,6 @@ export function ImageField({
   shape?: "square" | "circle";
   onChange: (value: string | null) => void;
 }) {
-  const [showUrl, setShowUrl] = useState(false);
   const [broken, setBroken] = useState(false);
 
   const well = cn(
@@ -70,67 +66,43 @@ export function ImageField({
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <AssetPicker
-              assets={assets}
-              onSelect={(asset) => {
-                setBroken(false);
-                onChange(asset.url);
-              }}
-              trigger={
-                <Button type="button" variant="outline" size="sm" id={id}>
-                  {value ? "Replace" : "Choose"}
-                </Button>
-              }
-            />
-            {value && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setBroken(false);
-                  onChange(null);
-                }}
-              >
-                <Trash2 className="size-3.5" />
-                Remove
+        <div className="flex flex-wrap items-center gap-2">
+          <AssetPicker
+            assets={assets}
+            onSelect={(asset) => {
+              setBroken(false);
+              onChange(asset.url);
+            }}
+            trigger={
+              <Button type="button" variant="outline" size="sm" id={id}>
+                {value ? "Replace" : "Choose"}
               </Button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowUrl((open) => !open)}
-            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring w-fit cursor-pointer rounded-sm text-left text-xs underline underline-offset-2 focus-visible:ring-2 focus-visible:outline-none"
-          >
-            {showUrl ? "Hide URL" : "Or paste a URL"}
-          </button>
+            }
+          />
+          {value && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setBroken(false);
+                onChange(null);
+              }}
+            >
+              <Trash2 className="size-3.5" />
+              Remove
+            </Button>
+          )}
         </div>
       </div>
 
       {broken && value && (
         <p role="status" className="text-destructive text-xs text-pretty">
-          That URL did not load as an image. It may have been deleted from your assets.
+          That image did not load. It may have been deleted from your assets.
         </p>
       )}
 
       {hint && !broken && <p className="text-muted-foreground text-xs text-pretty">{hint}</p>}
-
-      {showUrl && (
-        <Input
-          type="url"
-          aria-label={`${label} URL`}
-          placeholder="https://"
-          value={value ?? ""}
-          spellCheck={false}
-          onChange={(event) => {
-            setBroken(false);
-            onChange(event.target.value || null);
-          }}
-        />
-      )}
     </div>
   );
 }

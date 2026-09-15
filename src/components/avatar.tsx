@@ -36,7 +36,7 @@ export function Avatar({
       aria-hidden="true"
       className={cn(
         base,
-        "bg-primary/10 text-primary font-display flex items-center justify-center text-[0.6875rem] font-semibold",
+        "bg-accent text-muted-foreground flex items-center justify-center text-[0.6875rem] font-medium",
         className,
       )}
     >

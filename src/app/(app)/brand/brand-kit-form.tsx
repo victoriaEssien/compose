@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { Hint } from "@/components/hint";
 import { ImageField } from "@/components/image-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,17 +48,16 @@ function Section({
   children,
 }: {
   title: string;
+  /** Background, not instruction. Anything the user must act on stays inline. */
   hint?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-card shadow-card grid gap-4 rounded-xl border p-5">
-      <div>
-        <h2 className="font-display text-base font-semibold">{title}</h2>
-        {hint && (
-          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed text-pretty">{hint}</p>
-        )}
-      </div>
+    <section className="bg-card shadow-card grid gap-5 rounded-xl border p-5 sm:p-6">
+      <h2 className="font-display flex items-center gap-1.5 text-[0.9375rem]">
+        {title}
+        {hint && <Hint label={`About ${title.toLowerCase()}`}>{hint}</Hint>}
+      </h2>
       {children}
     </section>
   );
@@ -110,7 +110,7 @@ export function BrandKitForm({
       <div className="flex flex-col gap-5">
         <Section
           title="Identity"
-          hint="Your handle is drawn in the footer of every slide, so it ends up in every exported PNG."
+          hint="Your handle is printed in the footer of every slide, so it ends up in every file you export."
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
@@ -150,18 +150,18 @@ export function BrandKitForm({
           </div>
         </Section>
 
-        <Section title="Start from a look" hint="Sets the fonts, colors, radius and styles below.">
+        <Section title="Start from a look">
           <div className="grid gap-2 sm:grid-cols-2">
             {brandPresets.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset)}
-                className="hover:border-foreground/30 focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="hover:border-muted-foreground/40 hover:bg-accent/50 focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-md border"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-lg border"
                   style={{ backgroundColor: preset.colors.background }}
                 >
                   <span
@@ -180,7 +180,10 @@ export function BrandKitForm({
           </div>
         </Section>
 
-        <Section title="Type">
+        <Section
+          title="Type"
+          hint="Fixed list: these are the faces the renderer can draw into a PNG."
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             {(["primary", "secondary"] as const).map((slot) => (
               <div key={slot} className="grid gap-2">
@@ -206,9 +209,6 @@ export function BrandKitForm({
                 </Select>
               </div>
             ))}
-            <p className="text-muted-foreground text-xs sm:col-span-2">
-              Only these fonts can be rendered into a PNG, so the list is fixed.
-            </p>
           </div>
         </Section>
 
@@ -223,7 +223,7 @@ export function BrandKitForm({
                     aria-label={label + " color picker"}
                     value={kit.colors[key]}
                     onChange={(e) => set("colors", { ...kit.colors, [key]: e.target.value })}
-                    className="size-9 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
+                    className="size-9 shrink-0 cursor-pointer rounded-lg border bg-transparent p-1"
                   />
                   <Input
                     id={key}
@@ -243,8 +243,8 @@ export function BrandKitForm({
           </div>
           {unreadable && (
             <p id="contrastWarning" role="status" className="text-destructive text-xs text-pretty">
-              Text on background is {ratio?.toFixed(1)}:1. Below {readableContrast}:1 the copy on
-              your slides is hard to read, and at 1:1 it disappears.
+              Text on background is {ratio?.toFixed(1)}:1. Below {readableContrast}:1 your slides
+              are hard to read.
             </p>
           )}
         </Section>
@@ -331,7 +331,10 @@ export function BrandKitForm({
           </div>
         </Section>
 
-        <Section title="Voice">
+        <Section
+          title="Voice"
+          hint="Shapes how your hooks, slide copy and captions are written."
+        >
           <div className="grid gap-2">
             <Label htmlFor="voice">Brand voice</Label>
             <Textarea
@@ -341,17 +344,14 @@ export function BrandKitForm({
               value={kit.voice ?? ""}
               onChange={(e) => set("voice", e.target.value || null)}
             />
-            <p className="text-muted-foreground text-xs">
-              How the AI should write your hooks, slide copy and CTAs.
-            </p>
           </div>
         </Section>
 
         <div className="grid gap-3">
           {postCount > 0 && (
             <p className="text-muted-foreground text-xs text-pretty">
-              Saving restyles {postCount === 1 ? "your 1 post" : `all ${postCount} of your posts`},
-              including any you have already exported. The PNGs on your disk keep the old look.
+              Saving restyles {postCount === 1 ? "your post" : `all ${postCount} of your posts`}.
+              Files you already downloaded keep the old look.
             </p>
           )}
           <div className="flex items-center gap-3">
@@ -371,9 +371,7 @@ export function BrandKitForm({
       </div>
 
       <div className="lg:sticky lg:top-10 lg:self-start">
-        <p className="text-muted-foreground mb-3 text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
-          Preview
-        </p>
+        <p className="text-muted-foreground legend mb-3">Preview</p>
         <BrandPreview kit={kit} />
       </div>
     </form>

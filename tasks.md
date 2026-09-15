@@ -171,6 +171,44 @@ comment beside it.
 - [x] Landing page rebuilt: a fanned deck of real slides, and the same slide
       rendered in three Brand Kit presets.
 
+
+## Phase 11: full visual overhaul
+
+Phase 10's paper-and-indigo world read as timid: the branding felt like a
+suggestion, the landing page was flat, and most surfaces explained themselves in
+prose nobody asked for. A first attempt at a bolder world (risograph spot inks,
+an ultramarine rail, fluorescent pink) was rejected for being loud in a place
+that rewards quiet. The bar was then set explicitly: Notion and Attio craft,
+dark first.
+
+- [x] Product truth captured in `PRODUCT.md`, including the commercial facts the
+      marketing surface may never invent: free, no pricing, no social proof.
+- [x] Tokens rebuilt warm and dark first. Warm near-black grounds, warm ink on
+      the light edition, hairline borders, 8px radii. The primary action is the
+      highest-contrast neutral rather than a brand colour, and amber is the one
+      chromatic token, reserved for focus, the active route and links.
+- [x] Inter throughout, set at 600 with negative tracking for display sizes.
+      A second display family would have been decoration.
+- [x] New mark: two offset sheets, monochrome, so it holds at 16px, sits on any
+      ground and never competes with the user's own colours. The wordmark is
+      always a link, at a real size, on every screen.
+- [x] Landing page rebuilt: a dark band carrying one headline, one neutral
+      action, and the real product inside it. Picking a Brand Kit re-renders all
+      three slides live, because every slide on the page is a real render.
+- [x] Copy cull across every surface. Constraints that still need explaining moved
+      into `Hint`, a tooltip beside the control they belong to.
+- [x] New post rebuilt as one composer: a single card with the writing surface,
+      the optional aside and the controls on one footer rail, vertically centred
+      so the page is never a form floating in a void.
+- [x] The editor filmstrip is one unbroken step row that scales instead of
+      wrapping, with the current slide lit rather than the others dimmed.
+- [x] Dashboard is a contact sheet: the column width is fixed by the card, not by
+      how many posts exist.
+- [x] Paste-a-URL removed from `ImageField`. Logos and avatars come from the
+      asset library only. No migration needed: `logoUrl` and `avatarUrl` still
+      hold Blob URLs, they are just no longer typed by hand.
+- [x] `.impeccable/` gitignored; it is design-tooling scratch.
+
 ---
 
 ## Decisions to confirm

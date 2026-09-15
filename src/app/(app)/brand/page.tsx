@@ -23,13 +23,8 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        eyebrow={welcome ? "First things first" : undefined}
         title={welcome ? "Welcome to Compose" : "Brand Kit"}
-        description={
-          welcome
-            ? "Start here. Your handle is drawn on every slide and these fonts and colours shape every post, so a minute spent here is what makes the rest look like you."
-            : "Every post Compose generates follows these."
-        }
+        description={welcome ? "Set this up once. Every post follows it." : undefined}
       />
 
       <div className="mt-8">

@@ -42,7 +42,7 @@ export function SlideStage({
   return (
     <div ref={ref} className={cn("w-full", className)} style={{ maxWidth }}>
       <div
-        className="bg-muted overflow-hidden rounded-xl border"
+        className="bg-muted overflow-hidden rounded-lg border"
         style={{ height: Math.round(slideHeight * scale) }}
       >
         <div

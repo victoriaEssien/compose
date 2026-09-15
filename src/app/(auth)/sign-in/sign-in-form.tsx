@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -120,8 +120,7 @@ export function SignInForm() {
 
       {forgot && (
         <p className="text-muted-foreground text-sm">
-          We will send a link that lets you choose a new password. It works once and expires in an
-          hour.
+          We will email you a link to choose a new password.
         </p>
       )}
 
@@ -167,8 +166,7 @@ export function SignInForm() {
   return (
     <Card className="w-full">
       <CardHeader>
-        <h1 className="font-display text-xl leading-none font-semibold">{title}</h1>
-        <CardDescription>Compose turns your rough notes into on-brand posts.</CardDescription>
+        <h1 className="display-lg text-[1.5rem]">{title}</h1>
       </CardHeader>
       <CardContent>
         <Tabs value={mode} onValueChange={switchMode}>

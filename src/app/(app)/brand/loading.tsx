@@ -10,7 +10,7 @@ export default function Loading() {
             <Skeleton key={at} className="h-24 w-full rounded-lg" />
           ))}
         </div>
-        <Skeleton className="aspect-[4/5] w-full rounded-lg lg:w-[19rem]" />
+        <Skeleton className="aspect-4/5 w-full rounded-lg lg:w-[19rem]" />
       </div>
     </div>
   );

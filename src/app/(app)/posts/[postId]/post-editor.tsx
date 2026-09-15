@@ -379,14 +379,20 @@ export function PostEditor({
   const canTakeAsset = draft.template === "screenshot" || draft.template === "project";
   const matchedIcon = resolveIcon(draft.visual);
   const visualHelp = slide.imageUrl
-    ? "Showing a generated illustration."
+    ? "Showing your generated illustration."
     : matchedIcon
       ? `Showing the ${matchedIcon} icon.`
-      : "No icon matches this hint. Generate an illustration, or try another word.";
+      : "Nothing matches that word yet. Try another, or generate one.";
 
   return (
     <div className="grid gap-10 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-10">
-      <div className="flex flex-col items-center gap-5 md:sticky md:top-6 md:self-start">
+      {/*
+        min-w-0 on both tracks: a grid item defaults to min-width:auto, and the
+        stage's w-full then resolves against its own max-content rather than the
+        column, which pinned this column at the stage's 440px ceiling and pushed
+        the whole editor 158px off the side of a phone.
+      */}
+      <div className="flex w-full min-w-0 flex-col items-center gap-5 md:sticky md:top-6 md:self-start">
         <SlideFilmstrip
           slides={slides}
           thumbs={thumbs}
@@ -415,7 +421,7 @@ export function PostEditor({
               <button
                 type="button"
                 aria-label={`Open slide ${index + 1} at full size`}
-                className="focus-visible:ring-ring min-w-0 flex-1 cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+                className="focus-visible:ring-ring min-w-0 flex-1 cursor-zoom-in rounded-lg focus-visible:ring-2 focus-visible:outline-none"
               >
                 {previews.map((preview, at) => (
                   <SlideStage
@@ -516,9 +522,9 @@ export function PostEditor({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-semibold" data-numeric>
+          <h2 className="font-display text-lg" data-numeric>
             Slide {index + 1}
             <span className="text-muted-foreground ml-2 text-sm font-normal">
               {templateNames[draft.template]}
@@ -570,17 +576,16 @@ export function PostEditor({
                 id="visual"
                 className="min-w-40 flex-1"
                 value={draft.visual ?? ""}
-                placeholder="Or describe one: a hand-drawn query plan"
+                placeholder="Describe one: a hand-drawn query plan"
                 onChange={(event) => setDraft({ ...draft, visual: event.target.value || null })}
               />
             </div>
             <p className="text-muted-foreground text-xs">{visualHelp}</p>
 
             {(!matchedIcon || slide.imageUrl) && (
-              <div className="mt-1 grid gap-2 rounded-lg border border-dashed p-3">
+              <div className="mt-1 grid gap-2.5 rounded-lg border border-dashed p-3">
                 <p className="text-muted-foreground text-xs">
-                  An illustration is drawn by an image model. It costs money and takes a few
-                  seconds, so Compose never does it on its own.
+                  Drawn by an image model. Takes a few seconds, and only when you ask.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -642,12 +647,10 @@ export function PostEditor({
         </div>
 
         <details className="group bg-card shadow-card rounded-xl border p-5 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="font-display flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
+          <summary className="font-display flex cursor-pointer list-none items-center gap-2 text-[0.9375rem]">
             <ChevronRight className="size-4 transition-transform group-open:rotate-90" />
-            This slide&apos;s design
-            <span className="text-muted-foreground font-sans font-normal">
-              colours and text size
-            </span>
+            Design
+            <span className="text-muted-foreground text-sm font-normal">this slide only</span>
           </summary>
           <div className="mt-4 grid gap-4">
             <SlideDesign design={design} fallback={brandColors} onChange={setDesign} />
@@ -666,7 +669,7 @@ export function PostEditor({
         </details>
 
         <div className="bg-card shadow-card grid gap-3 rounded-xl border p-5">
-          <h3 className="font-display text-sm font-semibold">Regenerate this slide</h3>
+          <h3 className="font-display text-[0.9375rem]">Rewrite this slide</h3>
 
           <Label htmlFor="regenerateWith" className="sr-only">
             What to change
@@ -698,10 +701,6 @@ export function PostEditor({
             {running === "regenerate" ? "Regenerating..." : "Regenerate"}
           </Button>
 
-          <p className="text-muted-foreground text-xs">
-            This replaces the text on this slide. The rest of the post stays as it is, and you can
-            undo it.
-          </p>
         </div>
       </div>
 
@@ -712,7 +711,7 @@ export function PostEditor({
               Delete slide {index + 1}, the {templateNames[draft.template].toLowerCase()} slide?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              The post drops to {slides.length - 1} slides. You can undo this straight after.
+              The post drops to {slides.length - 1} slides. You can undo it straight after.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

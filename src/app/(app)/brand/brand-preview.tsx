@@ -41,7 +41,7 @@ export function BrandPreview({ kit }: { kit: BrandKit }) {
     <div className="grid grid-cols-3 gap-3 lg:w-[19rem] lg:grid-cols-2">
       {shown.map(({ kind, caption }, at) => (
         <figure key={kind} className={at === 0 ? "lg:col-span-2" : undefined}>
-          <div className="bg-muted relative aspect-[4/5] overflow-hidden rounded-lg border">
+          <div className="bg-muted relative aspect-4/5 overflow-hidden rounded-lg border">
             <Image
               // Unoptimized: the kit changes on every edit, so an optimizer
               // entry per keystroke would be pure waste.

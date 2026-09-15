@@ -53,7 +53,7 @@ export function PasswordForm() {
     <form onSubmit={onSubmit}>
       <SettingsCard
         title="Password"
-        description="Changing it signs you out everywhere else, on every other device."
+        description="Changing it signs you out on every other device."
         footer={
           <>
             {error && (
