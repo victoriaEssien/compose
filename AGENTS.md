@@ -39,8 +39,8 @@ Template + notes + photos → AI placement (src/server/ai) → placement JSON �
 ## Renderer
 
 v2 moves rendering into the browser (spec section 12.2). Templates become HTML and CSS components,
-the editor shows them directly, and export screenshots them in headless Chrome on a separate render
-service. Until a v2 template replaces it, the v1 notes further down describe the code still running;
+the editor shows them directly, and export screenshots them in headless Chrome inside the export
+function itself. Until a v2 template replaces it, the v1 notes further down describe the code still running;
 Phase 17 retires it.
 
 ### v2: the flow
@@ -57,9 +57,20 @@ Phase 17 retires it.
   keeps the post valid for its template, so the editor never has to check. Undo is in the browser;
   saving validates the whole post again on the server (`saveSlideDocument`).
 - `/posts/[postId]/export` shows the checks, a feed and grid preview, and downloads through
-  `/api/posts/[postId]/export`, which draws with Chrome in the app server for now
-  (`src/server/export-slides.ts`). Photos are inlined only after `isOwnPhoto` confirms they are the
-  user's own uploads.
+  `/api/slides/[postId]` (`src/server/export-slides.ts`). Photos are inlined only after
+  `isOwnPhoto` confirms they are the user's own uploads.
+- Export is a Pages Router API route (`src/pages/api/`) because App Router route handlers may not
+  import `react-dom/server`, which `slideHtml` needs. The route saves the PNG or ZIP to Blob (one
+  per post) and returns its URL, because a Vercel response body is capped at 4.5 MB.
+- On Vercel (`VERCEL` is set) Chrome is `@sparticuz/chromium` with WebGL off; locally it is the
+  installed Chrome. `next.config.ts` traces its `bin/` through the real `.pnpm` path, because the
+  package finds its binary beside its own real path. Both packages are pinned: `@sparticuz/chromium`
+  158 is the newest and trails the Chromium 161 that `playwright-core` 1.66 targets. If a launch
+  breaks after bumping either, check that gap first.
+- `server-only` is bundled (`transpilePackages`): left as a runtime require, a Pages API route
+  loads the real package, which throws. Bundled, Next swaps in its empty module.
+- `/api/render-check` (signed in) draws the first sample slide and returns the PNG, with the
+  browser version, timings and any problems in `X-Render-*` headers. Use it to check a deploy.
 - v2 posts live in the same `post` table: `document` holds the slides, `photos` the uploads,
   `placement` the note. `post.type` is set only on v1 posts, and v1 links to a v2 post redirect to
   its editor.
