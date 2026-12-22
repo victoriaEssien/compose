@@ -43,17 +43,51 @@ the editor shows them directly, and export screenshots them in headless Chrome o
 service. Until a v2 template replaces it, the v1 notes further down describe the code still running;
 Phase 17 retires it.
 
+### v2: the flow
+
+- `/posts/new` picks a template; `/posts/new?template=<id>` takes the notes and photos. Photos are
+  resized in the browser (`src/lib/resize-image.ts`) and uploaded one per server action, because a
+  server action body is capped at 4 MB here and 4.5 MB on Vercel.
+- Placement (spec section 6): `src/server/ai/place.ts` asks the model where each piece goes, and
+  `src/placement/assemble.ts` builds the post in code. Every text is located in the notes
+  (`verbatim.ts`), and the notes' own characters are stored, never the model's copy. Anything not
+  found word for word is dropped and counted, never shown. Claude is used when
+  `ANTHROPIC_API_KEY` is set (`PLACEMENT_PROVIDER` overrides), with server-side refusal fallbacks on.
+- `/posts/[postId]/edit` is the editor. Every change is a pure function in `src/slides/edit.ts` that
+  keeps the post valid for its template, so the editor never has to check. Undo is in the browser;
+  saving validates the whole post again on the server (`saveSlideDocument`).
+- `/posts/[postId]/export` shows the checks, a feed and grid preview, and downloads through
+  `/api/posts/[postId]/export`, which draws with Chrome in the app server for now
+  (`src/server/export-slides.ts`). Photos are inlined only after `isOwnPhoto` confirms they are the
+  user's own uploads.
+- v2 posts live in the same `post` table: `document` holds the slides, `photos` the uploads,
+  `placement` the note. `post.type` is set only on v1 posts, and v1 links to a v2 post redirect to
+  its editor.
+
 ### v2: slides in the browser
 
-Slide templates live in `src/slides/` as React components with inline styles, reading brand tokens
-from a `SlideTheme`, never hard-coded colours or faces. `pnpm render-proof` renders the Booked &
-Slightly Busy fixtures to `out/render-proof/` through the Chrome installed on the machine
-(`playwright-core`, no bundled browser), renders them a second time, and fails unless every font and
-image loaded, every emoji painted in colour, nothing was fetched from outside, and the PNGs came out
-identical.
+A template is code and a post is data (spec section 4.1). `src/slides/contract.ts` defines both:
+a `Template` is slide kinds with named slots, variants, options and decorations; `PostData` is the
+template id and version plus, per slide, its kind, variant and the user's slot values exactly as
+typed. Templates live in `src/slides/<template>/` as React components with inline styles, reading
+brand tokens from a `SlideTheme`, never hard-coded colours or faces (a template's own materials,
+such as the pin board's cork and red string, are the exception). `registry.ts` lists every version
+a post can be on: a change that would move or restyle existing posts is a new version beside the
+old one.
+
+`pnpm slides` renders every sample post (`src/slides/samples.ts`, made up, safe to commit) and every
+post data JSON under `fixtures/` to `out/slides/`, with a contact sheet at `out/slides/index.html`.
+It uses the Chrome installed on the machine (`playwright-core`, no bundled browser, harness in
+`src/slides/chrome.ts`), renders each slide twice, and fails unless every font and image loaded,
+every emoji painted in colour, nothing was fetched from outside, and the PNGs came out identical.
+Text that does not fit and empty required slots are printed as flags. `pnpm slides pin` renders
+only posts whose name contains "pin"; `--once` skips the second render.
 
 - Every slide is its own HTML document (`SlideDocument`), so the app's CSS never reaches it. The
-  editor must show it the same way (a same-origin iframe), not inline in the app's DOM.
+  editor shows it the same way: `SlideFrame` (`src/components/slides/slide-frame.tsx`) writes the
+  same shell into a same-origin iframe, renders the slide into it with its own React root, fits the
+  text and reports what it measured (overflow, empty, small type, soft photos, slot boxes).
+  `src/slides/checks.ts` turns those reports into the checks.
 - Fonts come only from `public/fonts/slides/fonts.css`. Build every `font-family` with `fontStack()`,
   so missing glyphs fall back to the bundled emoji font, never to fonts on the machine. Faux bold and
   italic are off (`font-synthesis: none`): add the real face instead.
@@ -67,6 +101,18 @@ identical.
   emoji are the COLRv1 build Google Fonts serves to Chrome; Safari cannot draw COLRv1 and will need
   the SVG build when the editor lands. The proof checks the exported pixels where each emoji sits.
 - User text goes through `curlyQuotes()` for display only; slot values stay exactly as typed.
+  `unbroken()` keeps hyphenated words on one line ("Fitz-Amobi"), also display only.
+- Draw slots with `SlotText`, `SlotParagraphs` and `SlotImage`: an empty required slot then shows
+  its label as a dashed placeholder (`data-empty`) and an empty optional one disappears. Apply a
+  slot's nudge (`ctx.nudge`) on the element that should move with it.
+- Text fitting: give a block `fitProps(base, min)` and a height limit (`height`, `maxHeight` or a
+  flex share with `minHeight: 0`), and size everything inside it in `em` with `em(px, base)`, so the
+  whole block shrinks together. The slide's script shrinks the type until the content fits, then
+  marks the block `data-overflow`. It compares the height the content needs with the height the box
+  allows, not `scrollHeight`: with tight line spacing Chrome counts the glyphs' full height as
+  overflow. Don't nest fitted blocks.
+- Code that runs in the page (`fitSlide`, the harness's checks) has no named inner functions, or is
+  a string: `tsx` injects a `__name` helper the page does not have.
 - Paper grain (an SVG `feTurbulence` filter over the whole slide) costs about 0.5 s and 1 MB per
   PNG. Fine for export; revisit if a six-slide export feels slow.
 - The repo is public, so neither book covers (`fixtures/**/covers/`) nor Booked & Slightly Busy's
@@ -135,18 +181,20 @@ resolved theme, never the Brand Kit directly.
 ```text
 src/
   app/                  Routes (App Router)
-    (auth)/             Sign-in and other public auth pages
-    (app)/              Signed-in pages: dashboard, posts, brand, assets
+    (auth)/             Sign-in (Google only)
+    (app)/              Signed-in pages: dashboard, posts (new, edit, export), brand, assets
     api/                Route handlers (auth, PNG rendering, uploads)
   components/
     ui/                 shadcn/ui primitives (generated, edit sparingly)
   lib/                  Client-safe helpers (cn, auth client)
   server/               Server-only code (import "server-only")
-    ai/                 OpenAI wrapper, prompts, analyzer / structurer / planner
+    ai/                 Providers (Anthropic, OpenAI), placement, and the v1 pipeline
     db/                 Drizzle client and schema
     render/             PNG rendering and export
     storage/            Vercel Blob uploads
-  templates/            Slide template registry and template components
+  placement/            Placement prompt, schema, word-for-word check, assembly (pure)
+  slides/               v2: template contract, templates, edits, checks, Chrome export harness
+  templates/            v1 slide templates (Satori), until Phase 17 retires them
   types/                Zod schemas and inferred types (PostSpec, BrandKit, ...)
 docs/spec.md            Product spec (v2)
 docs/spec-v1.md         Superseded v1 spec, kept for the "spec section N" code comments
