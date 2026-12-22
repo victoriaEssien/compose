@@ -18,19 +18,32 @@ Before calling a task done: `pnpm typecheck && pnpm lint && pnpm test`.
 
 ## Architecture
 
-The core rule: **AI decides WHAT, the renderer decides HOW.**
+The core rule: **the user writes the words, the AI places them, the template draws them.**
 
 ```text
-User content → AI (src/server/ai) → PostSpec JSON → Zod validation (src/types) → Renderer (src/templates) → PNG
+Template + notes + photos → AI placement (src/server/ai) → placement JSON → Zod + word-for-word check → template (HTML/CSS) → browser → PNG
 ```
 
-- The AI never produces pixels for anything containing important text. Image generation is only for illustrations, backgrounds, decorative elements and avatars, never for objects the user should supply (book covers, product photos).
-- The AI never invents facts the user did not supply: titles, authors, numbers, quotes, opinions. Missing information is asked for in the plan or rendered as a visible placeholder that the quality checks flag (spec sections 6.3 and 7.3).
+- The AI never writes copy. For each slot it returns an exact quote from the user's notes or one of
+  their photos. Code checks every quote against the stored notes character for character (only
+  whitespace and line breaks may differ) and rejects anything else (spec section 6.2). Rewording
+  happens only when the user explicitly asks, as a suggestion they accept (spec section 7.3).
+- The AI never invents facts the user did not supply: titles, authors, numbers, quotes, opinions.
+  Anything missing is a visibly empty slot that the quality checks flag (spec sections 6.2 and 6.3).
+- No image generation, for anything. A slide is the user's words, the user's photos and what the
+  template draws.
 - Every AI response is validated against a Zod schema before it is stored or rendered.
-- Templates are deterministic: same slide data + same Brand Kit = same image.
-- The in-app preview and the exported PNG use the same template code.
+- Templates are deterministic: same slot values, brand kit and template version, same image.
+- The editor and the exported PNG use the same template component in a real browser.
 
 ## Renderer
+
+v2 moves rendering into the browser (spec section 12.2). Templates become HTML and CSS components,
+the editor shows them directly, and export screenshots them in headless Chrome on a separate render
+service. That waits on the render proof (`tasks.md`, Phase 13). Until a v2 template replaces it, the
+notes below describe the v1 code still running; Phase 17 retires it.
+
+### v1: Satori (being replaced)
 
 Slides are drawn by `next/og` (`ImageResponse`, built on Satori). Templates are JSX
 with inline styles, in `src/templates/`. The same element paints the in-app preview
@@ -51,7 +64,7 @@ What Satori accepts, and what it does not:
   (`src/server/render/highlight.ts`), because Satori cannot await anything.
 - `<text>` inside an `<svg>` throws. Labels on a diagram have to be DOM spans.
 
-## Fitting text
+### v1: fitting text (being replaced)
 
 Character counts do not predict whether copy fits: in Inter a lowercase `i` is
 0.24em and a capital `W` is 0.99em. So the renderer measures real glyph advances
@@ -73,9 +86,9 @@ and shrinks the type until it fits, instead of the schema rejecting long copy.
 
 The `visual` hint resolves in two steps. `resolveIcon()` (`src/templates/icons.ts`)
 maps it onto a bundled icon: free, instant and exactly on-brand. When nothing
-matches, the editor can generate a transparent PNG through
-`src/server/ai/illustration.ts`, stored on `slide.imageUrl`. Generation is never
-automatic, because it costs money and takes seconds.
+matches, the v1 editor can generate a transparent PNG through
+`src/server/ai/illustration.ts`, stored on `slide.imageUrl`. v2 drops image
+generation, so don't extend it.
 
 Icon shape data lives in `src/templates/icon-nodes.ts`, lifted from lucide. Never
 import a lucide component into a template: Satori cannot resolve React components
@@ -112,11 +125,12 @@ drizzle/                Generated migrations (don't hand-edit)
 
 - TypeScript strict. No `any` without a comment explaining why.
 - Zod schemas are the source of truth for shared shapes; infer types from them.
-- Anything touching the DB, secrets or OpenAI lives under `src/server/` and imports `server-only`.
+- Anything touching the DB, secrets or an AI provider lives under `src/server/` and imports `server-only`.
 - Read env through `env()` from `src/lib/env.ts`, not `process.env`, in server code.
 - Prefer server components and server actions; add `"use client"` only where interaction needs it.
-- Build in the priority order of spec section 17: P0 first. Manual element editing (move, resize, restyle) is P1, so don't build a freeform canvas before the P0 flow works end to end.
-- Don't build publishing, scheduling, analytics, teams or video unless asked.
+- Build in the order of `tasks.md`: rendering, then templates, then the editor by hand, then AI placement. Spec section 14 sets the priorities.
+- Editing happens in place, within what each template allows. Don't build a freeform canvas.
+- Don't build AI copywriting, image generation, publishing, scheduling, analytics, teams or video unless asked.
 - UI copy: plain and direct, no em dashes.
 
 ## Before pushing

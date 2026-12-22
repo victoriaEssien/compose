@@ -6,91 +6,90 @@ Product spec: [`docs/spec.md`](docs/spec.md) (v2). Conventions: [`AGENTS.md`](AG
 
 ---
 
-# v2: prompt to carousel, for anyone
+# v2: your words, placed in templates
 
-On 2026-12-22 Compose changed direction. v1 (below, shipped) turned a developer's paragraph into a carousel from nine technical templates. v2 turns a plain-language prompt plus the user's own photos and notes into a complete carousel, with a Plan step, visual directions, Ask Compose editing, quality checks and variations. The first real account is Booked & Slightly Busy (spec section 2.1); its "Five books later..." carousel is the end-to-end test.
+On 2026-12-22 Compose changed direction. v1 (below, shipped) turned a developer's paragraph into a carousel from nine technical templates and wrote the copy itself. v2: pick a template, add your notes and photos, and Compose places your words in it exactly as written (spec section 1.1). Then you edit on the slide and export. Templates are HTML and CSS drawn by a real browser, the same in the editor and in the export. The first real account is Booked & Slightly Busy; its three worked examples (spec section 2.1) are the acceptance tests.
 
-Reuse v1 wherever it fits: the renderer and text fitting, the Zod-validated pipeline, the Brand Kit, uploads, export, regeneration, captions and saved looks. Repoint "spec section N" comments as each area is rebuilt (see `AGENTS.md`).
+Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the Zod-validated AI pipeline and ZIP export. Replace: Satori rendering and the text-fit prediction, the nine developer templates, AI copywriting and image generation. Keep v1 working until each replacement lands. Repoint "spec section N" comments as each area is rebuilt (see `AGENTS.md`).
 
 ## Phase 12: direction and docs
 
-- [x] Design canvas for the new direction: Create, Plan, Editor with Ask Compose, Variations, Review and export, Brand kit, the phone versions, and the Booked & Slightly Busy carousel
-- [x] Decided: keep the Plan step (2026-12-22)
+- [x] Design canvas for the new direction, including the Booked & Slightly Busy carousel and the two single posts
 - [x] Decided: the light studio interface from the canvas (2026-12-22)
+- [x] Decided: template first. Pick a template, add content, Compose places it word for word; no separate Plan screen (2026-12-22)
+- [x] Decided: no AI rewording and no AI images (2026-12-22)
 - [x] Rewrite `docs/spec.md` for v2; keep v1 as `docs/spec-v1.md`
-- [x] Rewrite `PRODUCT.md` for v2
-- [x] Update `AGENTS.md` and `README.md` where they described v1
+- [x] Rewrite `PRODUCT.md`; update `AGENTS.md` and `README.md`
+- [ ] Update the design canvas to the template-first flow: a template picker, the content box, the placement note on the filled slides. Remove the prompt-first Create and Plan screens and the automatic "Four books" retitle
 
-## Phase 13: foundations (P0)
+## Phase 13: rendering foundation (P0)
 
+- [ ] Render proof: the Booked & Slightly Busy cover and one book slide from the canvas as React components, exported to PNG by headless Chrome and compared with the canvas. Covers fonts, emoji, torn edges, rotation and layering, paper grain and the real cover images. Record the outcome in `AGENTS.md`
+- [ ] Render service: Chrome on its own small server (choose the host), an endpoint that takes slide data and returns PNGs, sensible timeouts, a warm instance, and a ZIP of a whole post
+- [ ] Fonts: self-host Playfair Display, DM Sans and Caveat for slides, and Bricolage Grotesque and Inter for the app, as files served by Compose to both the editor and the render service. Bundle an emoji font so 😭 matches everywhere. Check every licence
 - [ ] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
-- [ ] Renderer spike (section 15.3): draw the Booked & Slightly Busy cover from the canvas with `next/og`: rotation, overlapping layers, torn edges via `clip-path`, tape, SVG doodles, a paper texture, a handwriting face, real cover images, and emoji inside the user's own words (😭). Record in `AGENTS.md` what Satori can and cannot do. If it cannot carry the scrapbook direction, prototype headless Chromium rendering on Vercel and decide
-- [ ] Fonts: add DM Sans and Caveat to `public/fonts`, extend `fontFamilies`, run `pnpm font-metrics`. Decide how further families get added and check each licence
-- [ ] Zod schemas first (`src/types/`): brief, post inputs, configuration (section 5), Plan (read, outline with slide roles and statuses, missing information), slide roles and layouts, structured item fields (section 6.4)
-- [ ] Replace the developer post types in `src/types/post.ts` with general carousel shapes the planner chooses (list or recap, single item, story, how-to, question and so on)
-- [ ] Data model migration (section 16): post gets brief, `brandId`, format, configuration and plan; new `post_input` table; slide gets role, layout and item fields; new `edit` table for Ask Compose history
-- [ ] Extend the Brand Kit (section 10): tagline, audience, pillars, colour roles and proportions, type pairing with an accent face, visual direction, decorative elements, decoration level, rules. Still one kit per user until P2
-- [ ] Seed the Booked & Slightly Busy kit as the first real kit
 
-## Phase 14: create (P0)
+## Phase 14: templates (P0)
 
-- [ ] Create screen per the canvas: "What are we posting?", full-brief detection, image uploads attached to the post, quick settings (format, style, slides), brand kit chip, "Let Compose decide". Desktop and 390 px
-- [ ] Pillars from the brand kit as starting points on the home screen (section 14)
-- [ ] Recent carousels as cover thumbnails
+- [ ] Template contract (spec section 4.1): id, version, format, fixed and repeating slide kinds, a Zod slot schema (text and image slots with limits), variants, decorations that can be turned off, allowed nudges, and the brand kit tokens it reads
+- [ ] Brand kit tokens (spec section 8): colour roles, type pairing with accent face, decoration level. Extend the brand table and seed the Booked & Slightly Busy kit
+- [ ] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
+- [ ] Side by side single post (the Pretty Girls comparison)
+- [ ] Pin board single post (the murder board)
+- [ ] Template gallery page with the three worked examples as fixtures, and screenshot tests through the render service
+- [ ] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
 
-## Phase 15: the Plan step (P0)
+## Phase 15: editor (P0)
 
-- [ ] Interpreter stage (section 15.1): prompt, inputs and brand kit in, validated Plan JSON out. Mocked-model tests, including the Five books brief with no books named (five item slides marked Needs details, nothing invented) and the account's real notes under that brief (four books with covers and reactions: the plan retitles to "Four books later..." instead of inventing a fifth)
-- [ ] Plan screen per the canvas: Compose's read, the missing-information banner, outline cards with Ready and Needs details, item fields, reorder, add, remove, the design settings panel. Desktop and 390 px
-- [ ] Match uploaded images to slides (covers to book slides), with user reassignment
-- [ ] Unfilled fields carry through as visible placeholders, never generated text (section 6.3)
+- [ ] Data model (spec section 13): post with brand, template id and version, and the notes as entered; slide with kind, variant, slot values, decoration switches and nudges; post_input; edit history
+- [ ] Template picker with real previews in the user's brand kit
+- [ ] Editor shell per the canvas: filmstrip, stage, side panel. On a phone: stage, filmstrip row, bottom toolbar
+- [ ] Edit in place: type into text slots; swap photos, set crop and focal point; switch variant; turn decorations on and off; nudge within limits
+- [ ] Slides: drag to reorder, duplicate, delete, add a repeated slide
+- [ ] Undo and redo for everything; autosave
+- [ ] Dogfood: make "Four books later..." by hand, with no AI, and post it
 
-## Phase 16: generation and styling (P0)
+## Phase 16: AI placement (P0)
 
-- [ ] Visual directions as layout families. Start with Scrapbook (for Booked & Slightly Busy), Editorial and Minimal. Each has cover, item and closing layouts, with at least two item variants so neighbouring slides differ
-- [ ] Structure and design stages consume the approved plan; keep v1's streamed stage reporting and cancel
-- [ ] One direction, one palette with roles, one type pairing across the whole carousel
-- [ ] Handwritten line (section 6.4): optionally set one line of the user's own reaction in the accent face, shown and changeable in the plan, never newly written
-- [ ] Accuracy guard (section 7.3): after generation, check that every title, author, number and quote in the output appears in the user's inputs. Anything that does not is regenerated or becomes a placeholder. Tests for both
+- [ ] Model head-to-head: Claude (Opus 5.6, then Sonnet 5.6) against OpenAI on the three worked examples, scored on word-for-word placement, valid output, speed and cost per post, with token usage logged per call. Add an Anthropic provider beside `src/server/ai/openai.ts` and pick the default
+- [ ] Provider interface accepts images, so covers can be matched to their books
+- [ ] Placement stage (spec section 6.1): template, notes, photos and kit in; placement JSON out (each slot's exact quote or photo, repeat count, variants, the handwritten line, instructions found, leftovers, empty slots, mismatches)
+- [ ] Word-for-word check in code (spec section 6.2): every placed quote is found in the notes character for character, with only whitespace and line breaks allowed to differ; failures are retried and never shown. Tests: "The girl said" never becomes "said by the girl"; lolll, LOVED IT and 😭 survive; the four-book notes place correctly; the five-versus-four title is flagged, not changed
+- [ ] Instructions in the notes ("[thin book]", "red string murder board background?") steer the placement and never reach a slide
+- [ ] Placement note beside the filled slides: instructions read, leftovers, empty slots and mismatches, each linked to its slide
+- [ ] Dogfood: the three worked examples from pasted notes, each in under five minutes
 
-## Phase 17: preview and Ask Compose (P0)
+## Phase 17: checks and export (P0)
 
-- [ ] Editor shell per the canvas: filmstrip, stage, side panel with Ask Compose and Design tabs. On a phone: stage, filmstrip row, bottom toolbar, Ask Compose as a bottom sheet
-- [ ] Ask Compose (section 8.3): requests scoped to this slide or all slides, returned as a validated patch to the stored carousel, applied, reported ("7 slides changed"), with Undo and Compare. History stored in `edit`
-- [ ] "Ask about this" from a selected element
-- [ ] Suggested requests above the input
+- [ ] Quality checks on the rendered slide (spec section 10): overflow, text too small on a phone, low-resolution photos, empty slots, leftovers, mismatches, nudged elements too close to the edge, dimensions. Never blocks export
+- [ ] PNG and ZIP export through the render service, numbered in order
+- [ ] Preview in the feed and on the profile grid
+- [ ] Retire what v2 replaced: Satori rendering, `measure.ts` and `fit.ts`, the nine developer templates, illustration generation
 
-## Phase 18: checks and export (P0)
+## Phase 18: next (P1)
 
-- [ ] Quality checks (section 12): overflow (reuse `measure.ts` and `fit.ts`), readable size on a phone, margin consistency, alignment, image resolution, type and colour consistency against the kit, missing, duplicated or placeholder content, spelling and grammar (deliberate spellings, slang and emoji in the user's words pass), dimensions. Each issue names its slide, explains itself and offers a fix where one exists
-- [ ] Run checks before presenting a carousel and again at export; never block the download
-- [ ] PNG export for the new layouts (adapt the v1 route)
-- [ ] Platform preview: in the feed and on the profile grid
-- [ ] Dogfood: the "Four books later..." carousel for Booked & Slightly Busy, end to end, in under five minutes
+- [ ] Ask Compose (spec section 7.3): requests that move and restyle without rewording, as validated changes to slide data, with Undo and Compare. Rewording only on explicit request, shown beside the original and applied only when accepted
+- [ ] More templates for the account's pillars: reading update, recommendation, single review, reader humour, conversation starter
+- [ ] Square and story formats
+- [ ] Brand kit editing for the new tokens
+- [ ] Save a filled-in post as a starting point
 
-## Phase 19: next (P1)
+## Phase 19: later (P2)
 
-- [ ] Manual editor (section 8.2): edit text in place, fonts and sizes, colours, backgrounds, replace images, upload assets, move and resize elements, spacing and alignment, per-slide layout
-- [ ] Drag-and-drop slide reordering, plus duplicate, delete and add (v1 reorders with buttons)
-- [ ] Single-slide regeneration for the new layouts (adapt `src/server/ai/regenerate.ts`)
-- [ ] Design variations (section 9): other directions from the same content, preview, apply to all, per-slide layout alternatives
-- [ ] ZIP export for the new layouts (adapt v1)
-- [ ] Supporting inputs beyond images: documents and notes, reference images, links
-- [ ] Formats: single-image posts (tests: the Pretty Girls comparison and the murder board from the canvas), Instagram square and story, LinkedIn carousel as a PDF
-
-## Phase 20: later (P2)
-
-- [ ] Several brand kits per user, a default, and a switcher on Create
-- [ ] Reusable templates (adapt v1 saved looks)
-- [ ] PDF and JPG export
-- [ ] Caption, hashtags and suggested titles (adapt `src/server/ai/caption.ts`)
+- [ ] Several brand kits per user, a default and a switcher
+- [ ] JPG and PDF export
+- [ ] Suggest a template from pasted notes
+- [ ] Optional captions and hashtags
 - [ ] Publishing integrations, official platform APIs only
 
-## v2 decisions to confirm
+## v2 decisions
 
 - [x] **Interface look.** Decided 2026-12-22: the light studio from the canvas. Ink black for primary actions, cobalt only for AI actions, Bricolage Grotesque over Inter. Replaces v1's warm dark (Phase 11)
-- [ ] **Renderer.** Settled by the Phase 13 spike
-- [ ] **v1 templates.** Which of the nine developer templates survive as layouts inside the new directions
+- [x] **Flow.** Decided 2026-12-22: template first, the user's words placed word for word, edited on the slide
+- [ ] **Renderer.** Headless Chrome, to be confirmed by the Phase 13 render proof
+- [ ] **Render service host.** Where Chrome runs
+- [ ] **AI model.** Settled by the Phase 16 head-to-head
+- [ ] **Typographic quotes.** May templates show straight quotes as curly ones (display only, stored text unchanged)?
 - [ ] **Booked & Slightly Busy handle.** Needed for previews and the brand kit
 
 ---
