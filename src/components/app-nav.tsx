@@ -28,7 +28,7 @@ export function AppNav({
   variant?: "bar" | "list";
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const bar = variant === "bar";
 
   return (
