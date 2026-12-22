@@ -2,6 +2,10 @@
 
 Read [`docs/spec.md`](docs/spec.md) for the product and [`tasks.md`](tasks.md) for what to build next. Check off tasks in `tasks.md` as you finish them.
 
+The spec was rewritten for v2 on 2026-12-22. Code comments that cite "spec section N" still point at
+[`docs/spec-v1.md`](docs/spec-v1.md). When you rebuild an area for v2, repoint its comments at the
+matching `docs/spec.md` section in the same change.
+
 ## Commands
 
 - Package manager: **pnpm** only. Don't add npm or yarn lockfiles.
@@ -20,7 +24,8 @@ The core rule: **AI decides WHAT, the renderer decides HOW.**
 User content → AI (src/server/ai) → PostSpec JSON → Zod validation (src/types) → Renderer (src/templates) → PNG
 ```
 
-- The AI never produces pixels for anything containing important text. Image generation is only for illustrations, backgrounds, decorative elements and avatars.
+- The AI never produces pixels for anything containing important text. Image generation is only for illustrations, backgrounds, decorative elements and avatars, never for objects the user should supply (book covers, product photos).
+- The AI never invents facts the user did not supply: titles, authors, numbers, quotes, opinions. Missing information is asked for in the plan or rendered as a visible placeholder that the quality checks flag (spec sections 6.3 and 7.3).
 - Every AI response is validated against a Zod schema before it is stored or rendered.
 - Templates are deterministic: same slide data + same Brand Kit = same image.
 - The in-app preview and the exported PNG use the same template code.
@@ -98,7 +103,8 @@ src/
     storage/            Vercel Blob uploads
   templates/            Slide template registry and template components
   types/                Zod schemas and inferred types (PostSpec, BrandKit, ...)
-docs/spec.md            Product spec
+docs/spec.md            Product spec (v2)
+docs/spec-v1.md         Superseded v1 spec, kept for the "spec section N" code comments
 drizzle/                Generated migrations (don't hand-edit)
 ```
 
@@ -109,8 +115,8 @@ drizzle/                Generated migrations (don't hand-edit)
 - Anything touching the DB, secrets or OpenAI lives under `src/server/` and imports `server-only`.
 - Read env through `env()` from `src/lib/env.ts`, not `process.env`, in server code.
 - Prefer server components and server actions; add `"use client"` only where interaction needs it.
-- Keep the editor lightweight. No drag-and-drop canvas editor (spec section 13).
-- Respect the MVP boundary in spec section 23. Don't build publishing, scheduling, analytics or multi-platform features unless asked.
+- Build in the priority order of spec section 17: P0 first. Manual element editing (move, resize, restyle) is P1, so don't build a freeform canvas before the P0 flow works end to end.
+- Don't build publishing, scheduling, analytics, teams or video unless asked.
 - UI copy: plain and direct, no em dashes.
 
 ## Before pushing
