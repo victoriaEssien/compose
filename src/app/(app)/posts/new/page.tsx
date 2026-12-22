@@ -1,35 +1,92 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
+import { SlideFill } from "@/components/slides/slide-frame";
 import { requireUserId } from "@/server/auth";
-import { loadBrandKit } from "@/server/brand";
-import { hasPlaceholderHandle } from "@/types/brand";
-import { CreatePostForm } from "./create-post-form";
+import { loadSlideTheme } from "@/server/brand";
+import { latestTemplate, latestTemplates, templateShape } from "@/slides/registry";
+import { templateSamples } from "@/slides/samples";
+import { NotesForm } from "./notes-form";
 
 export const metadata = { title: "New post" };
 
-export default async function Page() {
+// Placement reads the notes and every photo, checks each piece, and may retry once.
+export const maxDuration = 300;
+
+/**
+ * Two steps on one route: pick a template, then add your notes and photos. The choice lives in
+ * the URL, so back goes back to the templates and a refresh keeps your place.
+ */
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ template?: string }>;
+}) {
   const userId = await requireUserId();
-  const brandKit = await loadBrandKit(userId);
+  const [{ template: chosen }, theme] = await Promise.all([searchParams, loadSlideTheme(userId)]);
+  const template = chosen ? latestTemplate(chosen) : undefined;
+
+  if (template) {
+    const sample = templateSamples[template.id];
+    return (
+      <div>
+        <Link
+          href="/posts/new"
+          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          Templates
+        </Link>
+        <PageHeader
+          className="mt-3"
+          title={template.name}
+          description="Paste your notes as you wrote them. Compose puts each line where it belongs and never changes a word."
+        />
+        <NotesForm templateId={template.id} theme={theme} sample={sample} />
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-2xl flex-col justify-center">
-      <PageHeader title="New post" />
-
-      {hasPlaceholderHandle(brandKit) && (
-        <p className="border-tone/30 bg-tone-surface mt-6 rounded-lg border px-4 py-3 text-sm text-pretty">
-          Slides are signed <span className="font-medium">{brandKit.username}</span> until you set
-          your handle, and downloads stay blocked until then.{" "}
-          <Link href="/brand" className="text-tone font-medium underline underline-offset-4">
-            Set your handle
-          </Link>
-          .
-        </p>
-      )}
-
-      <div className="mt-7">
-        <CreatePostForm />
-      </div>
+    <div>
+      <PageHeader
+        title="New post"
+        description="Pick a template. Your notes and photos go in next, and every slide wears your colours."
+      />
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {latestTemplates.map((t) => {
+          const sample = templateSamples[t.id];
+          return (
+            <li key={t.id}>
+              <Link
+                href={`/posts/new?template=${t.id}`}
+                className="group bg-card focus-visible:ring-ring hover:shadow-lift block h-full rounded-2xl border p-3 transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                <div className="overflow-hidden rounded-xl">
+                  {sample && (
+                    <SlideFill
+                      post={sample.post}
+                      index={sample.slide}
+                      theme={theme}
+                      label={`An example of ${t.name}`}
+                    />
+                  )}
+                </div>
+                <div className="px-2 pt-4 pb-2">
+                  <h2 className="font-display text-lg">{t.name}</h2>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed text-pretty">
+                    {t.description}
+                  </p>
+                  <p className="text-muted-foreground mt-3 text-xs font-medium">
+                    {templateShape(t)}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
