@@ -124,7 +124,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
 
   // A drawer that survives the navigation it just triggered covers the page you
   // asked for. Closing on href change also covers the browser back button.

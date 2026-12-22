@@ -192,7 +192,7 @@ export function ExportView({
   async function download() {
     setError(null);
     setState("working");
-    const url = `/api/posts/${postId}/export${what === "one" ? `?slide=${which + 1}` : ""}`;
+    const url = `/api/slides/${postId}${what === "one" ? `?slide=${which + 1}` : ""}`;
     try {
       const response = await fetch(url);
       if (!response.ok) {
