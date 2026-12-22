@@ -24,49 +24,72 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 ## Phase 13: rendering foundation (P0)
 
-- [x] Render proof: the Booked & Slightly Busy cover and all four book slides as React components (`src/slides/`), exported to PNG by headless Chrome with `pnpm render-proof`, matching the canvas. Fonts, emoji, torn edges, rotation and layering, paper grain and the real covers all render; re-renders are byte-identical; outside requests are blocked. Found and fixed: the Fontsource emoji font never paints in Chrome, and GPU rasterising made about 1 render in 4 differ. Outcome in `AGENTS.md`
-- [ ] Render service: Chrome on its own small server (choose the host), an endpoint that takes slide data and returns PNGs, sensible timeouts, a warm instance, and a ZIP of a whole post. Run the render proof on Linux there: fonts are bundled, but glyph smoothing differs by OS, so screenshot baselines must come from the server's environment
+- [x] Render proof: the Booked & Slightly Busy cover and all four book slides as React components (`src/slides/`), exported to PNG by headless Chrome (the proof script is now `pnpm slides`), matching the canvas. Fonts, emoji, torn edges, rotation and layering, paper grain and the real covers all render; re-renders are byte-identical; outside requests are blocked. Found and fixed: the Fontsource emoji font never paints in Chrome, and GPU rasterising made about 1 render in 4 differ. Outcome in `AGENTS.md`
+- [ ] Render service: Chrome on its own small server (choose the host), an endpoint that takes slide data and returns PNGs, sensible timeouts, a warm instance, and a ZIP of a whole post. Run `pnpm slides` on Linux there: fonts are bundled, but glyph smoothing differs by OS, so screenshot baselines must come from the server's environment
 - [x] Slide fonts: Playfair Display, DM Sans and Caveat (Latin and Latin Extended, variable) and Noto Color Emoji (the COLRv1 build from Google Fonts) in `public/fonts/slides/`, with `fonts.css` and the OFL licences. Served by Compose to both the editor and the render service
 - [ ] App fonts: self-host Bricolage Grotesque and Inter for the interface. Check the licences
-- [ ] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
+  - [x] Both are self-hosted by `next/font` at build time (done with the restyle). Also fixed: the font variables were on `<body>`, so v1 never actually rendered in Inter
+  - [ ] Confirm both licences and record them
+- [x] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
+  - [ ] Check the signed-in pages (editor, Brand Kit, Assets, Settings) with a real account and data. The restyle was checked on a temporary route with made-up data, because the dev database may be production's
+  - [ ] Check the 44px touch sizing on a real phone
+- [x] Landing page for v2: the light studio, "Your words, placed. Never rewritten.", real template output from the made-up sample posts in a made-up brand (`pnpm landing-images`), the notes beside the slide they became, the three templates and three steps
+- [x] Sign-in: Google only, in a split layout with the work on the desk beside it. Email and password, the reset page, the password settings and Resend are gone; existing password accounts link to Google by email address
+- [x] Google OAuth client: created, with the redirect URIs for localhost and production, and `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set locally and on Vercel
 
 ## Phase 14: templates (P0)
 
-- [ ] Template contract (spec section 4.1): id, version, format, fixed and repeating slide kinds, a Zod slot schema (text and image slots with limits), variants, decorations that can be turned off, allowed nudges, and the brand kit tokens it reads
+- [x] Template contract (spec section 4.1): id, version, format, fixed and repeating slide kinds, a Zod slot schema (text and image slots with limits), variants, decorations that can be turned off, allowed nudges, and the brand kit tokens it reads. `src/slides/contract.ts`, with `post.ts` (new posts, validation, the render context), `registry.ts` and `render.tsx`
 - [ ] Brand kit tokens (spec section 8): colour roles, type pairing with accent face, decoration level. Extend the brand table and seed the Booked & Slightly Busy kit
-- [ ] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
-- [ ] Side by side single post (the Pretty Girls comparison)
-- [ ] Pin board single post (the murder board)
+  - [x] `brand.theme` holds the slide theme (Zod-checked: name, tagline, nine colour roles, the three faces); until it is set, slides wear the made-up sample theme under the brand's name. Presets are named by colour, not by account
+  - [ ] "Slide style" on the Brand page: name, tagline, a preset, then each colour
+- [x] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
+- [x] Side by side single post (the Pretty Girls comparison): each picture can be shown flat, as a thick book or as a thin one
+- [x] Pin board single post (the murder board)
 - [ ] Template gallery page with the three worked examples as fixtures, and screenshot tests through the render service
-- [ ] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
+  - [x] `pnpm slides`: renders the samples and the local fixtures (the three worked examples, gitignored in `fixtures/bsb/`), checks every slide and writes a contact sheet
+  - [ ] Gallery page in the app
+  - [ ] Screenshot baselines, generated by the render service on Linux
+- [x] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
+- [ ] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
 
 ## Phase 15: editor (P0)
 
 - [ ] Data model (spec section 13): post with brand, template id and version, and the notes as entered; slide with kind, variant, slot values, decoration switches and nudges; post_input; edit history
-- [ ] Template picker with real previews in the user's brand kit
-- [ ] Editor shell per the canvas: filmstrip, stage, side panel. On a phone: stage, filmstrip row, bottom toolbar
-- [ ] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it
+  - [x] Migration 0003, additive: `post.template_id`, `template_version`, `document` (the slides as data, validated on every save), `photos`, `placement` (the placement note), `brand.theme`; `post.type` is now v1 only. The notes stay in `original_content`
+  - [ ] Edit history table. Deferred: undo and redo live in the browser for the session
+- [x] Template picker with real previews in the user's brand kit (`/posts/new`), then notes and photos on `/posts/new?template=…`. Photos are resized in the browser to 2160px and uploaded one at a time
+- [x] Editor shell per the canvas at `/posts/[postId]/edit`: filmstrip, stage with the selection drawn over the slide, side panel (Content, Design, From your notes). On a phone: stage, filmstrip row, then the panel (no bottom toolbar yet)
+- [x] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it. `SlideFrame` fits the text and reports what it measured
 - [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses. Add the SVG build of Noto Color Emoji for Safari (CSS `tech()` or per-browser font CSS) and check 😭 on an iPhone. Also compare line breaks between Safari and the Chrome export; if they differ, show the export render before download
-- [ ] Edit in place: type into text slots; swap photos, set crop and focal point; switch variant; turn decorations on and off; nudge within limits
-- [ ] Slides: drag to reorder, duplicate, delete, add a repeated slide
-- [ ] Undo and redo for everything; autosave
+- [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
+- [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
+- [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
+- [ ] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone
 - [ ] Dogfood: make "Four books later..." by hand, with no AI, and post it
 
 ## Phase 16: AI placement (P0)
 
 - [ ] Model head-to-head: Claude (Opus 5.6, then Sonnet 5.6) against OpenAI on the three worked examples, scored on word-for-word placement, valid output, speed and cost per post, with token usage logged per call. Add an Anthropic provider beside `src/server/ai/openai.ts` and pick the default
-- [ ] Provider interface accepts images, so covers can be matched to their books
-- [ ] Placement stage (spec section 6.1): template, notes, photos and kit in; placement JSON out (each slot's exact quote or photo, repeat count, variants, the handwritten line, instructions found, leftovers, empty slots, mismatches)
-- [ ] Word-for-word check in code (spec section 6.2): every placed quote is found in the notes character for character, with only whitespace and line breaks allowed to differ; failures are retried and never shown. Tests: "The girl said" never becomes "said by the girl"; lolll, LOVED IT and 😭 survive; the four-book notes place correctly; the five-versus-four title is flagged, not changed
-- [ ] Instructions in the notes ("[thin book]", "red string murder board background?") steer the placement and never reach a slide
+  - [x] Anthropic provider (`src/server/ai/anthropic.ts`), the default when `ANTHROPIC_API_KEY` is set; `PLACEMENT_PROVIDER` overrides. Usage is logged per call for both providers
+  - [ ] Run the head-to-head
+- [x] Provider interface accepts images, so covers can be matched to their books
+- [x] Placement stage (spec section 6.1): template, notes and photos in; placement JSON out. `src/placement/` (prompt, schema, `assemble`) and `src/server/ai/place.ts`, which retries once with the problems listed and keeps the cleaner result
+- [x] Word-for-word check in code (spec section 6.2): every placed quote is found in the notes character for character, with only whitespace and line breaks allowed to differ; failures are retried and never shown. Tests: "The girl said" never becomes "said by the girl"; lolll, LOVED IT and 😭 survive; the four-book notes place correctly; the five-versus-four title is flagged, not changed
+- [x] Instructions in the notes ("[thin book]", "red string murder board background?") steer the placement and never reach a slide
 - [ ] Placement note beside the filled slides: instructions read, leftovers, empty slots and mismatches, each linked to its slide
+  - [x] "From your notes" in the editor: mismatches, what was not placed (word for word, with Copy), instructions and what was done, unused photos, the notes themselves. Empty slots are checks
+  - [ ] Link each item to its slide
 - [ ] Dogfood: the three worked examples from pasted notes, each in under five minutes
 
 ## Phase 17: checks and export (P0)
 
 - [ ] Quality checks on the rendered slide (spec section 10): overflow, text too small on a phone, low-resolution photos, empty slots, leftovers, mismatches, nudged elements too close to the edge, dimensions. Never blocks export
+  - [x] Overflow, small type, low-resolution photos and empty required slots, measured in the browser (`src/slides/checks.ts`), in the editor header and on the export page. Leftovers and mismatches are in the editor's notes tab
+  - [ ] Nudged elements too close to the edge
 - [ ] PNG and ZIP export through the render service, numbered in order
-- [ ] Preview in the feed and on the profile grid
+  - [x] `/api/posts/[postId]/export` draws v2 posts with headless Chrome in the app server, photos inlined after an ownership check: a numbered ZIP, or `?slide=n` for one PNG. Works where Chrome is installed, so locally; production answers 503 until the render service exists
+- [x] Preview in the feed and on the profile grid (`/posts/[postId]/export`), the grid with your other posts' covers
 - [ ] Retire what v2 replaced: Satori rendering, `measure.ts` and `fit.ts`, the nine developer templates, illustration generation
 
 ## Phase 18: next (P1)

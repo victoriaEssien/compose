@@ -38,26 +38,38 @@ Environment variables, split by how they should be stored:
 | ----------------------- | ------ | ------------------------------------------------------------ |
 | `DATABASE_URL`          | secret | Neon connection string                                       |
 | `BETTER_AUTH_SECRET`    | secret | Signs session cookies. Use a different value per environment |
-| `OPENAI_API_KEY`        | secret |                                                              |
+| `ANTHROPIC_API_KEY`     | secret | Placement runs on Claude when this is set                    |
+| `OPENAI_API_KEY`        | secret | Placement fallback, and the v1 pipeline                      |
 | `BLOB_READ_WRITE_TOKEN` | secret | Injected automatically when the Blob store is connected      |
+| `GOOGLE_CLIENT_ID`      | config | Google sign-in, the only way in                              |
+| `GOOGLE_CLIENT_SECRET`  | secret | Google sign-in                                               |
 | `NEXT_PUBLIC_APP_URL`   | config | Compiled into the browser bundle, so never a secret          |
 | `BETTER_AUTH_URL`       | config | The deployed origin                                          |
 | `OPENAI_MODEL`          | config |                                                              |
+| `ANTHROPIC_MODEL`       | config | Defaults to `claude-opus-5-6`                                |
+| `PLACEMENT_PROVIDER`    | config | `anthropic` or `openai`, to override the choice by key       |
 
 `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` must both point at the deployed origin.
-Vercel-generated hostnames are trusted automatically through `VERCEL_URL` and
-`VERCEL_PROJECT_PRODUCTION_URL`, so sign-in works on preview URLs too.
+
+Sign-in is Google only. Create a Web application OAuth client in the Google Cloud console
+(APIs & Services, Credentials) and add `<BETTER_AUTH_URL>/api/auth/callback/google` as an
+authorised redirect URI for every environment, `http://localhost:3000` included. Google
+accepts only exact redirect URIs, so a preview deployment on a generated hostname cannot
+sign in unless its URI is added too. Accounts made with a password before Google sign-in
+link to the Google account with the same email address on first sign-in.
 
 ## Scripts
 
-| Script             | What it does                         |
-| ------------------ | ------------------------------------ |
-| `pnpm dev`         | Start the dev server                 |
-| `pnpm build`       | Production build                     |
-| `pnpm typecheck`   | TypeScript check                     |
-| `pnpm lint`        | ESLint                               |
-| `pnpm test`        | Vitest                               |
-| `pnpm format`      | Prettier                             |
-| `pnpm db:generate` | Generate a migration from the schema |
-| `pnpm db:migrate`  | Apply migrations                     |
-| `pnpm db:studio`   | Open Drizzle Studio                  |
+| Script                | What it does                                                      |
+| --------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`            | Start the dev server                                              |
+| `pnpm build`          | Production build                                                  |
+| `pnpm typecheck`      | TypeScript check                                                  |
+| `pnpm lint`           | ESLint                                                            |
+| `pnpm test`           | Vitest                                                            |
+| `pnpm format`         | Prettier                                                          |
+| `pnpm slides`         | Render every sample and local fixture post to PNGs and check them |
+| `pnpm landing-images` | Re-render the slide pictures on the landing and sign-in pages     |
+| `pnpm db:generate`    | Generate a migration from the schema                              |
+| `pnpm db:migrate`     | Apply migrations                                                  |
+| `pnpm db:studio`      | Open Drizzle Studio                                               |
