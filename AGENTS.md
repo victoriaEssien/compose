@@ -40,8 +40,40 @@ Template + notes + photos → AI placement (src/server/ai) → placement JSON �
 
 v2 moves rendering into the browser (spec section 12.2). Templates become HTML and CSS components,
 the editor shows them directly, and export screenshots them in headless Chrome on a separate render
-service. That waits on the render proof (`tasks.md`, Phase 13). Until a v2 template replaces it, the
-notes below describe the v1 code still running; Phase 17 retires it.
+service. Until a v2 template replaces it, the v1 notes further down describe the code still running;
+Phase 17 retires it.
+
+### v2: slides in the browser
+
+Slide templates live in `src/slides/` as React components with inline styles, reading brand tokens
+from a `SlideTheme`, never hard-coded colours or faces. `pnpm render-proof` renders the Booked &
+Slightly Busy fixtures to `out/render-proof/` through the Chrome installed on the machine
+(`playwright-core`, no bundled browser), renders them a second time, and fails unless every font and
+image loaded, every emoji painted in colour, nothing was fetched from outside, and the PNGs came out
+identical.
+
+- Every slide is its own HTML document (`SlideDocument`), so the app's CSS never reaches it. The
+  editor must show it the same way (a same-origin iframe), not inline in the app's DOM.
+- Fonts come only from `public/fonts/slides/fonts.css`. Build every `font-family` with `fontStack()`,
+  so missing glyphs fall back to the bundled emoji font, never to fonts on the machine. Faux bold and
+  italic are off (`font-synthesis: none`): add the real face instead.
+- Launch Chrome with `--disable-gpu` and `--force-color-profile=srgb`. With the GPU on, about 1
+  render in 4 resampled a scaled photo differently; software rasterising is deterministic and
+  matches a server without a GPU. The sRGB flag keeps a display's colour profile out of the PNG.
+- Export blocks every request outside Compose's own files, so a slide cannot depend on Google Fonts
+  or any other URL.
+- "Loaded" is not "painted". The Fontsource build of Noto Color Emoji is SVG-in-OpenType, which
+  Chrome lays out but never draws, while `document.fonts` still reports it as loaded. The bundled
+  emoji are the COLRv1 build Google Fonts serves to Chrome; Safari cannot draw COLRv1 and will need
+  the SVG build when the editor lands. The proof checks the exported pixels where each emoji sits.
+- User text goes through `curlyQuotes()` for display only; slot values stay exactly as typed.
+- Paper grain (an SVG `feTurbulence` filter over the whole slide) costs about 0.5 s and 1 MB per
+  PNG. Fine for export; revisit if a six-slide export feels slow.
+- The repo is public, so neither book covers (`fixtures/**/covers/`) nor Booked & Slightly Busy's
+  unposted content (`fixtures/bsb/`) is committed. Scripts read such fixtures at runtime, never by
+  `import`: CI and `next build` typecheck every file on a clean checkout.
+- `scripts/tsconfig.json` switches JSX to the automatic runtime for `tsx`; the app's `preserve`
+  setting would leave JSX untransformed.
 
 ### v1: Satori (being replaced)
 

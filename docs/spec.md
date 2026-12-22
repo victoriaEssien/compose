@@ -22,7 +22,8 @@ It may decide which slot a sentence goes in, where a long passage breaks across 
 which of your lines gets the handwritten treatment. It never paraphrases, reorders words, fixes
 spelling, changes capitals or punctuation, drops emoji or adds a word you didn't write. "The girl
 said" stays "The girl said", never "said by the girl". "lolll", "LOVED IT" and 😭 come through as
-typed.
+typed. The one display exception: a template may show straight quotes and apostrophes as curly ones.
+What is stored, and checked, stays exactly as typed.
 
 Text on a slide that isn't yours comes from the template or your brand kit (slide numbers, your
 account name, your tagline), never from the AI. Rewording happens only when you explicitly ask for
@@ -278,7 +279,9 @@ Export (headless Chrome) ── PNG, ZIP
   slide; export is a headless Chrome screenshot of the same component at full size. What you edit is
   what you post.
 - Fonts and an emoji font are bundled and served by Compose, so the editor and the export match on
-  every device.
+  every device. Slides never fall back to fonts installed on the machine. Emoji use Noto Color Emoji
+  (SIL Open Font License), in the colour format each browser can draw: Chrome draws COLRv1, Safari
+  draws SVG.
 - Rendering for export runs as its own small service (Chrome on a server), not inside the web app's
   serverless functions.
 - **No image generation anywhere.** Everything on a slide is the user's words, the user's photos, or
@@ -337,10 +340,6 @@ exported.
 
 ## 17. Open questions
 
-- **Renderer.** Headless Chrome, to be confirmed by the render proof (`tasks.md`, Phase 13).
 - **Render service host.** Where Chrome runs, and how fast a cold start is.
-- **Emoji font.** Which one is bundled, and its licence.
 - **Fonts.** How further faces are added, and their licences.
-- **Typographic quotes.** May a template show straight quotes as curly ones? Display only; the stored
-  text stays as typed.
 - **Booked & Slightly Busy handle.** Unknown; previews show the account name until it is set.

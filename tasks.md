@@ -24,9 +24,10 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 ## Phase 13: rendering foundation (P0)
 
-- [ ] Render proof: the Booked & Slightly Busy cover and one book slide from the canvas as React components, exported to PNG by headless Chrome and compared with the canvas. Covers fonts, emoji, torn edges, rotation and layering, paper grain and the real cover images. Record the outcome in `AGENTS.md`
-- [ ] Render service: Chrome on its own small server (choose the host), an endpoint that takes slide data and returns PNGs, sensible timeouts, a warm instance, and a ZIP of a whole post
-- [ ] Fonts: self-host Playfair Display, DM Sans and Caveat for slides, and Bricolage Grotesque and Inter for the app, as files served by Compose to both the editor and the render service. Bundle an emoji font so 😭 matches everywhere. Check every licence
+- [x] Render proof: the Booked & Slightly Busy cover and all four book slides as React components (`src/slides/`), exported to PNG by headless Chrome with `pnpm render-proof`, matching the canvas. Fonts, emoji, torn edges, rotation and layering, paper grain and the real covers all render; re-renders are byte-identical; outside requests are blocked. Found and fixed: the Fontsource emoji font never paints in Chrome, and GPU rasterising made about 1 render in 4 differ. Outcome in `AGENTS.md`
+- [ ] Render service: Chrome on its own small server (choose the host), an endpoint that takes slide data and returns PNGs, sensible timeouts, a warm instance, and a ZIP of a whole post. Run the render proof on Linux there: fonts are bundled, but glyph smoothing differs by OS, so screenshot baselines must come from the server's environment
+- [x] Slide fonts: Playfair Display, DM Sans and Caveat (Latin and Latin Extended, variable) and Noto Color Emoji (the COLRv1 build from Google Fonts) in `public/fonts/slides/`, with `fonts.css` and the OFL licences. Served by Compose to both the editor and the render service
+- [ ] App fonts: self-host Bricolage Grotesque and Inter for the interface. Check the licences
 - [ ] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
 
 ## Phase 14: templates (P0)
@@ -44,6 +45,8 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [ ] Data model (spec section 13): post with brand, template id and version, and the notes as entered; slide with kind, variant, slot values, decoration switches and nudges; post_input; edit history
 - [ ] Template picker with real previews in the user's brand kit
 - [ ] Editor shell per the canvas: filmstrip, stage, side panel. On a phone: stage, filmstrip row, bottom toolbar
+- [ ] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it
+- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses. Add the SVG build of Noto Color Emoji for Safari (CSS `tech()` or per-browser font CSS) and check 😭 on an iPhone. Also compare line breaks between Safari and the Chrome export; if they differ, show the export render before download
 - [ ] Edit in place: type into text slots; swap photos, set crop and focal point; switch variant; turn decorations on and off; nudge within limits
 - [ ] Slides: drag to reorder, duplicate, delete, add a repeated slide
 - [ ] Undo and redo for everything; autosave
@@ -86,10 +89,10 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 - [x] **Interface look.** Decided 2026-12-22: the light studio from the canvas. Ink black for primary actions, cobalt only for AI actions, Bricolage Grotesque over Inter. Replaces v1's warm dark (Phase 11)
 - [x] **Flow.** Decided 2026-12-22: template first, the user's words placed word for word, edited on the slide
-- [ ] **Renderer.** Headless Chrome, to be confirmed by the Phase 13 render proof
+- [x] **Renderer.** Decided 2026-12-22: the browser. HTML and CSS slide components, exported by headless Chrome, confirmed by the Phase 13 render proof
 - [ ] **Render service host.** Where Chrome runs
 - [ ] **AI model.** Settled by the Phase 16 head-to-head
-- [ ] **Typographic quotes.** May templates show straight quotes as curly ones (display only, stored text unchanged)?
+- [x] **Typographic quotes.** Decided 2026-12-22: templates may show straight quotes and apostrophes as curly ones. Display only; the stored text and the word-for-word check use what was typed
 - [ ] **Booked & Slightly Busy handle.** Needed for previews and the brand kit
 
 ---
