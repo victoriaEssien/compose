@@ -15,18 +15,19 @@ import { cn } from "@/lib/utils";
 
 export type BrandSummary = {
   name: string;
-  username: string;
+  tagline: string;
   swatches: string[];
+  /** Whether a slide style has been saved. Until then slides wear the sample colours. */
   configured: boolean;
 };
 
 /**
- * What your brand currently looks like, which the nav link alone cannot say.
- * Unconfigured it is an amber warning, because a slide signed with the
- * placeholder handle is a slide you cannot post.
+ * What your slides currently look like, which the nav link alone cannot say.
+ * Unset it is an amber prompt, because until then every slide wears the sample
+ * colours instead of yours.
  *
  * `pill` is the header chip from the canvas; `row` is the fuller version in the
- * phone menu, with the handle underneath.
+ * phone menu, with the tagline underneath.
  */
 function BrandChip({
   brand,
@@ -50,7 +51,7 @@ function BrandChip({
         )}
       >
         <span aria-hidden="true" className="bg-tone-dot size-2 shrink-0 rounded-full" />
-        Set up your Brand Kit
+        Set up your slide style
         <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden="true" />
       </Link>
     );
@@ -73,7 +74,7 @@ function BrandChip({
       <Link
         href="/brand"
         onClick={onNavigate}
-        title={`${brand.name}, ${brand.username}`}
+        title={brand.tagline ? `${brand.name}, ${brand.tagline}` : brand.name}
         className="bg-card hover:bg-accent focus-visible:ring-ring flex h-10 max-w-[16rem] items-center gap-2.5 rounded-full border pr-4 pl-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none pointer-coarse:h-11"
       >
         {swatches}
@@ -91,7 +92,9 @@ function BrandChip({
       {swatches}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[0.8125rem] font-medium">{brand.name}</span>
-        <span className="text-muted-foreground block truncate text-xs">{brand.username}</span>
+        {brand.tagline && (
+          <span className="text-muted-foreground block truncate text-xs">{brand.tagline}</span>
+        )}
       </span>
     </Link>
   );

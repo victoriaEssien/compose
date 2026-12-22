@@ -2,20 +2,19 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeader } from "@/components/page-header";
 import { PostCard } from "@/components/post-card";
 import { requireUserId } from "@/server/auth";
-import { loadBrandKit, loadSlideTheme } from "@/server/brand";
+import { hasSlideTheme, loadSlideTheme } from "@/server/brand";
 import { listDrafts, listRecentPosts } from "@/server/posts";
-import { isDefaultBrandKit } from "@/types/brand";
 
 export default async function Page() {
   const userId = await requireUserId();
-  const [recent, drafts, brandKit, theme] = await Promise.all([
+  const [recent, drafts, styled, theme] = await Promise.all([
     listRecentPosts(userId),
     listDrafts(userId),
-    loadBrandKit(userId),
+    hasSlideTheme(userId),
     loadSlideTheme(userId),
   ]);
 
-  const firstRun = isDefaultBrandKit(brandKit) && recent.length === 0 && drafts.length === 0;
+  const firstRun = !styled && recent.length === 0 && drafts.length === 0;
 
   return (
     <>
@@ -23,13 +22,13 @@ export default async function Page() {
 
       {/*
         On a brand new account both calls to action are empty states, and nothing
-        said which came first. The Brand Kit does: it signs every slide.
+        said which came first. The slide style does: every slide wears it.
       */}
       {firstRun && (
         <section className="mt-9">
           <EmptyState
-            title="Start with your Brand Kit"
-            description="Your fonts, colours and handle. Every post follows them."
+            title="Start with your slide style"
+            description="Your name, tagline and colours. Every slide wears them."
             action={{ href: "/brand", label: "Set it up" }}
             primary
           />

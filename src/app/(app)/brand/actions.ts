@@ -4,18 +4,19 @@ import { revalidatePath } from "next/cache";
 
 import { firstIssueMessage } from "@/lib/issues";
 import { requireUserId } from "@/server/auth";
-import { saveBrandKit } from "@/server/brand";
-import { brandKitSchema } from "@/types/brand";
+import { saveSlideTheme } from "@/server/brand";
+import { slideThemeSchema } from "@/slides/theme";
 
-export type SaveBrandKitResult = { saved: boolean; error: string | null };
+export type SaveResult = { saved: boolean; error: string | null };
 
-export async function saveBrandKitAction(input: unknown): Promise<SaveBrandKitResult> {
+/** The slide style every template reads. Saving restyles every post on its next render. */
+export async function saveSlideStyleAction(input: unknown): Promise<SaveResult> {
   const userId = await requireUserId();
-  const parsed = brandKitSchema.safeParse(input);
+  const parsed = slideThemeSchema.safeParse(input);
 
   if (!parsed.success) return { saved: false, error: firstIssueMessage(parsed.error) };
 
-  await saveBrandKit(userId, parsed.data);
+  await saveSlideTheme(userId, parsed.data);
   revalidatePath("/brand");
   revalidatePath("/dashboard");
 
