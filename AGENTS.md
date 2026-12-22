@@ -71,6 +71,9 @@ Phase 17 retires it.
   loads the real package, which throws. Bundled, Next swaps in its empty module.
 - `/api/render-check` (signed in) draws the first sample slide and returns the PNG, with the
   browser version, timings and any problems in `X-Render-*` headers. Use it to check a deploy.
+- `/brand` edits `brand.theme` (the slide style: name, tagline, nine colours). Presets and the
+  contrast check live in `src/slides/theme.ts`; a hard-to-read text colour warns and never
+  blocks. The v1 Brand Kit fields have no form any more.
 - v2 posts live in the same `post` table: `document` holds the slides, `photos` the uploads,
   `placement` the note. `post.type` is set only on v1 posts, and v1 links to a v2 post redirect to
   its editor.
