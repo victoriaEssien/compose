@@ -2,7 +2,7 @@
 import "server-only";
 import { z } from "zod";
 
-import type { AiProvider } from "./provider";
+import type { AiProvider, JsonRequest } from "./provider";
 
 export class AiError extends Error {
   readonly stage: string;
@@ -102,7 +102,13 @@ function repairOverlongText(payload: unknown, error: z.ZodError) {
  */
 export async function generateStructured<T>(
   provider: AiProvider,
-  request: { name: string; system: string; user: string; schema: z.ZodType<T> },
+  request: {
+    name: string;
+    system: string;
+    user: string;
+    schema: z.ZodType<T>;
+    images?: JsonRequest["images"];
+  },
 ): Promise<T> {
   const schema = toModelJsonSchema(request.schema);
 
@@ -129,6 +135,7 @@ export async function generateStructured<T>(
       system: request.system,
       user,
       jsonSchema,
+      images: request.images,
     });
 
     const parsed = parseJson(raw);

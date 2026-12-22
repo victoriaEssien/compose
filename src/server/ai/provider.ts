@@ -7,6 +7,8 @@ export type JsonRequest = {
   system: string;
   user: string;
   jsonSchema: Record<string, unknown>;
+  /** Pictures the model looks at, by public URL, each introduced by its label. */
+  images?: { label: string; url: string }[];
 };
 
 export interface AiProvider {

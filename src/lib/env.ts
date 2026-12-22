@@ -14,10 +14,15 @@ const schema = z.object({
   BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
   OPENAI_API_KEY: z.string().min(1),
   OPENAI_MODEL: z.string().default("gpt-5.1"),
+  // Placement runs on Claude when this key is set, unless PLACEMENT_PROVIDER says otherwise.
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  ANTHROPIC_MODEL: z.string().default("claude-opus-5-6"),
+  PLACEMENT_PROVIDER: z.enum(["anthropic", "openai"]).optional(),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
-  // Password reset email. Without a key the reset link goes to the server log.
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("Compose <onboarding@resend.dev>"),
+  // Google sign-in, the only way in. Optional so tooling and tests run without them; the sign-in
+  // page says so plainly when they are missing.
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   // Set by Vercel, hostname only. Used to trust the origin a deployment is served from.
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   VERCEL_URL: z.string().optional(),

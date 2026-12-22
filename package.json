@@ -20,9 +20,11 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "font-metrics": "node scripts/build-font-metrics.mjs",
-    "render-proof": "tsx --tsconfig scripts/tsconfig.json scripts/render-proof.tsx"
+    "slides": "tsx --tsconfig scripts/tsconfig.json scripts/render-slides.tsx",
+    "landing-images": "tsx --tsconfig scripts/tsconfig.json scripts/landing-images.tsx"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@neondatabase/serverless": "^1.1.0",
     "@vercel/blob": "^2.8.0",
     "better-auth": "^1.7.0",
@@ -38,7 +40,6 @@
     "radix-ui": "^1.6.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "resend": "^6.28.0",
     "server-only": "^0.0.1",
     "shiki": "^4.4.3",
     "sonner": "^2.0.8",
