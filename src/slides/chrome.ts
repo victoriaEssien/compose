@@ -179,9 +179,19 @@ function flagsFrom(check: Inspection): string[] {
   return flags;
 }
 
+/** A Chromium build to run instead of the installed Chrome, such as the serverless one. */
+export type BrowserBuild = { executablePath: string; args: string[] };
+
 /** One Chrome for many slides. Close it when done. */
-export async function openRenderer(assets: Record<string, string>): Promise<SlideRenderer> {
-  const browser: Browser = await chromium.launch({ channel: "chrome", args: CHROME_ARGS });
+export async function openRenderer(
+  assets: Record<string, string>,
+  build?: BrowserBuild,
+): Promise<SlideRenderer> {
+  const browser: Browser = await chromium.launch(
+    build
+      ? { executablePath: build.executablePath, args: [...build.args, ...CHROME_ARGS] }
+      : { channel: "chrome", args: CHROME_ARGS },
+  );
   const context = await browser.newContext({ deviceScaleFactor: 1 });
   const page = await context.newPage();
   const current = { html: "", blocked: [] as string[] };

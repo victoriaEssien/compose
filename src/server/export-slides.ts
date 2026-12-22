@@ -2,10 +2,13 @@
 import "server-only";
 import path from "node:path";
 
+import { env } from "@/lib/env";
+import { type BrowserBuild, openRenderer, type SlideRenderer } from "@/slides/chrome";
 import type { PostData } from "@/slides/contract";
-import { openRenderer } from "@/slides/chrome";
+import { getTemplate } from "@/slides/registry";
 import { slideHtml } from "@/slides/render";
-import type { SlideTheme } from "@/slides/theme";
+import { samples } from "@/slides/samples";
+import { sampleTheme, type SlideTheme } from "@/slides/theme";
 import { isOwnPhoto, type SlidePost } from "./slide-posts";
 
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
@@ -59,6 +62,36 @@ async function inlinePhotos(userId: string, document: PostData): Promise<PostDat
   };
 }
 
+/**
+ * Vercel has no Chrome, so there export runs the serverless Chromium build (unpacked into /tmp on
+ * a cold start). Anywhere else it uses the Chrome installed on the machine, as `pnpm slides` does.
+ */
+async function browserBuild(): Promise<BrowserBuild | undefined> {
+  if (!env().VERCEL) return undefined;
+  const { default: Chromium } = await import("@sparticuz/chromium");
+  // Slides need no WebGL; skipping it skips unpacking SwiftShader too.
+  Chromium.setGraphicsMode = false;
+  return { executablePath: await Chromium.executablePath(), args: Chromium.args };
+}
+
+async function withRenderer<T>(draw: (renderer: SlideRenderer) => Promise<T>): Promise<T> {
+  let renderer;
+  try {
+    renderer = await openRenderer(
+      { "/fonts/": path.join(process.cwd(), "public", "fonts") },
+      await browserBuild(),
+    );
+  } catch (error) {
+    console.error("[export] could not start Chrome", error);
+    throw new ExportError("The browser that draws the slides did not start. Try again.", 503);
+  }
+  try {
+    return await draw(renderer);
+  } finally {
+    await renderer.close();
+  }
+}
+
 /** The slides as PNGs, all of them or just one, at the template's full size. */
 export async function exportSlides(
   userId: string,
@@ -68,18 +101,7 @@ export async function exportSlides(
 ): Promise<{ index: number; png: Buffer }[]> {
   const indices = only === undefined ? post.document.slides.map((_, i) => i) : [only];
   const document = await inlinePhotos(userId, post.document);
-
-  let renderer;
-  try {
-    renderer = await openRenderer({ "/fonts/": path.join(process.cwd(), "public", "fonts") });
-  } catch (error) {
-    console.error("[export] could not start Chrome", error);
-    throw new ExportError(
-      "Downloading needs a browser to draw the slides, and this server does not have one yet.",
-      503,
-    );
-  }
-  try {
+  return withRenderer(async (renderer) => {
     const out = [];
     for (const index of indices) {
       const html = slideHtml(document, index, theme);
@@ -90,7 +112,23 @@ export async function exportSlides(
       out.push({ index, png: rendered.png });
     }
     return out;
-  } finally {
-    await renderer.close();
-  }
+  });
+}
+
+/**
+ * Draws the made-up sample cover, touching no one's posts: proof that the browser starts here and
+ * that fonts, emoji and drawing all work. `problems` lists anything that did not render.
+ */
+export async function renderCheck() {
+  const sample = samples[0].post;
+  const template = getTemplate(sample.template.id, sample.template.version)!;
+  return withRenderer(async (renderer) => {
+    const rendered = await renderer.render(slideHtml(sample, 0, sampleTheme), template.format);
+    return {
+      png: rendered.png,
+      problems: rendered.problems,
+      ms: Math.round(rendered.ms),
+      browser: renderer.version,
+    };
+  });
 }

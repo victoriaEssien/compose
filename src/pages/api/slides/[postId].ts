@@ -1,4 +1,5 @@
-// Downloads a v2 post (spec 11): every slide as a numbered ZIP, or `?slide=n` (from 1) for one PNG.
+// Exports a v2 post (spec 11): every slide as a numbered ZIP, or `?slide=n` (from 1) for one PNG.
+// Answers `{ url, name }`: the file is saved to Blob (saveExport) and downloaded from there.
 // A Pages Router route on purpose: export builds each slide's HTML with react-dom/server, which
 // App Router route handlers refuse to import.
 import { zipSync } from "fflate";
@@ -9,6 +10,7 @@ import { loadSlideTheme } from "@/server/brand";
 import { ExportError, exportSlides } from "@/server/export-slides";
 import { markExported } from "@/server/posts";
 import { loadSlidePost } from "@/server/slide-posts";
+import { saveExport } from "@/server/storage/blob";
 
 export const config = { maxDuration: 120 };
 
@@ -56,17 +58,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (error instanceof ExportError) return res.status(error.status).send(error.message);
     throw error;
   }
+  const slug = slugify(post.title);
+  const file = (index: number) => `${slug}-${String(index + 1).padStart(2, "0")}.png`;
+  const [name, bytes, type] =
+    only !== undefined
+      ? [file(only), new Uint8Array(images[0].png), "image/png"]
+      : [
+          `${slug}.zip`,
+          zipSync(Object.fromEntries(images.map((i) => [file(i.index), new Uint8Array(i.png)])), {
+            level: 0,
+          }),
+          "application/zip",
+        ];
+  const url = await saveExport(userId, post.id, name, bytes, type);
   await markExported(userId, post.id);
-
-  const name = slugify(post.title);
-  const file = (index: number) => `${name}-${String(index + 1).padStart(2, "0")}.png`;
-  if (only !== undefined) {
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", `attachment; filename="${file(only)}"`);
-    return res.send(images[0].png);
-  }
-  const files = Object.fromEntries(images.map((i) => [file(i.index), new Uint8Array(i.png)]));
-  res.setHeader("Content-Type", "application/zip");
-  res.setHeader("Content-Disposition", `attachment; filename="${name}.zip"`);
-  return res.send(Buffer.from(zipSync(files, { level: 0 })));
+  return res.status(200).json({ url, name });
 }

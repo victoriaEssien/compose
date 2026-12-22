@@ -200,15 +200,11 @@ export function ExportView({
         setState("idle");
         return;
       }
-      const blob = await response.blob();
-      const name =
-        /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ??
-        "slides.zip";
+      const { url: file } = (await response.json()) as { url: string; name: string };
+      // The file is served as an attachment, so following the link downloads it in place.
       const link = window.document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = name;
+      link.href = file;
       link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
       setState("done");
     } catch {
       setError("Could not reach Compose. Check your connection and try again.");

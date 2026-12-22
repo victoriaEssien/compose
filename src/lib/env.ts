@@ -23,6 +23,8 @@ const schema = z.object({
   // page says so plainly when they are missing.
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  // "1" on Vercel, where export uses the serverless Chromium build instead of an installed Chrome.
+  VERCEL: z.string().optional(),
   // Set by Vercel, hostname only. Used to trust the origin a deployment is served from.
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   VERCEL_URL: z.string().optional(),

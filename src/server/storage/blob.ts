@@ -1,6 +1,6 @@
 /** Vercel Blob uploads, scoped to one user per path prefix. */
 import "server-only";
-import { del, put } from "@vercel/blob";
+import { del, list, put } from "@vercel/blob";
 
 import { env } from "@/lib/env";
 import { allowedUploadTypes, maxUploadBytes } from "@/types/asset";
@@ -55,6 +55,36 @@ export async function uploadGeneratedImage(
   });
 
   return { ok: true, url: blob.url };
+}
+
+/**
+ * A finished download. A function's response is capped at 4.5 MB on Vercel and a post's PNGs are
+ * far bigger, so the file goes to Blob and the browser downloads it from there. One per post:
+ * the previous one is removed. The URL is unguessable and served as an attachment.
+ */
+export async function saveExport(
+  userId: string,
+  postId: string,
+  name: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<string> {
+  const token = env().BLOB_READ_WRITE_TOKEN;
+  if (!token) throw new Error(missingToken);
+  const prefix = `users/${userId}/exports/${postId}/`;
+  const { blobs } = await list({ prefix, token });
+  if (blobs.length)
+    await del(
+      blobs.map((b) => b.url),
+      { token },
+    );
+  const blob = await put(`${prefix}${crypto.randomUUID()}/${safeName(name)}`, Buffer.from(bytes), {
+    access: "public",
+    contentType,
+    addRandomSuffix: false,
+    token,
+  });
+  return blob.downloadUrl;
 }
 
 export async function deleteUserFile(url: string) {
