@@ -1,622 +1,476 @@
-# Compose: AI Instagram Content Designer
+# Compose: Product Spec (v2)
+
+> Build plan: [`tasks.md`](../tasks.md). Conventions: [`AGENTS.md`](../AGENTS.md). Product truths for
+> design work: [`PRODUCT.md`](../PRODUCT.md). Screen designs for review: the "Compose, new direction"
+> design canvas (https://claude.ai/artifact/HjMECgDpa8F9U5yhfHAkwb). The v1 developer-edition spec is
+> kept in [`spec-v1.md`](spec-v1.md).
+
+## 1. Product overview
+
+Compose is an AI-powered social media design tool that turns natural-language prompts into complete,
+visually cohesive, editable social media carousels.
+
+Users describe what they want to create, provide relevant content or assets, and receive a finished
+carousel without needing graphic design experience.
 
-> Task tracking lives in [`tasks.md`](../tasks.md) at the repo root. This file is the product spec.
+**Primary goal:** make going from a content idea to a publishable post as effortless as possible.
 
-## 1. Overview
+### 1.1 What changed from v1
+
+v1 (shipped September 2026) was built for developers: paste rough text, the AI picks from nine
+technical templates (code, comparison, numbered list and so on), export PNGs. v2 is for anyone with
+something to post: describe the carousel in plain words, bring your own photos and notes, choose a
+visual direction or let Compose choose, approve a plan, then edit by hand or in conversation.
 
-An AI-powered Instagram content creation tool that turns raw written content into polished, branded Instagram posts and carousels.
+What carries over: the architecture (the AI decides what a slide says, deterministic code decides how
+it looks), measured text fitting, the Brand Kit as the spine of every post, PNG and ZIP export, caption
+generation, saved looks, and the asset library. What goes: the developer-only post types and the
+assumption that the input is a paragraph of prose.
 
-The user provides the content. The application determines the appropriate post structure, generates the copy/layout, creates the visual design, and produces ready-to-publish Instagram graphics.
+## 2. Who it's for
 
-The product is essentially: **Rhema.art, but for social media content.**
+People who have something to share and no patience for, or interest in, the design step. They range
+from someone typing one vague line to someone pasting a full creative brief with a palette, fonts and
+slide-by-slide structure. They are not designers and do not want to become designers. They judge the
+tool by whether the result is good enough to post under their own name.
 
-The first version is designed primarily around the creator's own workflow: turning technical ideas, project updates, tutorials, opinions, and discoveries into consistent Instagram content without requiring graphic design skills.
+### 2.1 First account: Booked & Slightly Busy
 
-## 2. Problem
+The first real account Compose serves, and the test of whether it works, is **Booked & Slightly
+Busy**: a personal, community-oriented book account on Instagram, and the seed of a future social
+reading platform.
 
-Creating the content isn't necessarily the difficult part. The difficult part is turning that content into something visually appealing.
+- **Positioning:** "For people with books to read and things to do." A book account that feels less
+  like a publication and more like finding your people in a corner of the internet.
+- **Who it's for:** people who love reading but aren't prolific readers, people rebuilding a reading
+  habit, ebook and paper readers alike, people who want recommendations from real readers rather than
+  formal reviews.
+- **Content pillars:** reading updates, recommendations, personal reviews and reactions, reader humour,
+  community conversations.
+- **Identity:** deep plum `#4A274F`, warm cream `#F7EDE3`, forest green `#2F4A3F`, soft lilac
+  `#D9C7E6`, burnt orange `#E78A2F`. Cream is the base, plum and green carry the design, lilac and
+  orange are used sparingly. Playfair Display headlines, DM Sans body, handwritten accents. Editorial
+  scrapbook meets a modern reading journal: paper textures, torn edges, tape, hand-drawn underlines,
+  arrows, stars and doodles, without clutter.
+- **Hard rules:** never invent book titles, authors, reviews or opinions; real covers only; readability
+  before decoration.
 
-Current workflow:
+The worked example used throughout the design canvas is its "Five books later..." brief together
+with the account's real reading notes: a cover, one slide per book (real cover, title, author, a short
+personal reaction, an optional note such as "unexpected favourite"), and a closing slide asking
+readers what they've been reading lately. The brief on its own names no books, which makes it a good
+test of section 7.3. The notes test the other side: four books, each with the user's cover and a
+reaction full of slang, capitals and emoji that has to come through exactly as written. Four books
+under a brief that says five also tests section 6.3, so the carousel becomes "Four books later...".
 
-```text
-Have an idea
-    ↓
-Write the content
-    ↓
-Open Canva/Figma
-    ↓
-Figure out a layout
-    ↓
-Design every slide
-    ↓
-Resize/fix spacing
-    ↓
-Export
-    ↓
-Post
-```
+Not everything the account posts is a carousel. Its drafts also include single images: the same book
+shown fat and thin as a joke about one of its characters, and a reader in-joke on a red-string murder
+board. Compose makes these as one-slide posts with the same brand kit (section 5.1).
 
-The design step creates enough friction that posting becomes inconsistent.
+If Compose can make this account's posts feel like a real reader's journal instead of a template, in
+minutes, it works.
 
-The product removes that friction:
+## 3. User journey
 
-```text
-Have an idea
-    ↓
-Paste content
-    ↓
-AI designs the post
-    ↓
-Review
-    ↓
-Export / Publish
-```
+1. **Describe:** the user writes what they want, from one line to a full brief.
+2. **Provide context:** optionally uploads images, documents, reference designs or links.
+3. **Configure:** optionally picks a format and visual direction, or lets Compose decide.
+4. **Plan:** reviews how Compose read the request and the slide-by-slide outline, and fills in anything
+   missing. Nothing is designed until the user approves the plan.
+5. **Generate:** Compose designs the complete carousel.
+6. **Review:** the user previews the slides.
+7. **Edit:** manual or AI-assisted adjustments.
+8. **Export:** download the finished carousel, with a caption ready.
 
-## 3. Product Goal
+The Plan step was confirmed on 2026-12-22. It is where content accuracy (7.3) becomes visible to the
+user, and it is cheaper to fix a plan than to regenerate a designed carousel.
 
-Make creating a high-quality Instagram post take minutes instead of an hour.
+## 4. Input experience
 
-The user should be able to go from "I have something I want to post" to "I have a finished Instagram carousel" without needing graphic design skills.
+### 4.1 Prompt input
 
-## 4. Target User
+- A large text area where users describe the content they want to create.
+- Natural-language instructions, no structured prompt required.
+- Short, vague prompts and detailed creative briefs are both first-class. When Compose detects a full
+  brief it says so and follows it closely; with a short prompt it proposes the structure itself.
+- The AI interprets intent and decides the content structure.
 
-Primary user: a developer, designer, creator, or technical professional who:
+### 4.2 Supporting inputs
 
-- has things they want to share
-- isn't particularly good at graphic design
-- wants their content to look consistently good
-- wants to post regularly
-- doesn't want to spend significant time designing each post
+All optional:
 
-Initial target persona: software developers building a public presence.
+- **Image uploads:** photographs, book covers, screenshots, illustrations.
+- **Text uploads:** documents, notes, quotes and other written content.
+- **Reference images:** examples of designs or visual styles the user likes.
+- **Brand assets:** logos and reusable graphics.
+- **Links:** URLs to relevant content or references.
 
-## 5. Core Product Principle
+Uploaded images are matched to the slides they belong to during the Plan step (for example, five covers
+to five book slides). The user can reassign them.
 
-The AI should not simply generate random pretty graphics. It should create content that belongs to the user's visual identity.
+## 5. Design configuration
 
-For example, if the user's brand is minimal, technical, slightly playful, editorial and recognizable, then every generated post should feel like it came from the same account.
+### 5.1 Format
 
-The product therefore has two separate concepts:
+- Instagram portrait (1080 × 1350).
+- Instagram square (1080 × 1080).
+- Instagram story (1080 × 1920).
+- LinkedIn carousel (exported as a multi-page PDF).
+- A single image in any of these sizes, for one-slide posts.
+- Other social formats later.
 
-- **Content Intelligence:** what should this post say and how should it be structured?
-- **Visual Identity:** what should this user's posts look like?
+### 5.2 Visual direction
 
-## 6. Core Workflow
+Selectable styles: Editorial, Minimalist, Scrapbook, Modern, Playful, Corporate, Vintage,
+Magazine-inspired, Typography-focused.
 
-```text
-Create Post
-    ↓
-Enter Content
-    ↓
-AI analyzes content
-    ↓
-Determine post type
-    ↓
-Generate structure
-    ↓
-Generate visual design
-    ↓
-Preview
-    ↓
-Edit / Regenerate
-    ↓
-Export
-```
+Users can also describe a custom direction in their own words ("editorial scrapbook meets a modern
+reading journal").
 
-Future:
+### 5.3 Additional settings
 
-```text
-Export
-    ↓
-Publish directly to Instagram
-```
+- **Colour palette:** from the brand kit, AI suggestions, or custom colours.
+- **Typography:** suggested pairings or a custom selection.
+- **Slide count:** automatic or set by the user.
+- **Visual density:** minimal, balanced or information-rich.
+- **Image treatment:** framed, full-bleed, collage or layered.
 
-## 7. Content Input
+### 5.4 Letting Compose decide
 
-The user should be able to paste rough content. Example:
+Every setting can be skipped. A single "Let Compose decide" switch hides them all; Compose then takes
+format, direction, colour and type from the brief and the selected brand kit. Everything stays
+changeable after generation.
 
-> I spent the last two days debugging this API and eventually realized the problem wasn't the API at all. I was making three database calls where one would have been enough.
+## 6. The Plan step
 
-The user does NOT need to format it. The AI should transform rough input into a usable post.
+Between configuration and generation, Compose shows its plan and waits for the user to approve it.
 
-### Input fields
+### 6.1 Compose's read
 
-- **Content:** large text area.
-- **Optional context:** e.g. "This is for developers.", "Keep it funny.", "Make it educational.", "I want this to be a carousel."
-- **Post type (optional):** Auto, Educational, Tutorial, Project, Opinion, Story, Things I learned, Tool recommendation, Announcement.
+A short summary of how the request was understood: the main message, the audience, the shape of the
+carousel (beginning, middle, end), and the rules it will keep, taken from the brief and the brand kit
+("Real covers only. No invented titles, authors or opinions.").
 
-If Auto is selected, the AI determines the best format.
+### 6.2 Outline
 
-## 8. Post Types
-
-Initial supported formats:
-
-| Type                          | Example                                                          |
-| ----------------------------- | ---------------------------------------------------------------- |
-| Educational                   | 3 things I learned about caching                                 |
-| Tutorial                      | How to add authentication to a Next.js app                       |
-| Project Showcase              | I built an open-source finder called Tracer.                     |
-| Things I Learned              | Things I learned while building my first AI app.                 |
-| Opinion                       | You probably don't need microservices yet.                       |
-| Tool / Website Recommendation | A website every developer should know about.                     |
-| Story                         | I spent three hours debugging a problem caused by one character. |
-
-## 9. Carousel Generation
-
-The AI should determine whether the content benefits from a carousel. For example:
-
-```text
-Slide 1  HOOK
-Slide 2  Problem
-Slide 3  Point #1
-Slide 4  Point #2
-Slide 5  Point #3
-Slide 6  Takeaway
-```
-
-The AI should avoid overcrowding slides. Each slide should have:
-
-- clear hierarchy
-- short text
-- strong readability
-- appropriate whitespace
-
-## 10. Visual Design System
-
-Each user has a **Brand Kit**. The Brand Kit controls the visual identity of generated posts.
-
-Brand Kit fields:
-
-- Brand name
-- Username
-- Logo
-- Avatar/character
-- Primary font
-- Secondary font
-- Background colors
-- Text colors
-- Accent colors
-- Border radius
-- Card style
-- Illustration style
-- Code block style
-
-Example:
+One card per slide, in order, each with its role (cover, item, closing and so on), the text it will
+use, the inputs it needs, and a status: **Ready** or **Needs details**. The user can edit text, reorder,
+add and remove slides here.
 
-```text
-Brand         The Codebreaker.exe
-Primary font  Inter
-Style         Minimal / editorial / technical
-Accent        [custom color]
-Avatar        [uploaded/generated character]
-```
-
-## 11. Templates
-
-The application should use a collection of reusable design structures rather than generating every layout completely from scratch.
+### 6.3 Missing information
 
-Initial templates:
+When the request implies content the user hasn't supplied, Compose asks for it instead of inventing it.
+The "Five books later..." brief asks for a slide per book but names none, so the plan shows a banner
+("I need the five books from you") and per-slide fields for each.
 
-| Template      | Description                      |
-| ------------- | -------------------------------- |
-| Cover         | Large headline + visual element  |
-| Text          | Heading + supporting text        |
-| Code          | Code snippet + explanation       |
-| Comparison    | Before / After or A vs B         |
-| Numbered List | 01, 02, 03                       |
-| Screenshot    | Screenshot + annotation          |
-| Quote         | Large statement + attribution    |
-| Project       | Project screenshot + description |
-| Final Slide   | Summary + CTA                    |
+The same applies when the inputs don't match the request. Booked & Slightly Busy's brief says five
+books but its notes have four, so the plan retitles the carousel "Four books later...", changes the
+closing to match, and says so ("Your brief says five books. Your notes have four."). It never pads
+the list with an invented fifth. The user can add one or keep four.
 
-The AI chooses which layouts to use.
+The user may continue without filling everything in. Unfilled fields are designed as visible
+placeholders (for example "Book title", "Add the real one" in an empty cover frame), flagged by the
+quality checks (section 12), and never replaced by generated content.
 
-## 12. Design Generation
-
-The AI should generate a structured design specification, rather than relying entirely on image generation.
+### 6.4 Repeated items
 
-Example internal representation:
+List-shaped carousels (books, recipes, places, products, tools) get structured fields per item:
+image, title, byline, the user's reaction, and an optional note. Note suggestions come from the brief
+("unexpected favourite", "still thinking about this one", "a little mixed") and the user can write
+their own. Filling in a form is faster and safer than describing five books in a prompt.
 
-```json
-{
-  "type": "carousel",
-  "slides": [
-    {
-      "template": "cover",
-      "headline": "You probably don't need Redis yet",
-      "visual": "database_icon"
-    },
-    {
-      "template": "text",
-      "headline": "Start with your database",
-      "body": "..."
-    }
-  ]
-}
-```
+Where the brief asks for handwritten accents, Compose may set one line of the user's own reaction in
+the accent face (for example its last line, "Pippa Fitz-Amobi you have my heart!"). The plan shows
+which line, and the user can pick another or none. Compose never writes a new line for the purpose.
 
-The application renderer then turns that specification into actual graphics. This provides:
+### 6.5 Design summary
 
-- consistent typography
-- editable text
-- predictable layouts
-- better rendering quality
-- reproducible designs
-- easier regeneration
+The configuration from section 5 sits beside the outline, so format, direction, colour, type, density
+and image treatment can be changed before anything is drawn. The primary action names what will
+happen: "Design 6 slides".
 
-AI image generation can be used selectively for illustrations, decorative elements, custom artwork, backgrounds and avatars. **It should not be responsible for rendering important text.**
+## 7. Carousel generation
 
-## 13. Editor
+Compose generates a complete carousel, not a collection of unrelated images.
 
-After generation, the user can edit the result. Minimum editor capabilities:
+### 7.1 Content structuring
 
-- Edit text
-- Change slide order
-- Regenerate slide
-- Duplicate slide
-- Delete slide
-- Change template
-- Change visual
-- Adjust font size
-- Adjust colors
-- Edit CTA
+The AI:
 
-The user should not need a full Canva-like editor. The goal is lightweight correction, not professional graphic design.
+- Interprets the prompt.
+- Identifies the primary message and intended audience.
+- Determines the number of slides.
+- Breaks content into logical sections with a beginning, middle and end.
+- Generates or organises the text for each slide.
+- Makes the content flow naturally from slide to slide.
 
-## 14. Regeneration
+### 7.2 Design generation
 
-Each slide should have a **Regenerate** button. Options:
+The AI:
 
-- Rewrite
-- Make shorter
-- Make clearer
-- Make funnier
-- Make more technical
-- Change layout
-- Generate another design
+- Establishes one visual identity across the carousel.
+- Picks a layout per slide from the chosen direction's layouts.
+- Applies consistent typography, spacing and colour.
+- Incorporates the uploaded assets.
+- Uses visual elements and illustrations where appropriate.
+- Varies layouts between slides without losing consistency (book two's cover sits right where book
+  one's sits left).
+- Maintains readability and visual hierarchy.
 
-Example: "Make this slide less wordy." The AI modifies only that slide.
+### 7.3 Content accuracy
 
-## 15. Brand Consistency
+- Never invent facts, book details, statistics, quotes or opinions the user did not supply.
+- Preserve important information from uploaded materials.
+- Identify missing information and ask for it (section 6.3).
+- Generated text never contradicts the user's instructions.
+- Reactions and opinions are the user's words. Compose shortens or rephrases them only when asked and
+  never adds a claim the user did not make.
+- Never generate or substitute an image that stands in for a real object the user should supply, such
+  as a book cover or a product photo.
+- Keep the user's spelling, slang, capitals and emoji ("lolll", "LOVED IT", 😭). The spelling check
+  treats them as deliberate and never corrects them unasked.
 
-Every generation should reference the user's Brand Kit. The AI should maintain:
+## 8. Editor and workspace
 
-- typography
-- colors
-- spacing
-- visual language
-- recurring components
-- avatar usage
-- CTA style
+After generation the user enters a workspace to review and change the carousel.
 
-The user should be able to save a successful design as a reusable template.
+### 8.1 Slide navigation
 
-## 16. Image / Asset Library
+- All slides as thumbnails.
+- Select individual slides.
+- Reorder by drag and drop.
+- Duplicate, delete and add slides.
 
-Users can upload screenshots, project images, logos, avatars, illustrations and photos. Assets can then be reused across posts.
+### 8.2 Manual editing
 
-```text
-My Assets
+Users can:
 
-Avatar
-Tracer screenshot
-Slakker screenshot
-GitHub screenshot
-Logo
-```
+- Edit text directly.
+- Change fonts and font sizes.
+- Change text and background colours.
+- Replace images and upload additional assets.
+- Resize and reposition elements.
+- Change backgrounds.
+- Adjust spacing and alignment.
+- Change an individual slide's layout.
 
-## 17. AI Features
+### 8.3 AI-assisted editing (Ask Compose)
 
-- **Content Analyzer:** determines topic, audience, tone, post type, complexity, likely carousel length.
-- **Content Structurer:** turns rough content into hook, body, supporting points, conclusion, CTA.
-- **Design Planner:** chooses number of slides, layout per slide, visual elements, typography hierarchy.
-- **Copy Assistant:** can shorten, expand, simplify, make more technical, make more conversational, generate hooks, generate CTAs.
-- **Visual Assistant:** can suggest illustration, icon, screenshot, diagram, code block, decorative element.
+A conversational panel for changes in plain language:
 
-## 18. Export
+- "Make this slide less cluttered."
+- "Use a different layout for slide three."
+- "Make the heading bigger."
+- "Use more of the plum colour."
+- "Make all slides feel more cohesive."
+- "Rewrite this text to sound more conversational."
 
-Initial export formats:
+Behaviour:
 
-- Instagram Carousel: **1080 × 1350 px**
-- Instagram Square: **1080 × 1080 px**
+- Each request has a scope: this slide or all slides.
+- Each answer says what changed and on how many slides, with **Undo** and **Compare** beside it.
+- Suggested requests sit above the input.
+- Selecting an element offers "Ask about this", which opens the panel scoped to that element.
+- Edits come back as a validated change to the carousel's structured data, never as pixels.
 
-Future: Instagram Stories, Reels covers, LinkedIn posts, X graphics.
+### 8.4 Regenerating a slide
 
-## 19. Instagram Publishing
+Any slide can be regenerated on its own without touching the rest of the carousel. Its content is kept
+unless the user asks for new wording.
 
-Not required for MVP.
+### 8.5 On a phone
 
-Future workflow: Generate → Review → Publish to Instagram.
+The editor works at 390 px wide: the slide on a stage, a filmstrip row under it, and a bottom toolbar
+(Ask, Text, Colour, Layout, Images). Ask Compose opens as a bottom sheet with the slide still visible
+above it, so the user sees each change land.
 
-The user should be able to connect Instagram, select account, write caption, select hashtags, publish, and optionally schedule. The application should use official Meta APIs rather than browser automation.
+## 9. Design variations
 
-## 20. Caption Generation
+Users can explore other visual directions after the first generation, for example:
 
-When publishing is implemented, the AI can generate an Instagram caption, CTA and hashtags.
+- A: Editorial magazine.
+- B: Scrapbook journal.
+- C: Minimal modern.
 
-```text
-I spent way too long debugging this...
+Requirements:
 
-Turns out the problem wasn't the API.
-It was three unnecessary database calls.
+- Generate several directions from the same content.
+- Preview them before choosing.
+- Apply a chosen direction to the whole carousel.
+- Offer layout alternatives for an individual slide.
+- Keep all content, words and images, when the style changes.
 
-Here's what I changed ↓
-```
+## 10. Brand kit
 
-The caption should be editable before publishing.
+Reusable brand identities, applied automatically during generation.
 
-## 21. Dashboard
+A brand kit holds:
 
-Simple dashboard:
+- Name, handle, tagline and logo.
+- Colours with roles: base, main, and sparing accents, plus how much of each to use.
+- A type pairing: headlines, body, and an optional accent face (such as handwriting).
+- Preferred visual direction, which decorative elements it uses, and how much decoration.
+- Voice: how it sounds and what it never sounds like.
+- Audience and content pillars. Pillars become starting points on the home screen.
+- Rules Compose always follows ("Never invent titles, authors, reviews or opinions").
+- Reusable images and design assets (stickers, tape, textures).
 
-```text
-Your Content
+Users can create several kits and pick one when generating. Changing a kit restyles the carousels that
+use it.
 
-[ + Create Post ]
+## 11. Asset library
 
-Recent Posts
-[Post] [Post] [Post]
+Uploads (photos, covers, logos, stickers, reference images) live in one library and can be reused
+across carousels and kits. Images uploaded while creating a carousel are added to it.
 
-Drafts
-[Draft] [Draft]
+## 12. Quality checks
 
-Brand Kit
-```
+Before a carousel is presented as complete, and again at export, Compose checks for:
 
-Do not build analytics-heavy dashboards initially.
+- Text overflowing slide boundaries.
+- Text too small to read on a phone.
+- Inconsistent margins and spacing.
+- Misaligned elements.
+- Low-resolution images.
+- Inconsistent typography and colours.
+- Missing or duplicated content, including unfilled placeholders.
+- Spelling and grammar errors.
+- Incorrect slide dimensions.
 
-## 22. Post Creation Screen
+Each issue names its slide, explains the problem in plain words ("At 36 px it shows at about 13 px in
+the feed"), and offers a one-click fix where one exists. Export is never blocked; open checks are stated
+beside the download button.
 
-Primary interface:
+## 13. Export and publishing preparation
 
-```text
-Create a post
+### 13.1 Export options
 
-What do you want to talk about?
+- Individual PNG and JPG downloads.
+- PDF export.
+- A ZIP of all slides.
 
-┌───────────────────────────────┐
-│ Paste your content here...    │
-│                               │
-│                               │
-└───────────────────────────────┘
+Exports keep the correct dimensions, quality and slide order, numbered.
 
-Post type
-[ Auto ▼ ]
+### 13.2 Publishing preparation
 
-Tone
-[ Your brand voice ▼ ]
+Optionally generated:
 
-[ Generate ]
-```
+- A caption.
+- Relevant hashtags.
+- Suggested post titles.
+- A preview of the carousel as it will appear on the platform, in the feed and on the profile grid.
 
-After generation:
+Direct publishing comes in a later phase, through official platform APIs only.
 
-```text
-Your Post
+## 14. Home
 
-← Slide 1 →  Slide 2  Slide 3  Slide 4
+- The create box comes first: "What are we posting?"
+- A brand kit switcher in the header.
+- The selected kit's content pillars as starting points.
+- Recent carousels shown as their covers.
+- No analytics dashboard.
 
-        [ PREVIEW ]
-
-[ Edit ] [ Regenerate ] [ Download ]
-```
-
-## 23. MVP
-
-The MVP should not attempt to build the entire social media platform.
-
-### MVP includes
-
-- Authentication
-- Dashboard
-- Brand Kit
-- Create Post
-- Raw content input
-- AI content analysis
-- AI carousel structure
-- 5–8 design templates
-- Deterministic graphic rendering
-- Basic image uploads
-- Slide preview
-- Edit text
-- Regenerate slide
-- Export PNGs
-- Save drafts
-
-### MVP does NOT include
-
-- Instagram publishing
-- Scheduling
-- Analytics
-- Team collaboration
-- Multiple social platforms
-- Complex drag-and-drop editor
-- AI video generation
-- Content calendar
-- Automated posting
-
-## 24. Technical Stack
-
-| Layer          | Choice                                                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend       | Next.js, TypeScript, Tailwind CSS, shadcn/ui                                                                                            |
-| Backend        | Next.js API routes / server actions                                                                                                     |
-| Database       | PostgreSQL + Drizzle ORM                                                                                                                |
-| Authentication | Better Auth (chosen for the boilerplate; Clerk was the alternative)                                                                     |
-| AI             | OpenAI API: content analysis, copy generation, design planning, structured output. Image generation only selectively, for visual assets |
-| Rendering      | Deterministic HTML/CSS-based rendering (see `AGENTS.md`)                                                                                |
-| Storage        | Vercel Blob                                                                                                                             |
-| Hosting        | Vercel                                                                                                                                  |
-
-The important architectural principle:
+## 15. Architecture
 
 ```text
 AI decides WHAT
 Renderer decides HOW
 ```
 
-Do not ask an image model to generate an entire Instagram carousel containing important text.
-
-## 25. Core Data Model
-
-**User:** id, email, name, createdAt
-
-**Brand:** id, userId, name, username, fonts, colors, style, avatar, logo, createdAt, updatedAt
-
-**Asset:** id, userId, name, type, url, createdAt
-
-**Post:** id, userId, title, type, status, originalContent, generatedContent, createdAt, updatedAt
-
-**Slide:** id, postId, order, template, content, designConfig, imageUrl
-
-**Template:** id, name, type, configuration
-
-## 26. AI Architecture
-
-The AI should return structured JSON:
-
-```json
-{
-  "postType": "educational",
-  "slideCount": 5,
-  "slides": [
-    { "template": "cover", "headline": "...", "body": null },
-    { "template": "text", "headline": "...", "body": "..." }
-  ]
-}
-```
-
-The backend validates the response before rendering. The renderer then converts the structured representation into images. This separation is important.
+### 15.1 Pipeline
 
 ```text
-User Content
-     ↓
-AI
-     ↓
-Structured Post JSON
-     ↓
-Validation
-     ↓
-Renderer
-     ↓
-PNG
+Prompt + inputs + brand kit
+        ↓
+Interpret ── read, outline, missing information (validated Plan JSON)
+        ↓
+User approves the plan
+        ↓
+Structure ── slide text from the approved plan and the user's inputs
+        ↓
+Design ── direction, layout per slide, palette roles, type
+        ↓
+Validate (Zod)
+        ↓
+Render (deterministic)
+        ↓
+Check (section 12)
+        ↓
+Present
 ```
 
-## 27. Brand Voice
+Every AI response is validated against a Zod schema before it is stored or rendered. Ask Compose edits
+go through the same validation as a patch to the stored carousel.
 
-The user should eventually be able to define how the AI writes.
+### 15.2 Rendering
 
-```text
-My voice
+- The in-app preview and the export use the same rendering code.
+- Rendering is deterministic: same carousel data and brand kit, same image.
+- Important text is never drawn by an image model.
+- Image generation is limited to decorative elements, textures, illustrations and backgrounds, never
+  objects the user should supply (section 7.3).
 
-Direct
-Technical
-Funny when appropriate
-No excessive slang
-No corporate language
-No motivational fluff
-```
+### 15.3 Renderer capability
 
-The AI should use this when generating hooks, slide copy, captions and CTAs.
+v1 renders with `next/og` (Satori): flexbox only, inline styles, bundled fonts (see `AGENTS.md`). The
+v2 directions need rotation, layered and overlapping elements, torn edges, paper textures, free
+positioning for manual editing, and handwriting faces. Whether Satori can draw all of this is an open
+question (section 20); a spike decides it before the new layouts are built.
 
-## 28. Future: Personal Content Memory
+## 16. Data model
 
-The application could eventually learn from previously created posts: common topics, preferred formats, successful hooks, frequently used phrases, visual preferences, recurring series (e.g. Things I Built, Things I Learned, Useful Websites, Dev Thoughts, Debugging Stories).
+The v1 tables (`user`, `brand`, `asset`, `post`, `slide`, `template`) carry over. Proposed changes,
+to be settled in the data model task:
 
-The AI could then suggest: "This would work well as a Things I Learned carousel."
+- **brand:** many per user with a default; adds tagline, audience, pillars, colour roles, type pairing
+  with accent face, visual direction, decorative elements, decoration level and rules.
+- **post:** adds the brief (replacing `originalContent`), `brandId`, format, configuration (section 5)
+  and the approved plan (section 6).
+- **post_input:** files and links attached to a post, with the slide each is assigned to.
+- **slide:** adds role and layout, structured fields for repeated items, and element overrides
+  (position, size) for manual editing.
+- **edit:** Ask Compose history: request, scope, resulting change, and what Undo restores.
 
-## 29. Future: Content Ideas
+## 17. MVP prioritisation
 
-Generate ideas based on GitHub projects, recent commits, saved links, uploaded notes and previous posts.
+| Priority      | Features                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P0, essential | Prompt input, image uploads, the Plan step, content structuring, multi-slide generation, consistent styling, carousel preview, AI-assisted editing, quality checks, PNG export |
+| P1, next      | Manual editor, slide reordering, individual slide regeneration, design variations, ZIP export, text and reference uploads, links, more formats                                 |
+| P2, later     | Saved brand kits (several per user), reusable templates, PDF export, caption generation, publishing integrations                                                               |
 
-```text
-You recently built Tracer.
+Several P1 and P2 items already exist in v1 and get adapted rather than rebuilt: slide reordering,
+single-slide regeneration, ZIP export, caption and hashtags, saved looks (reusable templates) and one
+Brand Kit per user.
 
-Potential posts:
-1. Why I built Tracer
-2. How I discovered the problem
-3. What I learned building it
-4. 3 open-source discovery tools I found
-5. How Tracer works
-```
+Not in scope until asked: direct publishing, scheduling, analytics, teams, video.
 
-This creates a direct connection between building and publishing.
+## 18. Product principles
 
-## 30. Future: GitHub Integration
+1. **Design experience over image generation:** complete, structured designs, not unrelated images.
+2. **Minimal design knowledge required:** no understanding of typography, layout or hierarchy needed.
+3. **AI-first, user-controlled:** the AI does the heavy lifting; the user keeps the final say.
+4. **Plan before pixels:** the user sees and approves what Compose will make before it makes it.
+5. **Never invent:** what the user didn't supply is asked for or left as a visible placeholder.
+6. **Consistency:** every slide is part of the same carousel and the same brand.
+7. **Iterative editing:** small changes without starting over; every AI change can be undone.
+8. **Ready to publish:** the result needs little or no work outside Compose.
 
-Connect GitHub. The system can identify potential content from repositories, releases, interesting commits, README files, technologies used and project milestones.
+## 19. Success criteria
 
-```text
-You shipped a new version of Tracer.
-Create a post?
-[Yes, generate it]
-```
+A user with no graphic design experience goes from a simple content idea to a polished, publishable
+carousel in a few minutes, without designing any slide by hand.
 
-## 31. Future: Direct Publishing
+Measured as in v1: time from idea to first export (target under five minutes), and the share of
+generated carousels that get exported. Generating twenty and exporting two means the product isn't
+solving the problem.
 
-Connect Instagram through Meta's official APIs.
+## 20. Open questions
 
-```text
-Generate → Review → Caption → Preview → Publish
-```
-
-Later: `Schedule for [ Friday 6:00 PM ]`
-
-## 32. Future: Multi-platform
-
-The same content could eventually be adapted for Instagram, LinkedIn, X, Threads and TikTok carousel/photo posts. The user creates the idea once; the AI adapts it to each platform.
-
-## 33. Product Differentiator
-
-The product should not compete by saying "We generate AI Instagram posts." That market is crowded.
-
-The stronger positioning is: **Your personal AI content designer.**
-
-It understands what you talk about, how you write, what your brand looks like, what formats you use, and what you've built, and turns rough ideas into content that actually looks like you.
-
-## 34. MVP Success Metric
-
-Primary metric: **time from idea → publishable post.** Target: a polished carousel in under 5 minutes.
-
-Secondary metric: percentage of generated posts the user actually publishes. If users generate 20 posts but publish 2, the product isn't solving the real problem.
-
-## 35. Initial Personal Use Case
-
-The first user is the creator herself. Her workflow should become:
-
-```text
-Build something → Have an idea / lesson / opinion → Open the app → Paste it → Generate → Review → Publish
-```
-
-Example content:
-
-- **I BUILT THIS:** "I built Tracer because finding useful open-source projects shouldn't feel like searching through a graveyard of GitHub repositories." → AI creates a branded carousel.
-- **THINGS I LEARNED:** "Three things I learned while building an AI image generation app." → AI creates another branded carousel.
-- **YOU MIGHT LIKE THIS:** "This website lets you..." → AI creates another branded post.
-
-## 36. Product Vision
-
-Eventually, the product becomes a personal content operating system:
-
-```text
-Things you build
-Things you learn
-Things you discover
-Things you think
-       ↓
-       AI
-       ↓
-    Content
-       ↓
-Instagram / LinkedIn / X
-       ↓
-   Visibility
-       ↓
- Opportunities
-```
-
-The long-term product isn't really an Instagram graphics generator. It is a system that makes sharing your work almost effortless.
-
-## 37. One-Sentence Definition
-
-An AI content designer that turns your ideas, projects, and knowledge into polished, on-brand social media posts without requiring you to know how to design.
+- **Renderer.** Can Satori draw the scrapbook direction (section 15.3), or does rendering move to
+  headless Chromium?
+- **Fonts.** How faces beyond the bundled set (DM Sans, Caveat and other handwriting faces) are added
+  and licensed.
+- **v1 templates.** Which of the nine developer templates (code, comparison and so on) survive as
+  layouts inside the new directions.
+- **Booked & Slightly Busy handle.** Unknown; previews show the brand name until it is set.

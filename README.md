@@ -1,6 +1,6 @@
 # Compose
 
-Your personal AI content designer. Compose turns rough ideas, project updates and lessons into polished, on-brand Instagram posts and carousels, without needing design skills.
+Describe the post, bring your own photos and notes, and get a finished, on-brand carousel you can edit and export. Compose plans it with you first, never makes things up, and needs no design skills.
 
 - Product spec: [`docs/spec.md`](docs/spec.md)
 - Build plan: [`tasks.md`](tasks.md)
