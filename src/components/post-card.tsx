@@ -1,32 +1,44 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { SlideFill } from "@/components/slides/slide-frame";
 import { StatusBadge } from "@/components/status-badge";
-import { postTypeLabels } from "@/types/post";
 import type { PostWithCover } from "@/server/posts";
+import { getTemplate } from "@/slides/registry";
+import type { SlideTheme } from "@/slides/theme";
+import { postTypeLabels } from "@/types/post";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
 
 /**
- * The cover slide, not just the title. Whether a grid of posts looks like one
- * account is a visual judgment (spec section 5), and it cannot be made from a
- * list of text rows. On hover the print shifts and the ink beneath shows, which
- * is the only depth cue this world has.
+ * The cover slide, not just the title, because whether a grid of posts looks like one account is
+ * a visual judgment. A v2 post's cover is drawn live by its template, exactly as it will export.
  */
-export function PostCard({ post }: { post: PostWithCover }) {
+export function PostCard({ post, theme }: { post: PostWithCover; theme: SlideTheme }) {
+  const template =
+    post.templateId && post.templateVersion
+      ? getTemplate(post.templateId, post.templateVersion)
+      : undefined;
+  const document = template ? post.document : null;
+  const href = document ? `/posts/${post.id}/edit` : `/posts/${post.id}`;
+  const kind = document
+    ? `${template!.name} · ${document.slides.length} ${document.slides.length === 1 ? "slide" : "slides"}`
+    : post.type
+      ? postTypeLabels[post.type]
+      : "Post";
+
   return (
     <Link
-      href={`/posts/${post.id}`}
-      className="group bg-card shadow-card hover:shadow-lift focus-visible:ring-ring block overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      href={href}
+      className="group bg-card shadow-card hover:shadow-lift focus-visible:ring-ring block overflow-hidden rounded-lg border transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <div className="bg-muted relative aspect-4/5 overflow-hidden">
-        {post.coverSlideId ? (
+        {document ? (
+          <SlideFill post={document} index={0} theme={theme} label={`Cover of ${post.title}`} />
+        ) : post.coverSlideId ? (
           /*
-            The optimizer fetches the source itself, server to server, with no
-            session cookie, so this route answered it 401 and every cover on the
-            dashboard came back broken. Unoptimized makes the browser fetch it,
-            which is also what we want: the route already renders at the exact
-            size and sets its own private cache header.
+            The optimizer fetches the source itself, server to server, with no session cookie, so
+            this cookie-authed route answered it 401. Unoptimized makes the browser fetch it.
           */
           <Image
             src={`/api/posts/${post.id}/slides/${post.coverSlideId}/png`}
@@ -50,7 +62,7 @@ export function PostCard({ post }: { post: PostWithCover }) {
       <div className="p-3.5">
         <p className="line-clamp-2 text-sm leading-snug font-semibold text-pretty">{post.title}</p>
         <p className="text-muted-foreground mt-1.5 text-xs" data-numeric>
-          {postTypeLabels[post.type]} · {dateFormat.format(post.updatedAt)}
+          {kind} · {dateFormat.format(post.updatedAt)}
         </p>
       </div>
     </Link>

@@ -2,16 +2,17 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeader } from "@/components/page-header";
 import { PostCard } from "@/components/post-card";
 import { requireUserId } from "@/server/auth";
-import { loadBrandKit } from "@/server/brand";
+import { loadBrandKit, loadSlideTheme } from "@/server/brand";
 import { listDrafts, listRecentPosts } from "@/server/posts";
 import { isDefaultBrandKit } from "@/types/brand";
 
 export default async function Page() {
   const userId = await requireUserId();
-  const [recent, drafts, brandKit] = await Promise.all([
+  const [recent, drafts, brandKit, theme] = await Promise.all([
     listRecentPosts(userId),
     listDrafts(userId),
     loadBrandKit(userId),
+    loadSlideTheme(userId),
   ]);
 
   const firstRun = isDefaultBrandKit(brandKit) && recent.length === 0 && drafts.length === 0;
@@ -40,7 +41,7 @@ export default async function Page() {
           <SectionHeader title="Drafts" />
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-5">
             {drafts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} theme={theme} />
             ))}
           </div>
         </section>
@@ -53,7 +54,7 @@ export default async function Page() {
         {recent.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-5">
             {recent.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} theme={theme} />
             ))}
           </div>
         ) : (
@@ -62,7 +63,7 @@ export default async function Page() {
             description={
               drafts.length
                 ? "Posts land here once you mark them ready or download them."
-                : "Paste something you wrote and Compose will lay it out."
+                : "Pick a template and add your notes. Compose puts your words on the slides, exactly as you wrote them."
             }
             action={drafts.length ? undefined : { href: "/posts/new", label: "New post" }}
             primary={!firstRun && drafts.length === 0}
