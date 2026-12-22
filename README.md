@@ -1,6 +1,6 @@
 # Compose
 
-Describe the post, bring your own photos and notes, and get a finished, on-brand carousel you can edit and export. Compose plans it with you first, never makes things up, and needs no design skills.
+Pick a template, paste your notes and drop in your photos. Compose puts every word where it belongs, exactly as you wrote it, and you edit the finished post right on the slide before you export. No design skills, no AI rewrites, no AI images.
 
 - Product spec: [`docs/spec.md`](docs/spec.md)
 - Build plan: [`tasks.md`](tasks.md)
