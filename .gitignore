@@ -43,3 +43,8 @@ next-env.d.ts
 
 # design tooling scratch (screenshots, critiques, local config)
 .impeccable/
+
+# Booked & Slightly Busy content (reactions, covers) stays local until it is posted: the repo is public
+/fixtures/bsb/
+# book covers and other images we may not redistribute; local renders only
+/fixtures/**/covers/

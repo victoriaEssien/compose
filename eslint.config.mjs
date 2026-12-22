@@ -17,6 +17,11 @@ const eslintConfig = [
     rules: { "@next/next/no-img-element": "off" },
   },
   {
+    // v2 slides are standalone HTML documents rendered outside Next, so they own <head> and <img>.
+    files: ["src/slides/**/*.tsx"],
+    rules: { "@next/next/no-img-element": "off", "@next/next/no-head-element": "off" },
+  },
+  {
     ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"],
   },
 ];
