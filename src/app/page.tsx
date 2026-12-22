@@ -1,268 +1,240 @@
-import { ArrowRight, ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { KitSwitcher } from "@/app/kit-switcher";
-import type { Kit } from "@/app/kit-switcher";
+import { GoogleButton } from "@/components/google-button";
 import { Logo } from "@/components/logo";
-import { SlidePreview } from "@/components/slide-preview";
+import { pictures } from "@/components/marketing/pictures";
+import { SlideFan } from "@/components/marketing/slide-fan";
 import { Button } from "@/components/ui/button";
-import { currentUserId } from "@/server/auth";
-import { sampleSlides } from "@/templates/fixtures";
-import { templateNames } from "@/templates/names";
-import type { TemplateKind } from "@/types/slide";
-import { exampleContent } from "@/types/post";
-import { brandPresets } from "@/types/brand";
-import type { BrandKit, BrandPreset } from "@/types/brand";
+import { currentUserId, googleConfigured } from "@/server/auth";
+import { bookRecap } from "@/slides/book-recap";
+import { pinBoard } from "@/slides/pin-board";
+import { templateShape } from "@/slides/registry";
+import { samples } from "@/slides/samples";
+import { sideBySide } from "@/slides/side-by-side";
 
 /**
- * Not a Brand Kit anyone owns. Every slide on this page is drawn by the real
- * renderer from one of these, so the page shows actual product output rather
- * than a mockup of it, and the kit switcher is the product doing its job.
+ * The landing page, written for a stranger arriving cold (PRODUCT.md). Every slide on it is real
+ * template output, drawn from the made-up sample posts, so the page shows the thing itself.
  */
-const demoKit: BrandKit = {
-  name: "The Codebreaker",
-  username: "@thecodebreaker",
-  logoUrl: null,
-  avatarUrl: null,
-  fonts: { primary: "Playfair Display", secondary: "IBM Plex Sans" },
-  colors: { background: "#FBFAF7", text: "#16150F", accent: "#B4432A", muted: "#6B675C" },
-  style: { radius: 4, card: "outlined", illustration: "line", codeBlock: "light" },
-  voice: null,
-};
 
-/**
- * Which kit each surface demonstrates, and why.
- *
- * The band is near-black, so the hero and the switcher open on the paper kit and
- * the slides read as objects lying on it. The layout grid sits on the page's own
- * white, so it demos the dark kit for the same reason. Both are real presets a
- * new account can pick, and the switcher reaches all four either way.
- */
-const heroOrder = ["editorial-light", "minimal-dark", "terminal", "warm"];
-const gridPreset = brandPresets.find((preset) => preset.id === "minimal-dark")!;
+/** The book slide shown beside its notes. Its slot values are the notes, so the two always agree. */
+const placedSlide = samples.find((s) => s.name === "book-recap")!.post.slides[2];
+const slots = placedSlide.slots as Record<string, string>;
+const bookSlots = bookRecap.kinds.book.slots;
 
-/** The same identity, wearing one of the looks a new account can pick. */
-function kitFrom(preset: BrandPreset): BrandKit {
-  return {
-    ...demoKit,
-    fonts: { ...preset.fonts },
-    colors: { ...preset.colors },
-    style: { ...preset.style },
-  };
-}
+/** The notes as someone would type them: the line breaks on the slide are the only thing added. */
+const notes = [
+  `${slots.title} (${slots.author})`,
+  `${slots.reaction.replace(/\n/g, " ")} ${slots.aside}`,
+];
 
-const run = [sampleSlides.cover, sampleSlides.numbered_list, sampleSlides.code] as const;
+const placed = (["title", "author", "reaction", "aside"] as const).map((id) => ({
+  label: bookSlots[id].label,
+  text: slots[id].replace(/\n/g, " "),
+}));
 
-const layouts = [
-  "cover",
-  "numbered_list",
-  "code",
-  "comparison",
-  "quote",
-  "text",
-  "screenshot",
-  "project",
-  "final",
-] as const satisfies readonly TemplateKind[];
+const templateCards = [
+  { template: bookRecap, picture: pictures.recapCover },
+  { template: sideBySide, picture: pictures.sideBySide },
+  { template: pinBoard, picture: pictures.pinBoard },
+];
+
+const steps = [
+  {
+    title: "Pick a template",
+    text: "A recap of what you read, a side by side, a quote on a pin board.",
+  },
+  {
+    title: "Paste your notes",
+    text: "However you wrote them, with your photos. Anything Compose could not place is listed, never dropped.",
+  },
+  {
+    title: "Adjust, then export",
+    text: "Change any word on the slide, switch layouts, then download the numbered images.",
+  },
+];
 
 export default async function Home() {
   if (await currentUserId()) redirect("/dashboard");
-
-  const ordered = heroOrder.map((id) => brandPresets.find((preset) => preset.id === id)!);
-  const gridKit = kitFrom(gridPreset);
-
-  const kits: Kit[] = await Promise.all(
-    ordered.map(async (preset) => {
-      const kit = kitFrom(preset);
-
-      return {
-        id: preset.id,
-        name: preset.name,
-        background: preset.colors.background,
-        accent: preset.colors.accent,
-        deck: await Promise.all(
-          run.map(async (content, at) => (
-            <SlidePreview
-              key={content.template}
-              input={{ content, designConfig: null, imageUrl: null, index: at }}
-              brand={kit}
-              format="carousel"
-              total={run.length}
-              assetUrls={new Map()}
-              width={252}
-              className="rounded-lg border-0"
-            />
-          )),
-        ),
-      };
-    }),
-  );
+  const ready = googleConfigured();
 
   return (
-    <div className="min-h-dvh">
-      {/*
-        The band keeps its colour in both editions. The marketing surface should
-        not change personality because of an OS setting.
-      */}
-      <div className="bg-ink text-ink-foreground">
-        <header className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-5 sm:px-8">
-          <Logo size="md" />
-          <div className="ml-auto flex items-center gap-1.5">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="text-ink-muted hover:bg-ink-foreground/10 hover:text-ink-foreground"
-            >
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild variant="onInk" size="sm">
-              <Link href="/sign-in">Start free</Link>
-            </Button>
-          </div>
-        </header>
-
-        <section className="mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <h1 className="display-xl text-[clamp(2.5rem,6vw,4rem)] text-balance">
-              Paste your notes. Post the carousel.
-            </h1>
-            <p className="text-ink-muted mx-auto mt-6 max-w-lg text-lg leading-relaxed text-pretty">
-              Compose designs every slide in your colours, in about a minute.
-            </p>
-            <div className="mt-9 flex flex-col items-center gap-3">
-              <Button asChild variant="onInk" size="lg">
-                <Link href="/sign-in">
-                  Start free
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-              <p className="text-ink-muted text-sm">Free to use.</p>
-            </div>
-          </div>
-
-          <div className="mt-16 sm:mt-20">
-            <KitSwitcher kits={kits} />
-          </div>
-        </section>
-      </div>
+    <div className="min-h-dvh overflow-x-clip">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <Logo size="md" />
+        <Button asChild variant="ghost">
+          <Link href="/sign-in">Sign in</Link>
+        </Button>
+      </header>
 
       <main>
-        <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
-          <h2 className="display-lg mx-auto max-w-lg text-center text-[clamp(1.75rem,3.6vw,2.5rem)] text-balance">
-            Rough in. Finished out.
-          </h2>
-
-          <div className="mt-14 grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-10">
-            <figure className="flex flex-col">
-              <figcaption className="legend text-muted-foreground mb-3">What you paste</figcaption>
-              <div className="bg-card shadow-card rounded-xl border p-6">
-                <p className="text-[0.9375rem] leading-relaxed text-pretty">
-                  {exampleContent}
-                  <span
-                    aria-hidden="true"
-                    className="bg-tone ml-0.5 inline-block h-[1.05em] w-0.5 translate-y-[0.18em]"
-                  />
-                </p>
-              </div>
-            </figure>
-
-            <div
-              aria-hidden="true"
-              className="text-muted-foreground flex items-center justify-center md:self-center"
-            >
-              <ArrowDown className="size-5 md:hidden" />
-              <ArrowRight className="hidden size-5 md:block" />
+        {/* Hero: the promise, the one action, and a real post beside them. */}
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6 lg:pt-14 lg:pb-24">
+          <div className="max-w-xl">
+            <p className="text-muted-foreground mb-5 text-sm font-medium">
+              Carousels and posts for Instagram
+            </p>
+            <h1 className="display-xl text-[clamp(2.75rem,6.6vw,4.25rem)]">
+              <span className="block text-balance">Your words, placed.</span>
+              <span className="text-muted-foreground block text-balance">Never rewritten.</span>
+            </h1>
+            <p className="text-muted-foreground mt-6 max-w-md text-lg leading-relaxed text-pretty">
+              Pick a template, paste your notes and add your photos. Compose puts every line where
+              it belongs, exactly as you typed it. Adjust anything on the slide, then export.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <GoogleButton ready={ready} />
+              <p className="text-muted-foreground text-sm">Free to use.</p>
             </div>
-
-            <figure className="flex flex-col">
-              <figcaption className="legend text-muted-foreground mb-3">What you get</figcaption>
-              <div className="bg-surface flex flex-col items-center gap-4 rounded-xl border p-6">
-                <SlidePreview
-                  input={{
-                    content: sampleSlides.cover,
-                    designConfig: null,
-                    imageUrl: null,
-                    index: 0,
-                  }}
-                  brand={demoKit}
-                  format="carousel"
-                  total={3}
-                  assetUrls={new Map()}
-                  width={224}
-                  className="shadow-lift rounded-md border-0"
-                />
-                <p className="text-muted-foreground text-center text-xs text-pretty">
-                  1080 x 1350, signed with your handle, and every word still editable.
-                </p>
-              </div>
-            </figure>
           </div>
+
+          <figure className="flex flex-col items-center">
+            <SlideFan
+              priority
+              slides={[pictures.recapBookLeft, pictures.recapCover, pictures.recapBookCentre]}
+              sizes="(min-width: 1024px) 260px, 44vw"
+              className="max-w-[36rem]"
+            />
+            <figcaption className="text-muted-foreground mt-2 text-center text-[0.8125rem]">
+              A sample post. The books are made up; the templates are real.
+            </figcaption>
+          </figure>
         </section>
 
-        <section className="border-t">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-            <div className="max-w-md">
-              <h2 className="display-lg text-[clamp(1.75rem,3.6vw,2.5rem)] text-balance">
-                Nine layouts. Compose picks.
-              </h2>
-              <p className="text-muted-foreground mt-4 text-pretty">
-                Change any of them in a click.
-              </p>
-            </div>
-
-            <ol className="mt-14 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-              {layouts.map((kind, at) => (
-                <li key={kind} className="flex flex-col gap-3">
-                  <SlidePreview
-                    input={{
-                      content: sampleSlides[kind],
-                      designConfig: null,
-                      imageUrl: null,
-                      index: at,
-                    }}
-                    brand={gridKit}
-                    format="carousel"
-                    total={layouts.length}
-                    assetUrls={new Map()}
-                    width={160}
-                    className="shadow-card rounded-md"
-                  />
-                  <p className="text-muted-foreground text-[0.8125rem]">{templateNames[kind]}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="border-t">
-          <div className="mx-auto max-w-6xl px-5 py-24 text-center sm:px-8 sm:py-32">
-            <h2 className="display-lg mx-auto max-w-2xl text-[clamp(1.75rem,4vw,2.75rem)] text-balance">
-              Turn the notes you wrote tonight into tomorrow&rsquo;s post.
+        {/* Word for word: the notes and the slide they became, side by side. */}
+        <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <div className="max-w-2xl">
+            <h2 className="display-lg text-[clamp(2rem,4.5vw,3rem)] text-balance">
+              What you typed is what gets posted.
             </h2>
-            <div className="mt-10">
-              <Button asChild size="lg">
-                <Link href="/sign-in">
-                  Start free
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
+            <p className="text-muted-foreground mt-4 text-lg leading-relaxed text-pretty">
+              &ldquo;The girl said&rdquo; never turns into &ldquo;said by the girl&rdquo;. Capitals,
+              slang and 😭 come through as you typed them, and every word on a slide is checked
+              against your notes.
+            </p>
+          </div>
+
+          <div className="bg-card mt-10 grid grid-cols-[minmax(0,1fr)] items-center gap-6 rounded-3xl border p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,0.9fr)] lg:gap-10 lg:p-12">
+            <div className="flex flex-col gap-5">
+              <div className="bg-surface rounded-2xl border p-5 sm:p-6">
+                <div className="text-muted-foreground mb-4 flex items-center justify-between text-xs font-medium">
+                  <span>Your notes</span>
+                  <span>Typed on a phone</span>
+                </div>
+                <div className="space-y-3 text-[0.9375rem] leading-7">
+                  {notes.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              </div>
+
+              <ul className="grid gap-2.5" aria-label="Where each piece went">
+                {placed.map((piece) => (
+                  <li
+                    key={piece.label}
+                    className="grid grid-cols-[0.375rem_7.5rem_minmax(0,1fr)] items-baseline gap-x-3 text-sm leading-relaxed"
+                  >
+                    <span className="bg-ai mt-2 size-1.5 self-start rounded-full" />
+                    <span className="text-muted-foreground">{piece.label}</span>
+                    <span className="text-pretty">{piece.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col items-center gap-2" aria-hidden="true">
+              <span className="bg-ai-surface text-ai inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+                <Sparkles className="size-3.5" />
+                Placed
+              </span>
+              <ArrowRight className="text-ai hidden size-5 lg:block" />
+              <ArrowDown className="text-ai size-5 lg:hidden" />
+            </div>
+
+            <Image
+              src={pictures.recapBookRight.src}
+              alt={pictures.recapBookRight.alt}
+              sizes="(min-width: 1024px) 420px, 90vw"
+              placeholder="blur"
+              className="shadow-stage mx-auto h-auto w-full max-w-[26rem] rounded-xl ring-1 ring-black/5"
+            />
+          </div>
+        </section>
+
+        {/* Templates. */}
+        <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <div className="max-w-2xl">
+            <h2 className="display-lg text-[clamp(2rem,4.5vw,3rem)] text-balance">
+              Start from a template, not a blank page.
+            </h2>
+            <p className="text-muted-foreground mt-4 text-lg leading-relaxed text-pretty">
+              Each one is designed for one kind of post, and wears your brand&rsquo;s colours and
+              type.
+            </p>
+          </div>
+
+          <ul className="mt-10 grid gap-5 sm:grid-cols-3">
+            {templateCards.map(({ template, picture }) => (
+              <li key={template.id} className="bg-card rounded-2xl border p-3">
+                <Image
+                  src={picture.src}
+                  alt={picture.alt}
+                  sizes="(min-width: 1152px) 350px, (min-width: 640px) 30vw, 90vw"
+                  placeholder="blur"
+                  className="h-auto w-full rounded-xl"
+                />
+                <div className="px-2 pt-4 pb-2">
+                  <h3 className="font-display text-lg">{template.name}</h3>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    {template.description}
+                  </p>
+                  <p className="text-muted-foreground mt-3 text-xs font-medium">
+                    {templateShape(template)}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* How it works, in three plain steps. */}
+        <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <ol className="grid border-y sm:grid-cols-3 sm:divide-x">
+            {steps.map((step, i) => (
+              <li
+                key={step.title}
+                className="border-b py-7 last:border-b-0 sm:border-b-0 sm:px-7 sm:first:pl-0 sm:last:pr-0"
+              >
+                <span className="font-display text-muted-foreground text-sm">0{i + 1}</span>
+                <h3 className="font-display mt-3 text-xl">{step.title}</h3>
+                <p className="text-muted-foreground mt-2 text-[0.9375rem] leading-relaxed">
+                  {step.text}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* The same action again, for someone who read to the end. */}
+        <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+          <div className="bg-card flex flex-col items-center rounded-3xl border px-6 py-14 text-center sm:py-20">
+            <h2 className="display-lg max-w-xl text-[clamp(2rem,4.5vw,3rem)] text-balance">
+              Your next post is already in your notes.
+            </h2>
+            <div className="mt-8 flex flex-col items-center gap-3">
+              <GoogleButton ready={ready} className="items-center" />
+              <p className="text-muted-foreground text-sm">Free to use.</p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-ink text-ink-foreground">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10 sm:px-8">
-          <Logo />
-          <Link
-            href="/sign-in"
-            className="text-ink-muted hover:text-ink-foreground focus-visible:ring-ink-foreground rounded-sm text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-          >
-            Sign in
-          </Link>
-        </div>
+      <footer className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-4 pb-10 sm:px-8">
+        <Logo size="sm" />
+        <p className="text-muted-foreground text-sm">&copy; {new Date().getFullYear()} Compose</p>
       </footer>
     </div>
   );

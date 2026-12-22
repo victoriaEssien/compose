@@ -10,7 +10,6 @@ import { env } from "@/lib/env";
 import { seedBrandKit } from "./brand";
 import { db } from "./db/client";
 import * as schema from "./db/schema";
-import { passwordResetMail, sendMail } from "./email";
 
 /**
  * Vercel gives every deployment its own hostname, so a single BETTER_AUTH_URL
@@ -24,21 +23,35 @@ function vercelOrigins() {
     .map((host) => `https://${host}`);
 }
 
+function googleProvider() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = env();
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) return {};
+  return {
+    google: {
+      clientId: GOOGLE_CLIENT_ID,
+      clientSecret: GOOGLE_CLIENT_SECRET,
+      // Lets someone with several Google accounts choose, instead of silently using the last one.
+      prompt: "select_account" as const,
+    },
+  };
+}
+
+/** Whether Google sign-in has its credentials. Without them nobody can sign in. */
+export function googleConfigured() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = env();
+  return Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+}
+
 export const auth = betterAuth({
   appName: "Compose",
   baseURL: env().BETTER_AUTH_URL,
   secret: env().BETTER_AUTH_SECRET,
   trustedOrigins: vercelOrigins(),
   database: drizzleAdapter(db(), { provider: "pg", schema }),
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: 8,
-    // Email and password is the only way in, so without this a forgotten
-    // password locks the account permanently.
-    sendResetPassword: async ({ user, url }) => {
-      await sendMail({ to: user.email, ...passwordResetMail(url) });
-    },
-  },
+  // Google is the only way in. Accounts made with a password before that sign in with the Google
+  // account for the same address: Google verifies the address, so it is trusted to link them.
+  socialProviders: googleProvider(),
+  account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
   databaseHooks: {
     user: { create: { after: async (created) => seedBrandKit(created.id) } },
   },

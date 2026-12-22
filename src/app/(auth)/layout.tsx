@@ -1,54 +1,38 @@
 import { Logo } from "@/components/logo";
-import { SlidePreview } from "@/components/slide-preview";
-import { sampleSlides } from "@/templates/fixtures";
-import type { BrandKit } from "@/types/brand";
+import { pictures } from "@/components/marketing/pictures";
+import { SlideFan } from "@/components/marketing/slide-fan";
 
-/** The same demo identity the landing hero uses, so the two surfaces agree. */
-const demoKit: BrandKit = {
-  name: "The Codebreaker",
-  username: "@thecodebreaker",
-  logoUrl: null,
-  avatarUrl: null,
-  fonts: { primary: "Playfair Display", secondary: "IBM Plex Sans" },
-  colors: { background: "#FBFAF7", text: "#16150F", accent: "#B4432A", muted: "#6B675C" },
-  style: { radius: 4, card: "outlined", illustration: "line", codeBlock: "light" },
-  voice: null,
-};
+const fan = [pictures.sideBySide, pictures.recapCover, pictures.pinBoard] as const;
 
 /**
- * Sign-in and password reset share this. The panel carries one real slide,
- * because the only claim worth making before someone hands over an email
- * address is the thing itself.
+ * Sign-in: a quiet white column with the one button, and the work itself on the desk beside it.
+ * On a phone the desk folds away to a small fan above the button.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside className="bg-ink text-ink-foreground hidden flex-col justify-between border-r p-12 lg:flex">
+    <div className="bg-card min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="flex min-h-dvh flex-col px-5 py-5 sm:px-10 lg:py-8">
         <Logo size="md" />
+        <main className="flex flex-1 flex-col justify-center py-10">
+          <div className="mx-auto w-full max-w-sm">
+            <SlideFan
+              slides={[...fan]}
+              sizes="7rem"
+              className="mx-auto mb-8 max-w-[16rem] lg:hidden"
+            />
+            {children}
+          </div>
+        </main>
+      </div>
 
-        <div className="flex justify-center py-8">
-          <SlidePreview
-            input={{ content: sampleSlides.cover, designConfig: null, imageUrl: null, index: 0 }}
-            brand={demoKit}
-            format="carousel"
-            total={3}
-            assetUrls={new Map()}
-            width={300}
-            className="shadow-pop rounded-lg border-0 ring-1 ring-white/15"
-          />
+      <aside className="bg-background relative hidden overflow-hidden border-l lg:flex lg:flex-col lg:justify-between">
+        <div className="flex flex-1 items-center justify-center px-6 pt-16">
+          <SlideFan slides={[...fan]} priority sizes="300px" className="max-w-[44rem]" />
         </div>
-
-        <p className="display-lg max-w-sm text-[1.75rem] text-balance">
-          Paste your notes. Post the carousel.
+        <p className="display-lg max-w-md p-12 text-[2rem] text-balance">
+          Your words, placed. Never rewritten.
         </p>
       </aside>
-
-      <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-12 sm:px-8">
-        <div className="mb-10 lg:hidden">
-          <Logo size="md" />
-        </div>
-        {children}
-      </main>
     </div>
   );
 }
