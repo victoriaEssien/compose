@@ -1,12 +1,13 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Fragment } from "react";
 
 import { cn } from "@/lib/utils";
 import { listAssets } from "@/server/assets";
 import { listSavedDesigns } from "@/server/designs";
 import { requireUserId } from "@/server/auth";
+import { isSlidePost } from "@/server/slide-posts";
 import { loadRenderablePost, parseFormat } from "@/server/render/post";
 import { slideElement } from "@/server/render/slide";
 import { formatSizes } from "@/templates";
@@ -24,6 +25,8 @@ export default async function Page({
 }) {
   const userId = await requireUserId();
   const { postId } = await params;
+  // v2 posts have their own editor; old links land there.
+  if (await isSlidePost(userId, postId)) redirect(`/posts/${postId}/edit`);
   const [found, assets, looks] = await Promise.all([
     loadRenderablePost(userId, postId),
     listAssets(userId),
@@ -76,7 +79,7 @@ export default async function Page({
             {post.title}
           </h1>
           <p className="text-muted-foreground mt-2 text-[0.8125rem]" data-numeric>
-            {postTypeLabels[post.type]} · {slides.length} slides
+            {post.type ? postTypeLabels[post.type] : "Post"} · {slides.length} slides
           </p>
         </div>
 
