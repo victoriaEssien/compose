@@ -1,9 +1,8 @@
 import { PageHeader } from "@/components/page-header";
-import { listAssets } from "@/server/assets";
 import { requireUserId } from "@/server/auth";
-import { loadBrandKit } from "@/server/brand";
+import { hasSlideTheme, loadSlideTheme } from "@/server/brand";
 import { postMetrics } from "@/server/posts";
-import { BrandKitForm } from "./brand-kit-form";
+import { SlideStyleForm } from "./slide-style-form";
 
 export const metadata = { title: "Brand Kit" };
 
@@ -13,10 +12,10 @@ export default async function Page({
   searchParams: Promise<{ welcome?: string }>;
 }) {
   const userId = await requireUserId();
-  const [{ welcome }, kit, assets, metrics] = await Promise.all([
+  const [{ welcome }, theme, saved, metrics] = await Promise.all([
     searchParams,
-    loadBrandKit(userId),
-    listAssets(userId),
+    loadSlideTheme(userId),
+    hasSlideTheme(userId),
     postMetrics(userId),
   ]);
 
@@ -24,11 +23,15 @@ export default async function Page({
     <>
       <PageHeader
         title={welcome ? "Welcome to Compose" : "Brand Kit"}
-        description={welcome ? "Set this up once. Every post follows it." : undefined}
+        description={
+          welcome
+            ? "Set your name and colours once. Every slide wears them."
+            : "Your name, tagline and colours, on every slide of every template."
+        }
       />
 
       <div className="mt-8">
-        <BrandKitForm initial={kit} assets={assets} postCount={metrics.generated} />
+        <SlideStyleForm initial={theme} saved={saved} postCount={metrics.generated} />
       </div>
     </>
   );

@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+import { contrastRatio, readableContrast } from "@/lib/contrast";
+
 export type SlideTheme = {
   brandName: string;
   tagline: string;
@@ -100,8 +102,12 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #4A274F");
 
 /** A theme as stored on a brand kit and edited on the Brand Kit page. */
 export const slideThemeSchema = z.object({
-  brandName: z.string().trim().min(1).max(60),
-  tagline: z.string().trim().max(90),
+  brandName: z
+    .string()
+    .trim()
+    .min(1, "Give your slides a name")
+    .max(60, "Keep the name to 60 characters"),
+  tagline: z.string().trim().max(90, "Keep the tagline to 90 characters"),
   colors: z.object({
     page: hex,
     paper: hex,
@@ -153,3 +159,28 @@ export const themePresets: { id: string; label: string; colors: SlideTheme["colo
     },
   },
 ];
+
+/** The colours templates set text in, and what that text sits on. */
+const textPairs = [
+  { text: "primary", on: "page" },
+  { text: "primary", on: "paper" },
+  { text: "secondary", on: "page" },
+  { text: "secondary", on: "paper" },
+] as const;
+
+export type ContrastIssue = {
+  text: keyof SlideTheme["colors"];
+  on: keyof SlideTheme["colors"];
+  ratio: number;
+};
+
+/**
+ * Text colours too close to what they sit on, for a warning on the Brand Kit page. The schema
+ * accepts any colours: it is the user's brand, so this warns and never blocks.
+ */
+export function contrastIssues(colors: SlideTheme["colors"]): ContrastIssue[] {
+  return textPairs.flatMap(({ text, on }) => {
+    const ratio = contrastRatio(colors[text], colors[on]);
+    return ratio !== null && ratio < readableContrast ? [{ text, on, ratio }] : [];
+  });
+}
