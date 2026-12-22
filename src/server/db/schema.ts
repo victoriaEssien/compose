@@ -3,6 +3,7 @@ import { relations } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -13,8 +14,12 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import type { PlacementNote } from "@/placement/schema";
+import type { PostData } from "@/slides/contract";
+import type { SlideTheme } from "@/slides/theme";
 import { assetTypes } from "@/types/asset";
 import type { BrandColors, BrandFonts, BrandStyle } from "@/types/brand";
+import type { PostPhoto } from "@/types/photo";
 import { postStatuses, postTypes } from "@/types/post";
 import type { PostSpec } from "@/types/post";
 import { templateKinds } from "@/types/slide";
@@ -100,6 +105,8 @@ export const brand = pgTable(
     colors: jsonb().$type<BrandColors>().notNull(),
     style: jsonb().$type<BrandStyle>().notNull(),
     voice: text(),
+    /** The kit as slide templates read it (spec 8). Null until the user picks one. */
+    theme: jsonb().$type<SlideTheme>(),
     createdAt,
     updatedAt,
   },
@@ -129,10 +136,20 @@ export const post = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     title: text().notNull(),
-    /** The resolved type. "auto" is an input choice, never a stored value. */
-    type: postTypeEnum().notNull(),
+    /** v1 only: the resolved type. "auto" is an input choice, never a stored value. */
+    type: postTypeEnum(),
     status: postStatusEnum().notNull().default("draft"),
+    /** What the user typed. For a v2 post, the notes the word-for-word check runs against. */
     originalContent: text().notNull(),
+    /** v2: the template and the version the post was made with (spec 13). */
+    templateId: text(),
+    templateVersion: integer(),
+    /** v2: every slide's kind, variant, slot values, options, decorations and nudges. */
+    document: jsonb().$type<PostData>(),
+    /** v2: photos the user added, in the order added. */
+    photos: jsonb().$type<PostPhoto[]>(),
+    /** v2: the note from the last placement. Null for a post filled by hand. */
+    placement: jsonb().$type<PlacementNote>(),
     /** The validated PostSpec as generated, kept for regeneration and diffing. */
     generatedContent: jsonb().$type<PostSpec>(),
     /** Set on the first download. Drives the idea-to-export metric (spec section 34). */

@@ -22,6 +22,13 @@
       "when": 1789470334267,
       "tag": "0002_good_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797972239636,
+      "tag": "0003_powerful_selene",
+      "breakpoints": true
     }
   ]
 }
