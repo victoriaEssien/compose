@@ -15,9 +15,7 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-7 px-6 text-center">
       <Logo size="md" />
       <div>
-        <h1 className="display-lg text-[clamp(2rem,7vw,3rem)] text-balance">
-          That did not load.
-        </h1>
+        <h1 className="display-lg text-[clamp(2rem,7vw,3rem)] text-balance">That did not load.</h1>
         <p className="text-muted-foreground mt-4 text-pretty">
           Something broke on our side. Nothing you saved is affected.
         </p>

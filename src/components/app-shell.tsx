@@ -11,6 +11,7 @@ import { UserMenu } from "@/components/user-menu";
 import type { SessionUser } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 export type BrandSummary = {
   name: string;
@@ -21,19 +22,62 @@ export type BrandSummary = {
 
 /**
  * What your brand currently looks like, which the nav link alone cannot say.
- * Unconfigured it is a prompt, because a slide signed with the placeholder
- * handle is a slide you cannot post.
+ * Unconfigured it is an amber warning, because a slide signed with the
+ * placeholder handle is a slide you cannot post.
+ *
+ * `pill` is the header chip from the canvas; `row` is the fuller version in the
+ * phone menu, with the handle underneath.
  */
-function BrandChip({ brand, onNavigate }: { brand: BrandSummary; onNavigate?: () => void }) {
+function BrandChip({
+  brand,
+  variant,
+  onNavigate,
+}: {
+  brand: BrandSummary;
+  variant: "pill" | "row";
+  onNavigate?: () => void;
+}) {
+  const pill = variant === "pill";
+
   if (!brand.configured) {
     return (
       <Link
         href="/brand"
         onClick={onNavigate}
-        className="border-tone/35 bg-tone-surface hover:border-tone/60 focus-visible:ring-ring flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        className={cn(
+          "border-tone-border bg-tone-surface text-tone focus-visible:ring-ring flex items-center gap-2 border text-sm font-medium transition-colors hover:brightness-[0.98] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+          pill ? "h-10 rounded-full px-3.5 pointer-coarse:h-11" : "min-h-11 rounded-md px-3 py-2.5",
+        )}
       >
+        <span aria-hidden="true" className="bg-tone-dot size-2 shrink-0 rounded-full" />
         Set up your Brand Kit
-        <ArrowRight className="text-tone ml-auto size-4 shrink-0" aria-hidden="true" />
+        <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden="true" />
+      </Link>
+    );
+  }
+
+  const swatches = (
+    <span aria-hidden="true" className="flex shrink-0 -space-x-1.5">
+      {brand.swatches.map((color) => (
+        <span
+          key={color}
+          className={cn("ring-card rounded-full ring-2", pill ? "size-4" : "size-5")}
+          style={{ backgroundColor: color }}
+        />
+      ))}
+    </span>
+  );
+
+  if (pill) {
+    return (
+      <Link
+        href="/brand"
+        onClick={onNavigate}
+        title={`${brand.name}, ${brand.username}`}
+        className="bg-card hover:bg-accent focus-visible:ring-ring flex h-10 max-w-[16rem] items-center gap-2.5 rounded-full border pr-4 pl-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none pointer-coarse:h-11"
+      >
+        {swatches}
+        <span className="truncate">{brand.name}</span>
       </Link>
     );
   }
@@ -42,17 +86,9 @@ function BrandChip({ brand, onNavigate }: { brand: BrandSummary; onNavigate?: ()
     <Link
       href="/brand"
       onClick={onNavigate}
-      className="hover:bg-accent focus-visible:ring-ring flex items-center gap-2.5 rounded-md p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      className="hover:bg-accent focus-visible:ring-ring flex min-h-11 items-center gap-2.5 rounded-md p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
-      <span aria-hidden="true" className="flex shrink-0 -space-x-1.5">
-        {brand.swatches.map((color) => (
-          <span
-            key={color}
-            className="ring-border size-5 rounded-full ring-1"
-            style={{ backgroundColor: color }}
-          />
-        ))}
-      </span>
+      {swatches}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[0.8125rem] font-medium">{brand.name}</span>
         <span className="text-muted-foreground block truncate text-xs">{brand.username}</span>
@@ -61,42 +97,23 @@ function BrandChip({ brand, onNavigate }: { brand: BrandSummary; onNavigate?: ()
   );
 }
 
-function SidebarBody({
-  user,
-  brand,
-  onNavigate,
-}: {
-  user: SessionUser;
-  brand: BrandSummary;
-  onNavigate?: () => void;
-}) {
+function NewPostButton({ compact = false }: { compact?: boolean }) {
   return (
-    <>
-      <div className="px-4 pt-5 pb-6">
-        <Logo href="/dashboard" size="md" onClick={onNavigate} />
-      </div>
-
-      <div className="px-4 pb-6">
-        <Button asChild className="w-full justify-start gap-2">
-          <Link href="/posts/new" onClick={onNavigate}>
-            <Plus className="size-4" />
-            New post
-          </Link>
-        </Button>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
-        <AppNav onNavigate={onNavigate} />
-      </div>
-
-      <div className="grid gap-1 border-t p-4">
-        <BrandChip brand={brand} onNavigate={onNavigate} />
-        <UserMenu user={user} />
-      </div>
-    </>
+    <Button asChild size={compact ? "sm" : "default"} className="gap-1.5">
+      <Link href="/posts/new">
+        <Plus className="size-4" aria-hidden="true" />
+        New post
+      </Link>
+    </Button>
   );
 }
 
+/**
+ * The light studio frame: a white bar across the top of the desk, with the
+ * places your work lives on the left and who you are on the right. Below `lg`
+ * the bar keeps the mark, the one action and a menu, and the rest moves into a
+ * sheet so nothing wraps at 390px.
+ */
 export function AppShell({
   user,
   brand,
@@ -113,8 +130,12 @@ export function AppShell({
   // asked for. Closing on href change also covers the browser back button.
   useEffect(() => setOpen(false), [pathname]);
 
+  const close = () => setOpen(false);
+  // The editor is a workspace, not a page: it takes the whole width below the bar.
+  const bleed = /^\/posts\/[^/]+\/edit$/.test(pathname);
+
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div className="flex min-h-dvh flex-col">
       {/* First thing in the tab order, so keyboard users can skip the nav. */}
       <a
         href="#main"
@@ -123,45 +144,56 @@ export function AppShell({
         Skip to content
       </a>
 
-      {/* Painted on the column, not only on the sticky child, so a page taller
-          than the viewport never shows a seam beside the rail. */}
-      <div className="bg-sidebar border-sidebar-border hidden border-r lg:block">
-        <aside className="sticky top-0 flex h-dvh flex-col">
-          <SidebarBody user={user} brand={brand} />
-        </aside>
-      </div>
+      <header className="bg-card/95 sticky top-0 z-30 border-b backdrop-blur-md">
+        {/* Desktop */}
+        <div className="hidden h-16 items-center gap-6 px-6 lg:flex">
+          <Logo href="/dashboard" size="md" />
+          <AppNav variant="bar" />
+          <div className="ml-auto flex items-center gap-2.5">
+            <BrandChip brand={brand} variant="pill" />
+            <NewPostButton />
+            <UserMenu user={user} variant="avatar" />
+          </div>
+        </div>
 
-      <div className="flex min-w-0 flex-col">
-        <header className="bg-sidebar/90 sticky top-0 z-30 flex items-center gap-2 border-b px-3 py-2.5 backdrop-blur-md lg:hidden">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open navigation">
-                <Menu className="size-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="bg-sidebar pt-1">
-              <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <SidebarBody user={user} brand={brand} onNavigate={() => setOpen(false)} />
-            </SheetContent>
-          </Sheet>
-
+        {/* Phone and tablet */}
+        <div className="flex h-14 items-center gap-2 pr-2 pl-4 lg:hidden">
           <Logo href="/dashboard" />
+          <div className="ml-auto flex items-center gap-1">
+            <NewPostButton compact />
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="size-11" aria-label="Open menu">
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="p-0">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <div className="flex h-14 items-center border-b px-4">
+                  <Logo href="/dashboard" onClick={close} />
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                  <AppNav variant="list" onNavigate={close} />
+                </div>
+                <div className="grid gap-1 border-t p-3">
+                  <BrandChip brand={brand} variant="row" onNavigate={close} />
+                  <UserMenu user={user} />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </header>
 
-          <Button asChild size="sm" className="ml-auto gap-1.5">
-            <Link href="/posts/new">
-              <Plus className="size-4" />
-              New post
-            </Link>
-          </Button>
-        </header>
-
-        <main
-          id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12 lg:px-10"
-        >
-          {children}
-        </main>
-      </div>
+      <main
+        id="main"
+        className={cn(
+          "w-full flex-1",
+          !bleed && "mx-auto max-w-6xl px-4 py-7 sm:px-8 sm:py-10 lg:px-10 lg:py-12",
+        )}
+      >
+        {children}
+      </main>
     </div>
   );
 }

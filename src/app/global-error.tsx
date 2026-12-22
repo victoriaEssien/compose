@@ -8,8 +8,8 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
         style={{
           margin: 0,
           fontFamily: "system-ui, sans-serif",
-          background: "#191919",
-          color: "#ededec",
+          background: "#efeeea",
+          color: "#17161a",
           display: "flex",
           minHeight: "100dvh",
           flexDirection: "column",
@@ -20,32 +20,49 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
           textAlign: "center",
         }}
       >
-        <svg width="44" height="44" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect x="2.5" y="5" width="17" height="21" rx="4.5" fill="#ededec" opacity="0.34" />
-          <rect x="8.5" y="2" width="17" height="21" rx="4.5" fill="#ededec" />
+        <svg width="44" height="44" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect
+            x="3"
+            y="7"
+            width="13"
+            height="17"
+            rx="3"
+            transform="rotate(-12 9 15)"
+            fill="#d6d3cb"
+          />
+          <rect
+            x="12"
+            y="5"
+            width="13"
+            height="17"
+            rx="3"
+            transform="rotate(10 18 13)"
+            fill="#2b45e0"
+          />
+          <rect x="7.5" y="5" width="13" height="17" rx="3" fill="#17161a" />
         </svg>
-        <h1 style={{ fontSize: "1.75rem", fontWeight: 600, letterSpacing: "-0.028em", margin: 0 }}>
+        <h1 style={{ fontSize: "1.75rem", fontWeight: 700, letterSpacing: "-0.025em", margin: 0 }}>
           Compose could not start
         </h1>
-        <p style={{ color: "#9b9894", maxWidth: "26rem", margin: 0, lineHeight: 1.6 }}>
+        <p style={{ color: "#52504b", maxWidth: "26rem", margin: 0, lineHeight: 1.6 }}>
           Reloading usually fixes it. Your posts are saved on the server.
         </p>
         <button
           onClick={reset}
           style={{
-            background: "#ededec",
-            color: "#1a1a18",
+            background: "#17161a",
+            color: "#ffffff",
             border: "none",
-            borderRadius: "8px",
+            borderRadius: "12px",
             fontSize: "1rem",
-            fontWeight: 500,
+            fontWeight: 600,
             padding: "0.6875rem 1.5rem",
             cursor: "pointer",
           }}
         >
           Reload
         </button>
-        <p style={{ color: "#6f6d66", fontSize: "0.75rem", margin: 0 }}>{error.message}</p>
+        <p style={{ color: "#52504b", fontSize: "0.75rem", margin: 0 }}>{error.message}</p>
       </body>
     </html>
   );

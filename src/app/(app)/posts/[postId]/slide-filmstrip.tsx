@@ -80,8 +80,10 @@ export function SlideFilmstrip({
             <span
               className={cn(
                 "block overflow-hidden rounded-md border transition-colors",
-                at === index ? "border-foreground/45" : "border-border",
-                over === at && dragging !== at && "border-tone",
+                at === index ? "border-foreground ring-foreground ring-1" : "border-border",
+                over === at &&
+                  dragging !== at &&
+                  "ring-foreground/40 ring-offset-background ring-2 ring-offset-2",
               )}
               style={{ width: thumbWidth, height: Math.round(slideHeight * scale) }}
             >
@@ -106,10 +108,7 @@ export function SlideFilmstrip({
                 at === index ? "bg-foreground" : "bg-border group-hover:bg-muted-foreground/50",
               )}
             />
-            <span
-              className="text-muted-foreground mt-1 block text-center text-[10px]"
-              data-numeric
-            >
+            <span className="text-muted-foreground mt-1 block text-center text-[10px]" data-numeric>
               {at + 1}
             </span>
           </button>

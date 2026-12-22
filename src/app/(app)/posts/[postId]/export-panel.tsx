@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Loader2 } from "lucide-react";
+import { Check, Copy, Download, Loader2, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -162,7 +162,7 @@ export function ExportPanel({
                   </Button>
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="aiSoft"
                     disabled={captionPending}
                     onClick={writeCaption}
                   >
@@ -176,14 +176,17 @@ export function ExportPanel({
                   Written from the same content, in your brand voice.
                 </p>
                 <div>
-                  <Button size="sm" disabled={captionPending} onClick={writeCaption}>
+                  <Button size="sm" variant="ai" disabled={captionPending} onClick={writeCaption}>
                     {captionPending ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
                         Writing the caption...
                       </>
                     ) : (
-                      "Write the caption"
+                      <>
+                        <Sparkles className="size-4" aria-hidden="true" />
+                        Write the caption
+                      </>
                     )}
                   </Button>
                 </div>

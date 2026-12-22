@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A dialog that arrives from an edge. The mobile navigation uses it, so the
- * phone keeps the same nav as the desktop sidebar rather than a second one that
+ * phone keeps the same nav as the desktop header rather than a second one that
  * drifts out of step.
  */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -44,7 +44,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="hover:bg-accent focus-visible:ring-ring absolute top-3.5 right-3.5 flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none">
+        <SheetPrimitive.Close className="hover:bg-accent focus-visible:ring-ring absolute top-1.5 right-1.5 flex size-11 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none">
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>

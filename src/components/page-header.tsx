@@ -19,9 +19,7 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}>
       <div className="min-w-0">
-        <h1 className="display-lg text-[1.75rem] text-balance sm:text-[2rem]">
-          {title}
-        </h1>
+        <h1 className="display-lg text-[2rem] text-balance sm:text-[2.5rem]">{title}</h1>
         {description && (
           <p className="text-muted-foreground mt-2.5 max-w-xl text-sm leading-relaxed text-pretty">
             {description}
@@ -46,7 +44,7 @@ export function SectionHeader({
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
-        <h2 className="font-display text-base">{title}</h2>
+        <h2 className="font-display text-[1.125rem]">{title}</h2>
         {description && (
           <p className="text-muted-foreground mt-1.5 text-sm text-pretty">{description}</p>
         )}

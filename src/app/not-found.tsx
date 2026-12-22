@@ -8,9 +8,7 @@ export default function NotFound() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-7 px-6 text-center">
       <Logo size="md" />
       <div>
-        <h1 className="display-lg text-[clamp(2rem,7vw,3rem)] text-balance">
-          Nothing here.
-        </h1>
+        <h1 className="display-lg text-[clamp(2rem,7vw,3rem)] text-balance">Nothing here.</h1>
         <p className="text-muted-foreground mt-4 text-pretty">
           That post may have been deleted, or the link belongs to another account.
         </p>

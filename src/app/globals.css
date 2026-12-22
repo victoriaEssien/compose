@@ -84,21 +84,18 @@
   font-display: swap;
 }
 
-
 /*
- * Compose is warm, quiet and dark first.
+ * Compose is a light studio: a warm desk, white panels, and the user's slides as
+ * the most saturated thing on screen.
  *
- * The bar is Notion and Attio: warm neutrals rather than blue-grey, generous
- * space, soft hairlines, and almost no colour. The app frames work whose colours
- * belong to the user, so the chrome spends its budget on restraint and lets a
- * slide be the loudest thing on screen.
+ * Three colours carry meaning and nothing else gets one. Ink (#17161a) is every
+ * primary action, focus ring and link, because the primary action should be the
+ * highest-contrast neutral rather than a brand colour. Cobalt (#2b45e0) means
+ * "the AI does this", and appears only on AI actions and their progress. Amber
+ * means "look at this before you go on", and appears only on warnings.
  *
- * Two rules keep it honest. The primary action is the highest-contrast neutral
- * on the surface, never a brand colour, which is what every tool at this craft
- * level does. The one chromatic token, amber, is reserved for focus, the active
- * route and links, and never decorates anything.
- *
- * Dark is the design target. Ratios are WCAG 2.x against the surface named.
+ * Headings are Bricolage Grotesque at 700 with negative tracking; everything else
+ * is Inter. Light is the default. Ratios are WCAG 2.x against the surface named.
  */
 @theme inline {
   --color-background: var(--background);
@@ -122,13 +119,19 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-surface: var(--surface);
+  --color-ai: var(--ai);
+  --color-ai-hover: var(--ai-hover);
+  --color-ai-surface: var(--ai-surface);
+  --color-ai-foreground: var(--ai-foreground);
   --color-tone: var(--tone);
   --color-tone-surface: var(--tone-surface);
+  --color-tone-border: var(--tone-border);
+  --color-tone-dot: var(--tone-dot);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
   --color-ink-border: var(--ink-border);
-  --color-sidebar: var(--surface);
+  --color-sidebar: var(--card);
   --color-sidebar-border: var(--border);
   --color-draft: var(--draft);
   --color-draft-surface: var(--draft-surface);
@@ -140,137 +143,161 @@
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
-  --radius-2xl: calc(var(--radius) + 16px);
+  --radius-2xl: calc(var(--radius) + 14px);
 }
 
-/* Light is the supported edition, so it is written first and dark overrides it. */
+/* Light is the default edition, so it is written first and dark overrides it. */
 :root {
-  --radius: 0.5rem;
+  /* 10px: buttons. sm 8px for nav and chips, lg 14px for cards, xl 18px for panels. */
+  --radius: 0.625rem;
 
   /* Outside @theme on purpose: a --font-* theme key would generate its own
      .font-display and collide with the @utility below, leaving neither in
      the output. The utility owns the name; this just holds the family. */
-  --font-display: var(--font-inter);
+  --font-display: var(--font-bricolage);
 
-  --background: #ffffff;
-  /* Warm ink, not black. 12.3:1. */
-  --foreground: #37352f;
+  /* The desk. Panels sit on it in white. */
+  --background: #efeeea;
+  /* 15.5:1 on the desk, 18.0:1 on a panel. */
+  --foreground: #17161a;
 
   --card: #ffffff;
-  --card-foreground: #37352f;
+  --card-foreground: #17161a;
   --popover: #ffffff;
-  --popover-foreground: #37352f;
+  --popover-foreground: #17161a;
 
-  /* The recessed band: bars and sections that should sit under the page. */
-  --surface: #f7f6f4;
+  /* A quiet band inside a panel: footers, wells, the strip under a form. */
+  --surface: #f7f6f3;
 
-  /* The primary action is contrast, not colour. White on it is 12.3:1. */
-  --primary: #37352f;
+  /* Ink. White on it is 18.0:1. */
+  --primary: #17161a;
   --primary-foreground: #ffffff;
 
-  --secondary: #f1efec;
-  --secondary-foreground: #37352f;
-  --muted: #f1efec;
-  /* 5.0:1 on the page, 5.3:1 on the recessed band. */
-  --muted-foreground: #6f6d66;
-  --accent: #efedea;
-  --accent-foreground: #37352f;
+  --secondary: #f1f0ec;
+  --secondary-foreground: #17161a;
+  --muted: #f1f0ec;
+  /* 8.1:1 on a panel, 6.9:1 on the desk, 7.1:1 on a chip. */
+  --muted-foreground: #52504b;
+  --accent: #f1f0ec;
+  --accent-foreground: #17161a;
 
-  /* Amber, the only chromatic token. Focus, the active route, links. 5.1:1. */
-  --tone: #9a6410;
-  --tone-surface: #fbf1e0;
+  /* Cobalt, for AI actions only. 6.9:1 on a panel, 6.1:1 on its own tint. */
+  --ai: #2b45e0;
+  --ai-hover: #1a2fa8;
+  --ai-surface: #edf0fe;
+  --ai-foreground: #ffffff;
 
-  /* 5.4:1 on the page, and white on it is 5.4:1. */
-  --destructive: #c4372a;
+  /* Amber, for warnings only. 8.0:1 on the banner tint, 7.7:1 on the chip tint. */
+  --tone: #7a3b04;
+  --tone-surface: #fff6e8;
+  --tone-border: #f2d3a6;
+  --tone-dot: #d97706;
+
+  /* 7.4:1 on a panel, and white on it is 7.4:1. */
+  --destructive: #a1281c;
 
   /* Container edges, which WCAG 1.4.11 does not cover. */
-  --border: #e6e3de;
-  /* The edge of an input, select or textarea, which 1.4.11 does cover. 3.3:1. */
-  --input: #918c83;
-  --ring: #9a6410;
+  --border: #e4e2dc;
+  /* The edge of an input, select or textarea, which 1.4.11 does cover. 3.3:1 on the desk. */
+  --input: #858279;
+  --ring: #17161a;
 
   /*
    * The dark band the landing page and auth pages are built on. It keeps its
-   * colour in both editions, the way Notion's hero band does, so the marketing
-   * surfaces do not flip personality with the theme.
+   * colour in both editions so the marketing surfaces do not flip with the theme.
    */
-  --ink: #1c1b1a;
-  --ink-foreground: #f3f2f0;
-  /* 6.8:1 on the band. */
-  --ink-muted: #a3a09a;
-  --ink-border: #302e2c;
+  --ink: #17161a;
+  /* 16.2:1 on the band. */
+  --ink-foreground: #f4f3ef;
+  /* 7.4:1 on the band. */
+  --ink-muted: #a9a69f;
+  --ink-border: #2e2d31;
 
   /* Post status, each foreground measured on its own tint. */
-  --draft: #8a5a08;
-  --draft-surface: #faf0dd;
-  --ready: #15683c;
-  --ready-surface: #e4f1e9;
-  --exported: #5a5850;
-  --exported-surface: #efedea;
+  --draft: #7a3b04;
+  --draft-surface: #fff1dc;
+  --ready: #17663a;
+  --ready-surface: #e9f5ee;
+  --exported: #52504b;
+  --exported-surface: #f1f0ec;
 
-  /* Real light: every step carries an offset and a blur. */
-  --shadow-card: 0 1px 2px rgb(15 14 12 / 0.05);
-  --shadow-lift: 0 1px 2px rgb(15 14 12 / 0.05), 0 6px 16px -6px rgb(15 14 12 / 0.12);
-  --shadow-pop:
-    0 4px 8px -4px rgb(15 14 12 / 0.12), 0 20px 40px -16px rgb(15 14 12 / 0.22);
+  /* The two back cards of the mark. The front card is currentColor. */
+  --mark-muted: #d6d3cb;
+  --mark-accent: #2b45e0;
+
+  --shadow-card: 0 1px 2px rgb(23 22 26 / 0.04);
+  --shadow-lift: 0 1px 2px rgb(23 22 26 / 0.04), 0 16px 40px -16px rgb(23 22 26 / 0.16);
+  --shadow-pop: 0 2px 4px rgb(23 22 26 / 0.06), 0 12px 32px -12px rgb(23 22 26 / 0.25);
+  /* A slide on the stage: it should look like a print lifted off the desk. */
+  --shadow-stage: 0 2px 4px rgb(23 22 26 / 0.06), 0 30px 60px -30px rgb(23 22 26 / 0.35);
 }
 
 .dark {
   /* Warm near-black. A neutral grey ground next to a user's cream slide reads blue. */
-  --background: #191919;
-  /* 13.4:1. */
-  --foreground: #ededec;
+  --background: #161513;
+  /* 15.4:1. */
+  --foreground: #edece8;
 
-  /* A step above the page, so a card holding the user's work comes forward. */
-  --card: #202020;
-  --card-foreground: #ededec;
-  --popover: #232322;
-  --popover-foreground: #ededec;
+  /* A step above the desk, the way the white panels are in light. */
+  --card: #1f1e1c;
+  --card-foreground: #edece8;
+  --popover: #232220;
+  --popover-foreground: #edece8;
 
-  /* A step below the page, so a band recedes. */
-  --surface: #141413;
+  --surface: #1a1917;
 
-  /* Contrast again, inverted. Ink on it is 13.4:1. */
-  --primary: #ededec;
-  --primary-foreground: #1a1a18;
+  /* Contrast again, inverted. Ink on it is 15.4:1. */
+  --primary: #edece8;
+  --primary-foreground: #161513;
 
-  --secondary: #262523;
-  --secondary-foreground: #ededec;
-  --muted: #262523;
-  /* 6.3:1 on the page, 5.7:1 on a card. */
-  --muted-foreground: #9b9894;
-  --accent: #2b2a27;
-  --accent-foreground: #ededec;
+  --secondary: #2a2926;
+  --secondary-foreground: #edece8;
+  --muted: #2a2926;
+  /* 7.0:1 on the desk, 6.4:1 on a panel. */
+  --muted-foreground: #a3a09a;
+  --accent: #2a2926;
+  --accent-foreground: #edece8;
 
-  /* 8.3:1 on the page. Amber genuinely belongs on a warm ground. */
+  /* 7.2:1 on the desk, 6.0:1 on its tint. */
+  --ai: #8c9bff;
+  --ai-hover: #aab5ff;
+  --ai-surface: #1c2347;
+  --ai-foreground: #10132b;
+
+  /* 8.4:1 on the desk, 7.4:1 on its tint. */
   --tone: #e9a23b;
   --tone-surface: #2a2015;
+  --tone-border: #5a4220;
+  --tone-dot: #e9a23b;
 
-  /* 5.8:1 on the page. */
+  /* 5.9:1 on the desk. */
   --destructive: #f0685c;
 
-  --border: #2c2b29;
-  /* 3.0:1 on the page. */
-  --input: #63615c;
-  --ring: #e9a23b;
+  --border: #2e2d2a;
+  /* 3.3:1 on the desk, 3.0:1 on a panel. */
+  --input: #6b6862;
+  --ring: #edece8;
 
-  /* Marginally deeper in this edition so it still separates from the page. */
-  --ink: #131312;
-  --ink-foreground: #f3f2f0;
-  --ink-muted: #a3a09a;
+  --ink: #121110;
+  --ink-foreground: #f4f3ef;
+  --ink-muted: #a9a69f;
   --ink-border: #2a2927;
 
-  --draft: #e0a93f;
-  --draft-surface: #2a2115;
+  --draft: #e9a23b;
+  --draft-surface: #2a2015;
   --ready: #58cf90;
   --ready-surface: #10251a;
   --exported: #a3a09a;
-  --exported-surface: #262523;
+  --exported-surface: #2a2926;
+
+  --mark-muted: #5a5853;
+  --mark-accent: #8c9bff;
 
   /* Borders carry elevation on a dark ground; only real overlays cast. */
   --shadow-card: none;
-  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.55);
   --shadow-pop: 0 4px 8px -4px rgb(0 0 0 / 0.5), 0 20px 40px -16px rgb(0 0 0 / 0.65);
+  --shadow-stage: 0 2px 4px rgb(0 0 0 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
 @layer base {
@@ -291,14 +318,14 @@
 
   /* The parts of the browser we did not draw still belong to the design. */
   ::selection {
-    background-color: color-mix(in oklab, var(--tone) 28%, transparent);
+    background-color: color-mix(in oklab, var(--foreground) 16%, transparent);
     color: var(--foreground);
   }
   :root {
     color-scheme: light;
     scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
     scrollbar-width: thin;
-    accent-color: var(--tone);
+    accent-color: var(--foreground);
     caret-color: var(--foreground);
   }
   .dark {
@@ -311,25 +338,26 @@
 }
 
 /*
- * Display type is the UI face at weight and negative tracking, which is how
- * every tool at this bar sets a headline. The tracking tightens as the size
- * grows, because -0.02em at 14px is damage and at 64px is the point.
+ * Headings are Bricolage Grotesque at 700. The tracking tightens as the size
+ * grows, because -0.02em at 14px is damage and at 48px is the point.
  */
 @utility font-display {
   font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.021em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 @utility display-xl {
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
 @utility display-lg {
-  font-weight: 600;
-  letter-spacing: -0.028em;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.08;
 }
 
@@ -350,6 +378,9 @@
 }
 @utility shadow-pop {
   box-shadow: var(--shadow-pop);
+}
+@utility shadow-stage {
+  box-shadow: var(--shadow-stage);
 }
 
 /*
