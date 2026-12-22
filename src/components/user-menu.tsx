@@ -30,7 +30,14 @@ export type SessionUser = { name: string; email: string; image: string | null };
  * these out of the main nav is what lets the nav be only the three places your
  * posts live.
  */
-export function UserMenu({ user }: { user: SessionUser }) {
+export function UserMenu({
+  user,
+  variant = "row",
+}: {
+  user: SessionUser;
+  /** `avatar` is the round button in the desktop header; `row` is the phone menu. */
+  variant?: "row" | "avatar";
+}) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -49,17 +56,30 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="hover:bg-accent focus-visible:ring-ring flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
-        <Avatar name={user.name} email={user.email} image={user.image} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{user.name || "Your account"}</span>
-          <span className="text-muted-foreground block truncate text-xs">{user.email}</span>
-        </span>
-        <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-        <span className="sr-only">Open account menu</span>
-      </DropdownMenuTrigger>
+      {variant === "avatar" ? (
+        <DropdownMenuTrigger className="bg-accent hover:ring-border focus-visible:ring-ring flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-shadow hover:ring-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none pointer-coarse:size-11">
+          <Avatar name={user.name} email={user.email} image={user.image} />
+          <span className="sr-only">Open account menu</span>
+        </DropdownMenuTrigger>
+      ) : (
+        <DropdownMenuTrigger className="hover:bg-accent focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+          <Avatar name={user.name} email={user.email} image={user.image} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">
+              {user.name || "Your account"}
+            </span>
+            <span className="text-muted-foreground block truncate text-xs">{user.email}</span>
+          </span>
+          <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Open account menu</span>
+        </DropdownMenuTrigger>
+      )}
 
-      <DropdownMenuContent align="end" side="top" className="w-60">
+      <DropdownMenuContent
+        align="end"
+        side={variant === "avatar" ? "bottom" : "top"}
+        className="w-60"
+      >
         <DropdownMenuLabel className="font-normal">
           <span className="block truncate text-sm font-medium">{user.name || "Your account"}</span>
           <span className="text-muted-foreground block truncate text-xs">{user.email}</span>
@@ -86,7 +106,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
             <Icon className="size-4" />
             {label}
             {mounted && theme === value && (
-              <span aria-hidden="true" className="bg-tone ml-auto size-1.5 rounded-full" />
+              <span aria-hidden="true" className="bg-foreground ml-auto size-1.5 rounded-full" />
             )}
           </DropdownMenuItem>
         ))}

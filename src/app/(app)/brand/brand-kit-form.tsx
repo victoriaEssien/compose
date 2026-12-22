@@ -331,10 +331,7 @@ export function BrandKitForm({
           </div>
         </Section>
 
-        <Section
-          title="Voice"
-          hint="Shapes how your hooks, slide copy and captions are written."
-        >
+        <Section title="Voice" hint="Shapes how your hooks, slide copy and captions are written.">
           <div className="grid gap-2">
             <Label htmlFor="voice">Brand voice</Label>
             <Textarea

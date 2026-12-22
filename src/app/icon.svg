@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
-  <rect width="28" height="28" rx="6" fill="#191919"/>
-  <g fill="#EDEDEC">
-    <rect x="4.5" y="7" width="12" height="15" rx="3" opacity="0.38"/>
-    <rect x="9.5" y="5" width="12" height="15" rx="3"/>
-  </g>
+  <rect width="28" height="28" rx="6" fill="#EFEEEA"/>
+  <rect x="3" y="7" width="13" height="17" rx="3" transform="rotate(-12 9 15)" fill="#D6D3CB"/>
+  <rect x="12" y="5" width="13" height="17" rx="3" transform="rotate(10 18 13)" fill="#2B45E0"/>
+  <rect x="7.5" y="5" width="13" height="17" rx="3" fill="#17161A"/>
 </svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -429,7 +429,7 @@ export function PostEditor({
                     slideWidth={slideWidth}
                     slideHeight={slideHeight}
                     maxWidth={440}
-                    className={cn("shadow-lift mx-auto", at !== index && "hidden")}
+                    className={cn("shadow-stage mx-auto", at !== index && "hidden")}
                   >
                     {preview}
                   </SlideStage>
@@ -590,13 +590,14 @@ export function PostEditor({
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="aiSoft"
                     size="sm"
                     disabled={busy || !draft.visual}
                     onClick={() =>
                       run("illustration", () => generateIllustrationAction(postId, slide.id))
                     }
                   >
+                    <Sparkles className="size-4" aria-hidden="true" />
                     {running === "illustration"
                       ? "Generating..."
                       : slide.imageUrl
@@ -697,10 +698,10 @@ export function PostEditor({
             onChange={(event) => setInstruction(event.target.value)}
           />
 
-          <Button type="button" disabled={busy} onClick={regenerate}>
+          <Button type="button" variant="ai" disabled={busy} onClick={regenerate}>
+            <Sparkles className="size-4" aria-hidden="true" />
             {running === "regenerate" ? "Regenerating..." : "Regenerate"}
           </Button>
-
         </div>
       </div>
 
