@@ -1,65 +1,47 @@
-import { Grain, Sparkle, Star, Tape } from "../decorations";
-import { portrait } from "../document";
-import { countWord, curlyQuotes, splitLastWord } from "../text";
-import { alpha, fontStack, type SlideTheme } from "../theme";
-import { SlideHeader, type CoverSlots, type SlidePosition } from "./parts";
+import type { SlideContext, SlideKind } from "../contract";
+import { Sparkle, Star, Tape } from "../decorations";
+import { em, fitProps } from "../fit";
+import { SlotText } from "../slots";
+import { countWord, splitLastWord } from "../text";
+import { alpha } from "../theme";
+import { fonts, Page, SlideHeader } from "../parts";
 
 const TORN_CARD =
   "polygon(0% 6%,5% 1%,11% 5%,17% 0%,24% 6%,31% 2%,38% 7%,45% 1%,52% 5%,59% 0%,66% 6%,73% 2%,80% 7%,87% 1%,94% 5%,100% 2%,100% 95%,94% 100%,87% 95%,80% 99%,73% 94%,66% 100%,59% 95%,52% 99%,45% 94%,38% 100%,31% 95%,24% 99%,17% 94%,10% 100%,4% 95%,0% 99%)";
 const TORN_STRIP =
   "polygon(0% 8%,6% 2%,13% 7%,20% 1%,28% 6%,35% 0%,43% 6%,50% 2%,58% 7%,65% 1%,73% 6%,80% 0%,88% 6%,95% 1%,100% 5%,100% 100%,0% 100%)";
+const BASE = 132;
 
-export function CoverSlide({
-  theme,
-  slots,
-  itemCount,
-  grain,
-  ...position
-}: {
-  theme: SlideTheme;
-  slots: CoverSlots;
-  itemCount: number;
-  grain: boolean;
-} & SlidePosition) {
-  const c = theme.colors;
-  const display = fontStack(theme.fonts.display, "serif");
-  const [lead, last] = splitLastWord(curlyQuotes(slots.title));
+function CoverSlide(ctx: SlideContext) {
+  const c = ctx.theme.colors;
+  const f = fonts(ctx);
+  const [lead, last] = splitLastWord(ctx.text("title"));
+  const headline = { fontFamily: f.display, color: c.primary } as const;
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: portrait.width,
-        height: portrait.height,
-        overflow: "hidden",
-        background: c.page,
-        fontFamily: fontStack(theme.fonts.body, "sans-serif"),
-        color: c.primary,
-      }}
+    <Page
+      ctx={ctx}
+      glow={`radial-gradient(circle at 18% 8%,rgba(255,255,255,.6),transparent 42%),radial-gradient(circle at 90% 95%,${alpha(c.primary, 0.07)},transparent 50%)`}
     >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(circle at 18% 8%,rgba(255,255,255,.6),transparent 42%),radial-gradient(circle at 90% 95%,${alpha(c.primary, 0.07)},transparent 50%)`,
-        }}
-      />
-      <SlideHeader theme={theme} {...position} />
+      <SlideHeader ctx={ctx} />
+
+      {ctx.shows("torn") && (
+        <div
+          style={{
+            position: "absolute",
+            left: 640,
+            top: 150,
+            width: 400,
+            height: 250,
+            background: c.secondary,
+            transform: "rotate(7deg)",
+            clipPath: TORN_CARD,
+          }}
+        />
+      )}
 
       <div
-        style={{
-          position: "absolute",
-          left: 640,
-          top: 150,
-          width: 400,
-          height: 250,
-          background: c.secondary,
-          transform: "rotate(7deg)",
-          clipPath: TORN_CARD,
-        }}
-      />
-
-      <div
+        {...fitProps(BASE, 84)}
         style={{
           position: "absolute",
           left: 80,
@@ -76,6 +58,7 @@ export function CoverSlide({
           justifyContent: "center",
           padding: "40px 64px 40px 132px",
           boxSizing: "border-box",
+          fontSize: BASE,
         }}
       >
         <div
@@ -88,147 +71,164 @@ export function CoverSlide({
             background: alpha(c.accent, 0.4),
           }}
         />
-        {lead && (
-          <div
-            style={{
-              fontFamily: display,
-              fontWeight: 700,
-              fontSize: 132,
-              lineHeight: 1,
-              letterSpacing: "-0.02em",
-              color: c.primary,
-            }}
-          >
-            {lead}
-          </div>
+        {last ? (
+          <>
+            {lead && (
+              <div
+                data-slot="title"
+                style={{ ...headline, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.02em" }}
+              >
+                {lead}
+              </div>
+            )}
+            <div
+              data-slot="title"
+              style={{
+                ...headline,
+                position: "relative",
+                fontStyle: "italic",
+                fontWeight: 500,
+                lineHeight: 1.05,
+                letterSpacing: "-0.01em",
+              }}
+            >
+              {last}
+              <svg
+                aria-hidden
+                viewBox="0 0 440 40"
+                style={{
+                  position: "absolute",
+                  left: em(-6, BASE),
+                  top: em(134, BASE),
+                  width: em(440, BASE),
+                  height: em(40, BASE),
+                }}
+              >
+                <path
+                  d="M6 24 C 90 10, 200 32, 300 18 S 400 12, 430 22"
+                  stroke={c.accent}
+                  strokeWidth={9}
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M30 34 C 120 24, 230 38, 360 28"
+                  stroke={c.accent}
+                  strokeWidth={4}
+                  fill="none"
+                  strokeLinecap="round"
+                  opacity={0.7}
+                />
+              </svg>
+            </div>
+          </>
+        ) : (
+          <SlotText
+            ctx={ctx}
+            slot="title"
+            style={{ ...headline, fontWeight: 700, lineHeight: 1 }}
+          />
         )}
-        <div
+        <SlotText
+          ctx={ctx}
+          slot="subtitle"
           style={{
-            position: "relative",
-            fontFamily: display,
-            fontStyle: "italic",
+            marginTop: em(72, BASE),
             fontWeight: 500,
-            fontSize: 132,
-            lineHeight: 1.05,
-            letterSpacing: "-0.01em",
-            color: c.primary,
-          }}
-        >
-          {last}
-          <svg
-            aria-hidden
-            width={440}
-            height={40}
-            viewBox="0 0 440 40"
-            style={{ position: "absolute", left: -6, top: 134 }}
-          >
-            <path
-              d="M6 24 C 90 10, 200 32, 300 18 S 400 12, 430 22"
-              stroke={c.accent}
-              strokeWidth={9}
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d="M30 34 C 120 24, 230 38, 360 28"
-              stroke={c.accent}
-              strokeWidth={4}
-              fill="none"
-              strokeLinecap="round"
-              opacity={0.7}
-            />
-          </svg>
-        </div>
-        <div
-          style={{
-            marginTop: 72,
-            fontWeight: 500,
-            fontSize: 42,
+            fontSize: em(42, BASE),
             lineHeight: 1.3,
             color: c.secondary,
           }}
-        >
-          {curlyQuotes(slots.subtitle)}
-        </div>
+        />
       </div>
 
-      <Tape
-        color={alpha(c.soft, 0.85)}
-        style={{ left: 110, top: 206, width: 210, height: 58, transform: "rotate(-9deg)" }}
-      />
-      <Tape
-        color={alpha(c.accent, 0.42)}
-        style={{ left: 790, top: 214, width: 200, height: 58, transform: "rotate(8deg)" }}
-      />
-      <Star
-        size={84}
-        color={c.accent}
-        style={{ left: 860, top: 318, transform: "rotate(12deg)" }}
-      />
-      <Sparkle size={44} color={c.secondary} style={{ left: 916, top: 452 }} />
-
-      <BookStack theme={theme} />
-
-      <div
-        style={{
-          position: "absolute",
-          left: 556,
-          top: 1010,
-          width: 470,
-          height: 190,
-          background: c.soft,
-          transform: "rotate(-3deg)",
-          clipPath: TORN_STRIP,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 596,
-          top: 1066,
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          transform: "rotate(-3deg)",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: fontStack(theme.fonts.hand, "cursive"),
-            fontWeight: 700,
-            fontSize: 54,
-            lineHeight: 1,
-            color: c.primary,
-          }}
-        >
-          swipe for all {countWord(itemCount)}
-        </span>
-        <svg aria-hidden width={72} height={42} viewBox="0 0 96 56">
-          <path
-            d="M4 36 C 30 10, 60 12, 86 30"
-            stroke={c.primary}
-            strokeWidth={4.5}
-            fill="none"
-            strokeLinecap="round"
+      {ctx.shows("tape") && (
+        <>
+          <Tape
+            color={alpha(c.soft, 0.85)}
+            style={{ left: 110, top: 206, width: 210, height: 58, transform: "rotate(-9deg)" }}
           />
-          <path
-            d="M68 18 L88 31 L70 44"
-            stroke={c.primary}
-            strokeWidth={4.5}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <Tape
+            color={alpha(c.accent, 0.42)}
+            style={{ left: 790, top: 214, width: 200, height: 58, transform: "rotate(8deg)" }}
           />
-        </svg>
-      </div>
+        </>
+      )}
+      {ctx.shows("doodles") && (
+        <>
+          <Star
+            size={84}
+            color={c.accent}
+            style={{ left: 860, top: 318, transform: "rotate(12deg)" }}
+          />
+          <Sparkle size={44} color={c.secondary} style={{ left: 916, top: 452 }} />
+        </>
+      )}
 
-      {grain && <Grain width={portrait.width} height={portrait.height} />}
-    </div>
+      {ctx.shows("shelf") && <BookShelf ctx={ctx} />}
+
+      {ctx.shows("swipe") && (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              left: 556,
+              top: 1010,
+              width: 470,
+              height: 190,
+              background: c.soft,
+              transform: "rotate(-3deg)",
+              clipPath: TORN_STRIP,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: 596,
+              top: 1066,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              transform: "rotate(-3deg)",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: f.hand,
+                fontWeight: 700,
+                fontSize: 54,
+                lineHeight: 1,
+                color: c.primary,
+              }}
+            >
+              {ctx.itemCount > 1 ? `swipe for all ${countWord(ctx.itemCount)}` : "swipe"}
+            </span>
+            <svg aria-hidden width={72} height={42} viewBox="0 0 96 56">
+              <path
+                d="M4 36 C 30 10, 60 12, 86 30"
+                stroke={c.primary}
+                strokeWidth={4.5}
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                d="M68 18 L88 31 L70 44"
+                stroke={c.primary}
+                strokeWidth={4.5}
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </>
+      )}
+    </Page>
   );
 }
 
-function BookStack({ theme }: { theme: SlideTheme }) {
-  const c = theme.colors;
+function BookShelf({ ctx }: { ctx: SlideContext }) {
+  const c = ctx.theme.colors;
   const band = (
     top: number | undefined,
     bottom: number | undefined,
@@ -249,6 +249,7 @@ function BookStack({ theme }: { theme: SlideTheme }) {
       }}
     />
   );
+  const spine = { position: "relative", borderRadius: "4px 4px 0 0" } as const;
   return (
     <>
       <div
@@ -261,27 +262,11 @@ function BookStack({ theme }: { theme: SlideTheme }) {
           gap: 6,
         }}
       >
-        <div
-          style={{
-            position: "relative",
-            width: 72,
-            height: 250,
-            background: c.primary,
-            borderRadius: "4px 4px 0 0",
-          }}
-        >
+        <div style={{ ...spine, width: 72, height: 250, background: c.primary }}>
           {band(28, undefined, 6, c.page, 0.7)}
           {band(undefined, 32, 6, c.page, 0.7)}
         </div>
-        <div
-          style={{
-            position: "relative",
-            width: 58,
-            height: 214,
-            background: c.secondary,
-            borderRadius: "4px 4px 0 0",
-          }}
-        >
+        <div style={{ ...spine, width: 58, height: 214, background: c.secondary }}>
           <div
             style={{
               position: "absolute",
@@ -294,25 +279,16 @@ function BookStack({ theme }: { theme: SlideTheme }) {
             }}
           />
         </div>
-        <div
-          style={{
-            position: "relative",
-            width: 80,
-            height: 276,
-            background: c.soft,
-            borderRadius: "4px 4px 0 0",
-          }}
-        >
+        <div style={{ ...spine, width: 80, height: 276, background: c.soft }}>
           {band(20, undefined, 4, c.primary, 0.5)}
           {band(30, undefined, 4, c.primary, 0.5)}
         </div>
         <div
           style={{
-            position: "relative",
+            ...spine,
             width: 66,
             height: 244,
             background: c.primarySoft,
-            borderRadius: "4px 4px 0 0",
             transform: "rotate(11deg)",
             transformOrigin: "0 100%",
             marginLeft: 4,
@@ -335,3 +311,36 @@ function BookStack({ theme }: { theme: SlideTheme }) {
     </>
   );
 }
+
+export const cover: SlideKind = {
+  id: "cover",
+  label: "Cover",
+  slots: {
+    title: {
+      type: "text",
+      label: "Title",
+      hint: "The post's title. Its last word is set in italics.",
+      required: true,
+      multiline: false,
+      chars: { fits: 22, max: 40 },
+    },
+    subtitle: {
+      type: "text",
+      label: "Supporting line",
+      hint: "One line under the title.",
+      required: false,
+      multiline: false,
+      chars: { fits: 45, max: 90 },
+    },
+  },
+  variants: [{ id: "notebook", label: "Notebook page" }],
+  decorations: [
+    { id: "torn", label: "Torn paper" },
+    { id: "tape", label: "Tape" },
+    { id: "doodles", label: "Stars and doodles" },
+    { id: "shelf", label: "Book shelf" },
+    { id: "swipe", label: "Swipe note" },
+    { id: "grain", label: "Paper grain" },
+  ],
+  render: CoverSlide,
+};

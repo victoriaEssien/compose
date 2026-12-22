@@ -71,15 +71,22 @@ export function Sparkle({
 
 export function Squiggle({
   width,
+  height = 18,
   color,
   style,
 }: {
-  width: number;
+  width: number | string;
+  height?: number | string;
   color: string;
   style?: CSSProperties;
 }) {
   return (
-    <svg aria-hidden width={width} height={18} viewBox="0 0 150 18" style={style}>
+    <svg
+      aria-hidden
+      viewBox="0 0 150 18"
+      preserveAspectRatio="none"
+      style={{ width, height, ...style }}
+    >
       <path
         d="M4 12 C 40 4, 90 16, 146 7"
         stroke={color}

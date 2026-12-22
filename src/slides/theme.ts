@@ -1,7 +1,10 @@
 // The brand kit tokens a slide template reads. Templates never hard-code a brand's colours or faces.
 
+import { z } from "zod";
+
 export type SlideTheme = {
   brandName: string;
+  tagline: string;
   colors: {
     /** Slide background. */
     page: string;
@@ -29,6 +32,7 @@ export type SlideTheme = {
 
 export const bookedAndSlightlyBusy: SlideTheme = {
   brandName: "Booked & Slightly Busy",
+  tagline: "For people with books to read and things to do.",
   colors: {
     page: "#F7EDE3",
     paper: "#FFFBF6",
@@ -47,12 +51,105 @@ export const bookedAndSlightlyBusy: SlideTheme = {
   },
 };
 
+/**
+ * A made-up brand for the sample posts and the marketing pages, so nothing public carries a real
+ * account's name or look without its owner's say-so.
+ */
+export const sampleTheme: SlideTheme = {
+  brandName: "Your Book Club",
+  tagline: "Books, notes and loud opinions.",
+  colors: {
+    page: "#F3EDE4",
+    paper: "#FFFCF7",
+    rule: "#E4DCCF",
+    frame: "#FFFFFF",
+    primary: "#1F3557",
+    primarySoft: "#3C5578",
+    secondary: "#8A3B26",
+    soft: "#F1CDB0",
+    accent: "#2F8F7A",
+  },
+  fonts: {
+    display: "Playfair Display",
+    body: "DM Sans",
+    hand: "Caveat",
+  },
+};
+
 /** Every face falls back to the bundled emoji font before anything on the machine. */
 export function fontStack(family: string, generic: "serif" | "sans-serif" | "cursive"): string {
   return `"${family}", "Noto Color Emoji", ${generic}`;
 }
 
-export function alpha(hex: string, opacity: number): string {
+function rgb(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${opacity})`;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+
+export function alpha(hex: string, opacity: number): string {
+  return `rgba(${rgb(hex).join(",")},${opacity})`;
+}
+
+/** The colour moved `amount` (0 to 1) of the way towards white. */
+export function tint(hex: string, amount: number): string {
+  const [r, g, b] = rgb(hex).map((c) => Math.round(c + (255 - c) * amount));
+  return `rgb(${r},${g},${b})`;
+}
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #4A274F");
+
+/** A theme as stored on a brand kit and edited on the Brand Kit page. */
+export const slideThemeSchema = z.object({
+  brandName: z.string().trim().min(1).max(60),
+  tagline: z.string().trim().max(90),
+  colors: z.object({
+    page: hex,
+    paper: hex,
+    rule: hex,
+    frame: hex,
+    primary: hex,
+    primarySoft: hex,
+    secondary: hex,
+    soft: hex,
+    accent: hex,
+  }),
+  fonts: z.object({
+    display: z.literal("Playfair Display"),
+    body: z.literal("DM Sans"),
+    hand: z.literal("Caveat"),
+  }),
+});
+
+/** The roles a theme's colours play, in the words the Brand Kit page uses. */
+export const colorRoles: Record<keyof SlideTheme["colors"], string> = {
+  page: "Background",
+  paper: "Paper",
+  rule: "Ruled lines",
+  frame: "Photo frames",
+  primary: "Headlines and text",
+  primarySoft: "Softer text",
+  secondary: "Second colour",
+  soft: "Tape and panels",
+  accent: "Doodles",
+};
+
+/** Starting points on the Brand Kit page. Names describe the colours, not anyone's account. */
+export const themePresets: { id: string; label: string; colors: SlideTheme["colors"] }[] = [
+  { id: "plum", label: "Plum and cream", colors: bookedAndSlightlyBusy.colors },
+  { id: "navy", label: "Navy and clay", colors: sampleTheme.colors },
+  {
+    id: "forest",
+    label: "Forest and peach",
+    colors: {
+      page: "#EEF0E8",
+      paper: "#FBFCF7",
+      rule: "#DCE3D3",
+      frame: "#FFFFFF",
+      primary: "#23412F",
+      primarySoft: "#46644F",
+      secondary: "#A2482C",
+      soft: "#F4C9A8",
+      accent: "#C0841A",
+    },
+  },
+];
