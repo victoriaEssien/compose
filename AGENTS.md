@@ -38,10 +38,9 @@ Template + notes + photos → AI placement (src/server/ai) → placement JSON �
 
 ## Renderer
 
-v2 moves rendering into the browser (spec section 12.2). Templates become HTML and CSS components,
-the editor shows them directly, and export screenshots them in headless Chrome inside the export
-function itself. Until a v2 template replaces it, the v1 notes further down describe the code still running;
-Phase 17 retires it.
+Rendering happens in a browser (spec section 12.2). Templates are HTML and CSS components, the
+editor shows them directly, and export screenshots them in headless Chrome inside the export
+function itself. The v1 renderer (Satori) and its templates are gone.
 
 ### v2: the flow
 
@@ -73,10 +72,11 @@ Phase 17 retires it.
   browser version, timings and any problems in `X-Render-*` headers. Use it to check a deploy.
 - `/brand` edits `brand.theme` (the slide style: name, tagline, nine colours). Presets and the
   contrast check live in `src/slides/theme.ts`; a hard-to-read text colour warns and never
-  blocks. The v1 Brand Kit fields have no form any more.
+  blocks. The v1 Brand Kit columns on the same row are still seeded for new users; nothing reads them.
 - v2 posts live in the same `post` table: `document` holds the slides, `photos` the uploads,
-  `placement` the note. `post.type` is set only on v1 posts, and v1 links to a v2 post redirect to
-  its editor.
+  `placement` the note. Posts from v1 (no `template_id`) are left out of the dashboard and cannot
+  be opened; `/posts/<id>` redirects to the editor. The v1 `slide` table and v1 columns stay in the
+  schema with their types in `src/types/`, so no migration drops data. Nothing writes them.
 
 ### v2: slides in the browser
 
@@ -112,8 +112,10 @@ only posts whose name contains "pin"; `--once` skips the second render.
   or any other URL.
 - "Loaded" is not "painted". The Fontsource build of Noto Color Emoji is SVG-in-OpenType, which
   Chrome lays out but never draws, while `document.fonts` still reports it as loaded. The bundled
-  emoji are the COLRv1 build Google Fonts serves to Chrome; Safari cannot draw COLRv1 and will need
-  the SVG build when the editor lands. The proof checks the exported pixels where each emoji sits.
+  emoji are the COLRv1 build Google Fonts serves to Chrome. Each source is marked
+  `tech(color-COLRv1)`, so Safari, which cannot draw COLRv1, skips it and uses the device's emoji.
+  The proof checks the exported pixels where each emoji sits; a mostly white or brown emoji (👀)
+  can trip it in a sample, while drawing fine.
 - User text goes through `curlyQuotes()` for display only; slot values stay exactly as typed.
   `unbroken()` keeps hyphenated words on one line ("Fitz-Amobi"), also display only.
 - Draw slots with `SlotText`, `SlotParagraphs` and `SlotImage`: an empty required slot then shows
@@ -135,61 +137,6 @@ only posts whose name contains "pin"; `--once` skips the second render.
 - `scripts/tsconfig.json` switches JSX to the automatic runtime for `tsx`; the app's `preserve`
   setting would leave JSX untransformed.
 
-### v1: Satori (being replaced)
-
-Slides are drawn by `next/og` (`ImageResponse`, built on Satori). Templates are JSX
-with inline styles, in `src/templates/`. The same element paints the in-app preview
-and the exported PNG, so they cannot drift.
-
-What Satori accepts, and what it does not:
-
-- Flexbox only. No grid, no float, no pseudo-elements. Every element with more than
-  one child needs an explicit `display: flex`.
-- Inline styles only. Tailwind classes never reach the renderer.
-- Raw `<img>`, never `next/image`. ESLint is turned off for that rule under
-  `src/templates/`.
-- Fonts have to be handed over as raw bytes, so only the families in
-  `fontFamilies` (`src/types/brand.ts`) can be used. Their TTFs live in
-  `public/fonts/`, which also lets the browser preview load the same files through
-  `@font-face`. Adding a family means adding its TTF there.
-- Syntax highlighting is pre-tokenised by Shiki on the server
-  (`src/server/render/highlight.ts`), because Satori cannot await anything.
-- `<text>` inside an `<svg>` throws. Labels on a diagram have to be DOM spans.
-
-### v1: fitting text (being replaced)
-
-Character counts do not predict whether copy fits: in Inter a lowercase `i` is
-0.24em and a capital `W` is 0.99em. So the renderer measures real glyph advances
-and shrinks the type until it fits, instead of the schema rejecting long copy.
-
-- `src/templates/font-metrics.ts` is generated. Run `pnpm font-metrics` after
-  changing anything in `public/fonts/`, never edit it by hand.
-- `measure.ts` is pure and has no filesystem access, so it stays usable from the
-  templates. Keep it that way.
-- `fit.ts` describes each template's text as blocks. The roles there mirror what
-  the primitives actually draw, so a change to `Heading`, `Body` or a template's
-  gaps has to be matched in the blocks or the fit is measured against the wrong
-  shape. `measure.render.test.tsx` checks the prediction against real renders.
-- `slideTextLimits` are targets the prompts quote. The schema enforces
-  `slideTextCeilings`, which is 1.6x that. Over the target costs smaller type,
-  over the ceiling is rejected.
-- The editor imports template names from `src/templates/names.ts`, not the
-  registry, so the metrics table does not ship to the browser.
-
-The `visual` hint resolves in two steps. `resolveIcon()` (`src/templates/icons.ts`)
-maps it onto a bundled icon: free, instant and exactly on-brand. When nothing
-matches, the v1 editor can generate a transparent PNG through
-`src/server/ai/illustration.ts`, stored on `slide.imageUrl`. v2 drops image
-generation, so don't extend it.
-
-Icon shape data lives in `src/templates/icon-nodes.ts`, lifted from lucide. Never
-import a lucide component into a template: Satori cannot resolve React components
-and silently draws nothing.
-
-Formats are 1080x1350 (carousel) and 1080x1080 (square). Per-slide overrides in
-`designConfig` are merged over the Brand Kit by `slideTheme()`; templates read the
-resolved theme, never the Brand Kit directly.
-
 ## Layout
 
 ```text
@@ -197,19 +144,18 @@ src/
   app/                  Routes (App Router)
     (auth)/             Sign-in (Google only)
     (app)/              Signed-in pages: dashboard, posts (new, edit, export), brand, assets
-    api/                Route handlers (auth, PNG rendering, uploads)
+    api/                Route handlers (auth, health)
   components/
     ui/                 shadcn/ui primitives (generated, edit sparingly)
   lib/                  Client-safe helpers (cn, auth client)
   server/               Server-only code (import "server-only")
-    ai/                 Providers (Anthropic, OpenAI), placement, and the v1 pipeline
+    ai/                 Providers (Anthropic, OpenAI) and placement
     db/                 Drizzle client and schema
-    render/             PNG rendering and export
     storage/            Vercel Blob uploads
   placement/            Placement prompt, schema, word-for-word check, assembly (pure)
-  slides/               v2: template contract, templates, edits, checks, Chrome export harness
-  templates/            v1 slide templates (Satori), until Phase 17 retires them
-  types/                Zod schemas and inferred types (PostSpec, BrandKit, ...)
+  pages/api/            Export and render check (Pages API routes, see Renderer)
+  slides/               Template contract, templates, edits, checks, Chrome export harness
+  types/                Shared schemas: assets, photos, post statuses, and v1 row types
 docs/spec.md            Product spec (v2)
 docs/spec-v1.md         Superseded v1 spec, kept for the "spec section N" code comments
 drizzle/                Generated migrations (don't hand-edit)

@@ -39,7 +39,7 @@ Environment variables, split by how they should be stored:
 | `DATABASE_URL`          | secret | Neon connection string                                       |
 | `BETTER_AUTH_SECRET`    | secret | Signs session cookies. Use a different value per environment |
 | `ANTHROPIC_API_KEY`     | secret | Placement runs on Claude when this is set                    |
-| `OPENAI_API_KEY`        | secret | Placement fallback, and the v1 pipeline                      |
+| `OPENAI_API_KEY`        | secret | Placement fallback                                           |
 | `BLOB_READ_WRITE_TOKEN` | secret | Injected automatically when the Blob store is connected      |
 | `GOOGLE_CLIENT_ID`      | config | Google sign-in, the only way in                              |
 | `GOOGLE_CLIENT_SECRET`  | secret | Google sign-in                                               |
