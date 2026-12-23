@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { bookRecap } from "./book-recap";
 import { type PostData, postDataSchema } from "./contract";
 import { newPost, slideContext, validatePost, variantFor } from "./post";
-import { getTemplate, templates } from "./registry";
-import { samples } from "./samples";
+import { getTemplate, latestTemplates, templates } from "./registry";
+import { samples, templateSamples } from "./samples";
 import { unbroken } from "./slots";
 import { bookedAndSlightlyBusy as theme } from "./theme";
 
@@ -174,6 +174,13 @@ describe("templates", () => {
           if (slot.type === "text") expect(slot.chars.fits).toBeLessThanOrEqual(slot.chars.max);
         }
       }
+    }
+  });
+
+  it("has a preview sample for every template", () => {
+    for (const template of latestTemplates) {
+      const sample = templateSamples[template.id];
+      expect(sample?.post.template.id, template.id).toBe(template.id);
     }
   });
 

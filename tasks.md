@@ -62,7 +62,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Template picker with real previews in the user's brand kit (`/posts/new`), then notes and photos on `/posts/new?template=…`. Photos are resized in the browser to 2160px and uploaded one at a time
 - [x] Editor shell per the canvas at `/posts/[postId]/edit`: filmstrip, stage with the selection drawn over the slide, side panel (Content, Design, From your notes). On a phone: stage, filmstrip row, then the panel (no bottom toolbar yet)
 - [x] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it. `SlideFrame` fits the text and reports what it measured
-- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses. Add the SVG build of Noto Color Emoji for Safari (CSS `tech()` or per-browser font CSS) and check 😭 on an iPhone. Also compare line breaks between Safari and the Chrome export; if they differ, show the export render before download
+- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
+  - [x] Each emoji font source is marked `tech(color-COLRv1)`, so Safari skips it and draws the device's own emoji in the editor; Chrome and the export keep Noto (2026-12-23)
+  - [ ] Check 😭 in the editor on an iPhone, and whether line breaks differ from the export. If they do, show the export render before download, or add the SVG build of Noto for Safari
 - [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
 - [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
 - [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
@@ -70,7 +72,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Delete a post from the dashboard or the editor, behind a confirm; its photos stay in Assets (2026-12-23)
 - [x] Copy cut on every signed-in screen: no helper sentences, only short errors and warnings (2026-12-23)
 - [ ] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone
-- [ ] Dogfood: make "Four books later..." by hand, with no AI, and post it
+- [x] Dogfood: make "Four books later..." by hand, with no AI, and post it (2026-12-23)
 
 ## Phase 16: AI placement (P0)
 
@@ -101,7 +103,8 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 ## Phase 18: next (P1)
 
 - [ ] Ask Compose (spec section 7.3): requests that move and restyle without rewording, as validated changes to slide data, with Undo and Compare. Rewording only on explicit request, shown beside the original and applied only when accepted
-- [ ] More templates for the account's pillars: reading update, recommendation, single review, reader humour, conversation starter
+- [x] More templates for the account's pillars: Recommendations (carousel), Reading update, Review (with stars), Reader humour (chat or sticky note), Conversation starter (question or this-or-that) (2026-12-23)
+- [ ] Reuse photos on the new post screen: pick from earlier uploads instead of uploading the same cover again for another post about the same book (the editor's photo picker already lists earlier uploads)
 - [ ] Square and story formats
 - [ ] Brand kit editing for the new tokens
 - [ ] Save a filled-in post as a starting point

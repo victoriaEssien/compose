@@ -52,3 +52,16 @@ export function countWord(n: number): string {
 export function twoDigits(n: number): string {
   return String(n).padStart(2, "0");
 }
+
+/**
+ * How far through a book, from the user's own progress line: "45%", "page 212 of 480" or
+ * "212/480". Null when the line holds no such number, and then no bar is drawn. Display only.
+ */
+export function progressFraction(text: string): number | null {
+  const percent = text.match(/(\d+(?:\.\d+)?)\s*%/);
+  if (percent) return Math.min(1, Number(percent[1]) / 100);
+  const ratio = text.match(/(\d+)\s*(?:of|\/)\s*(\d+)/i);
+  if (!ratio) return null;
+  const [done, total] = [Number(ratio[1]), Number(ratio[2])];
+  return total > 0 ? Math.min(1, done / total) : null;
+}
