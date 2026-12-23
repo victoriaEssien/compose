@@ -60,16 +60,17 @@ link to the Google account with the same email address on first sign-in.
 
 ## Scripts
 
-| Script                | What it does                                                      |
-| --------------------- | ----------------------------------------------------------------- |
-| `pnpm dev`            | Start the dev server                                              |
-| `pnpm build`          | Production build                                                  |
-| `pnpm typecheck`      | TypeScript check                                                  |
-| `pnpm lint`           | ESLint                                                            |
-| `pnpm test`           | Vitest                                                            |
-| `pnpm format`         | Prettier                                                          |
-| `pnpm slides`         | Render every sample and local fixture post to PNGs and check them |
-| `pnpm landing-images` | Re-render the slide pictures on the landing and sign-in pages     |
-| `pnpm db:generate`    | Generate a migration from the schema                              |
-| `pnpm db:migrate`     | Apply migrations                                                  |
-| `pnpm db:studio`      | Open Drizzle Studio                                               |
+| Script                   | What it does                                                      |
+| ------------------------ | ----------------------------------------------------------------- |
+| `pnpm dev`               | Start the dev server                                              |
+| `pnpm build`             | Production build                                                  |
+| `pnpm typecheck`         | TypeScript check                                                  |
+| `pnpm lint`              | ESLint                                                            |
+| `pnpm test`              | Vitest                                                            |
+| `pnpm format`            | Prettier                                                          |
+| `pnpm slides`            | Render every sample and local fixture post to PNGs and check them |
+| `pnpm landing-images`    | Re-render the slide pictures on the landing and sign-in pages     |
+| `pnpm compare-placement` | Place the local B&SB notes with each AI model and compare (paid)  |
+| `pnpm db:generate`       | Generate a migration from the schema                              |
+| `pnpm db:migrate`        | Apply migrations                                                  |
+| `pnpm db:studio`         | Open Drizzle Studio                                               |

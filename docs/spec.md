@@ -304,8 +304,9 @@ Export (headless Chrome) ── PNG, ZIP
 
 - The AI's only jobs are placement (section 6) and Ask Compose (section 7.3). It never writes copy or
   draws.
-- The model is chosen by a head-to-head on the three worked examples: Claude against OpenAI, scored on
-  word-for-word placement, valid output, speed and cost per post.
+- The model is Claude Opus 5.6, chosen by a head-to-head on the three worked examples (Claude against
+  OpenAI, scored on word-for-word placement, valid output, speed and cost per post). Rerun it with
+  `pnpm compare-placement` before changing models.
 - Every response is validated with Zod and then checked in code (section 6.2) before it reaches a
   slide.
 

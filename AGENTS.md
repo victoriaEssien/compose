@@ -97,6 +97,11 @@ every emoji painted in colour, nothing was fetched from outside, and the PNGs ca
 Text that does not fit and empty required slots are printed as flags. `pnpm slides pin` renders
 only posts whose name contains "pin"; `--once` skips the second render.
 
+`pnpm compare-placement` places the B&SB notes in `fixtures/bsb/notes/` with each model, through the
+same `placeNotes` the app uses, and compares the result slot by slot with the published fixture. It
+makes paid API calls, so ask before running it; `pnpm compare-placement four opus` narrows it to one
+example and one model. The report goes to `out/placement/report.md`.
+
 - Every slide is its own HTML document (`SlideDocument`), so the app's CSS never reaches it. The
   editor shows it the same way: `SlideFrame` (`src/components/slides/slide-frame.tsx`) writes the
   same shell into a same-origin iframe, renders the slide into it with its own React root, fits the
