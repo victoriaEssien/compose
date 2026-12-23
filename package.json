@@ -2,7 +2,7 @@
   "name": "compose",
   "version": "0.1.0",
   "private": true,
-  "description": "Your personal AI content designer. Turns rough ideas into polished, on-brand Instagram posts and carousels.",
+  "description": "Pick a template, add your notes and photos, and Compose places your words on the slides as you wrote them.",
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev --turbopack",
@@ -19,7 +19,6 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "font-metrics": "node scripts/build-font-metrics.mjs",
     "slides": "tsx --tsconfig scripts/tsconfig.json scripts/render-slides.tsx",
     "landing-images": "tsx --tsconfig scripts/tsconfig.json scripts/landing-images.tsx"
   },
@@ -42,7 +41,6 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
-    "shiki": "^4.4.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "zod": "^4.6.7"
@@ -50,7 +48,6 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "@types/fontkit": "^2.0.9",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -58,7 +55,6 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
-    "fontkit": "^2.0.4",
     "prettier": "^3.9.0",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4",

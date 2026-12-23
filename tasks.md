@@ -98,7 +98,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
   - [x] Export a real post on production: works (2026-12-22, a pin board with its photo slots empty)
   - [ ] Export a post with photos on production, to prove photos are inlined there too
 - [x] Preview in the feed and on the profile grid (`/posts/[postId]/export`), the grid with your other posts' covers
-- [ ] Retire what v2 replaced: Satori rendering, `measure.ts` and `fit.ts`, the nine developer templates, illustration generation
+- [x] Retire what v2 replaced: Satori rendering, `measure.ts` and `fit.ts`, the nine developer templates, illustration generation, the v1 editor, its routes and AI pipeline (2026-12-23). The v1 tables and columns stay; dropping them is a migration to decide on separately
 
 ## Phase 18: next (P1)
 

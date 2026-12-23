@@ -1,4 +1,7 @@
-/** Slide templates (spec section 11) and the content the AI produces (spec sections 12, 26). */
+/**
+ * Slides from the first version of Compose, as its slide table stores them. Nothing writes them
+ * any more; the types stay while the table does. v2 slides live in `src/slides`.
+ */
 
 // Optional fields are `.nullable()`, not `.optional()`: OpenAI structured
 // outputs require every key to be present.
@@ -184,18 +187,3 @@ export const slideDesignConfigSchema = z
   .partial();
 
 export type SlideDesignConfig = z.infer<typeof slideDesignConfigSchema>;
-
-/** Regenerate options offered per slide (spec section 14). */
-export const regenerateActions = [
-  "rewrite",
-  "shorter",
-  "clearer",
-  "funnier",
-  "more_technical",
-  "change_layout",
-  "another_design",
-] as const;
-
-export const regenerateActionSchema = z.enum(regenerateActions);
-
-export type RegenerateAction = z.infer<typeof regenerateActionSchema>;
