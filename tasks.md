@@ -62,7 +62,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Template picker with real previews in the user's brand kit (`/posts/new`), then notes and photos on `/posts/new?template=…`. Photos are resized in the browser to 2160px and uploaded one at a time
 - [x] Editor shell per the canvas at `/posts/[postId]/edit`: filmstrip, stage with the selection drawn over the slide, side panel (Content, Design, From your notes). On a phone: stage, filmstrip row, then the panel (no bottom toolbar yet)
 - [x] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it. `SlideFrame` fits the text and reports what it measured
-- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses. Add the SVG build of Noto Color Emoji for Safari (CSS `tech()` or per-browser font CSS) and check 😭 on an iPhone. Also compare line breaks between Safari and the Chrome export; if they differ, show the export render before download
+- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
+  - [x] Each emoji font source is marked `tech(color-COLRv1)`, so Safari skips it and draws the device's own emoji in the editor; Chrome and the export keep Noto (2026-12-23)
+  - [ ] Check 😭 in the editor on an iPhone, and whether line breaks differ from the export. If they do, show the export render before download, or add the SVG build of Noto for Safari
 - [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
 - [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
 - [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
