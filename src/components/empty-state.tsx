@@ -27,7 +27,7 @@ export function EmptyState({
   className,
 }: {
   title: string;
-  description: string;
+  description?: string;
   action?: { href: string; label: string };
   /** Draws the call to action as the page's main next step rather than an aside. */
   primary?: boolean;
@@ -44,9 +44,11 @@ export function EmptyState({
     >
       {visual && <BlankPlates />}
       <p className="font-display text-xl">{title}</p>
-      <p className="text-muted-foreground mx-auto mt-3 max-w-xs text-sm leading-relaxed text-pretty">
-        {description}
-      </p>
+      {description && (
+        <p className="text-muted-foreground mx-auto mt-3 max-w-xs text-sm leading-relaxed text-pretty">
+          {description}
+        </p>
+      )}
       {action && (
         <Button
           asChild

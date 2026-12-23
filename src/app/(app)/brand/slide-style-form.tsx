@@ -6,7 +6,6 @@ import { SlideFill } from "@/components/slides/slide-frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { readableContrast } from "@/lib/contrast";
 import { cn } from "@/lib/utils";
 import { templateSamples } from "@/slides/samples";
 import { colorRoles, contrastIssues, type SlideTheme, themePresets } from "@/slides/theme";
@@ -36,16 +35,7 @@ const previewSlides = [
   },
 ];
 
-export function SlideStyleForm({
-  initial,
-  saved,
-  postCount,
-}: {
-  initial: SlideTheme;
-  /** False until the first save: slides wear the sample colours meanwhile. */
-  saved: boolean;
-  postCount: number;
-}) {
+export function SlideStyleForm({ initial }: { initial: SlideTheme }) {
   const [theme, setTheme] = useState(initial);
   // The last complete code for each role: while one is half typed, the slides keep this one.
   const [good, setGood] = useState(initial.colors);
@@ -84,16 +74,7 @@ export function SlideStyleForm({
   return (
     <form onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex flex-col gap-5">
-        {!saved && !status.saved && (
-          <p className="text-muted-foreground text-sm text-pretty">
-            Not saved yet. Until you save, your slides use the colours shown here.
-          </p>
-        )}
-
-        <Section
-          title="On your slides"
-          hint="The name is printed on covers and closing slides. The tagline sits under it on the closing slide."
-        >
+        <Section title="On your slides">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="brandName">Name</Label>
@@ -149,10 +130,7 @@ export function SlideStyleForm({
           </div>
         </Section>
 
-        <Section
-          title="Colours"
-          hint="Every template uses the same nine roles, so a colour changed here changes it on every slide."
-        >
+        <Section title="Colours">
           <div className="grid gap-4 sm:grid-cols-2">
             {roles.map((role) => {
               const value = theme.colors[role];
@@ -199,10 +177,9 @@ export function SlideStyleForm({
               role="status"
               className="text-destructive grid gap-1 text-xs text-pretty"
             >
-              {issues.map(({ text, on, ratio }) => (
+              {issues.map(({ text, on }) => (
                 <p key={`${text}-${on}`}>
-                  {colorRoles[text]} on {colorRoles[on].toLowerCase()} is {ratio.toFixed(1)}:1.
-                  Below {readableContrast}:1 it is hard to read on a phone.
+                  {colorRoles[text]} on {colorRoles[on].toLowerCase()} is hard to read.
                 </p>
               ))}
             </div>
@@ -210,12 +187,6 @@ export function SlideStyleForm({
         </Section>
 
         <div className="grid gap-3">
-          {postCount > 0 && (
-            <p className="text-muted-foreground text-xs text-pretty">
-              Saving restyles {postCount === 1 ? "your post" : `all ${postCount} of your posts`}.
-              Files you already downloaded keep the old look.
-            </p>
-          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={pending}>
               {pending ? "Saving..." : "Save slide style"}

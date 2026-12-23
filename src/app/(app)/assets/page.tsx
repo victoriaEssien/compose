@@ -13,24 +13,14 @@ export default async function Page() {
 
   return (
     <>
-      <PageHeader
-        title="Assets"
-        description="Screenshots, logos and avatars you can reuse across posts."
-      />
+      <PageHeader title="Assets" />
 
       <div className="mt-8">
         <AssetUploader />
       </div>
 
       <div className="mt-8">
-        {assets.length ? (
-          <AssetList assets={assets} />
-        ) : (
-          <EmptyState
-            title="No assets yet"
-            description="Anything you upload here is available in every post."
-          />
-        )}
+        {assets.length ? <AssetList assets={assets} /> : <EmptyState title="No assets yet" />}
       </div>
     </>
   );

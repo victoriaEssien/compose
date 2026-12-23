@@ -23,9 +23,6 @@ export default async function Page({
   return (
     <>
       <h1 className="display-lg text-[2.25rem]">Sign in to Compose</h1>
-      <p className="text-muted-foreground mt-3 text-[0.9375rem] leading-relaxed">
-        New here? The same button makes your account. It&rsquo;s free.
-      </p>
 
       {error && (
         <p
@@ -44,10 +41,6 @@ export default async function Page({
       )}
 
       <GoogleButton ready={ready} wide className="mt-8" />
-
-      <p className="text-muted-foreground mt-6 text-xs leading-relaxed">
-        Compose asks Google only for your name, email address and profile picture.
-      </p>
     </>
   );
 }

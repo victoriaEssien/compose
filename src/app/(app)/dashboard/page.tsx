@@ -28,7 +28,6 @@ export default async function Page() {
         <section className="mt-9">
           <EmptyState
             title="Start with your slide style"
-            description="Your name, tagline and colours. Every slide wears them."
             action={{ href: "/brand", label: "Set it up" }}
             primary
           />
@@ -59,11 +58,6 @@ export default async function Page() {
         ) : (
           <EmptyState
             title={drafts.length ? "Nothing finished yet" : "Nothing here yet"}
-            description={
-              drafts.length
-                ? "Posts land here once you mark them ready or download them."
-                : "Pick a template and add your notes. Compose puts your words on the slides, exactly as you wrote them."
-            }
             action={drafts.length ? undefined : { href: "/posts/new", label: "New post" }}
             primary={!firstRun && drafts.length === 0}
             visual={drafts.length === 0}

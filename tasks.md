@@ -66,6 +66,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
 - [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
 - [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
+- [x] Reopening the editor (Back, or Back to editing from export) loads the latest save, even from a cached page (2026-12-23)
+- [x] Delete a post from the dashboard or the editor, behind a confirm; its photos stay in Assets (2026-12-23)
+- [x] Copy cut on every signed-in screen: no helper sentences, only short errors and warnings (2026-12-23)
 - [ ] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone
 - [ ] Dogfood: make "Four books later..." by hand, with no AI, and post it
 

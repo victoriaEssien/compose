@@ -48,7 +48,6 @@ export function ProfileForm({
     <form onSubmit={onSubmit}>
       <SettingsCard
         title="Profile"
-        description="Shown in this app only. Slides use your Brand Kit."
         footer={
           <Button type="submit" disabled={pending || !dirty || !name.trim()}>
             {pending ? "Saving..." : "Save profile"}

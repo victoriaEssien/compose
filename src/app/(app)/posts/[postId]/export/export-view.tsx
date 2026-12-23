@@ -142,11 +142,6 @@ function GridPreview({
           <li key={`empty-${i}`} className="bg-muted aspect-[4/5]" />
         ))}
       </ul>
-      {others.length === 0 && (
-        <p className="text-muted-foreground px-2 py-2.5 text-xs">
-          Your other posts show here as you make them.
-        </p>
-      )}
     </div>
   );
 }
@@ -362,9 +357,7 @@ export function ExportView({
                 <span className="font-medium">
                   All {count} {count === 1 ? "slide" : "slides"}
                 </span>
-                <span className="text-muted-foreground block">
-                  A ZIP, numbered in posting order
-                </span>
+                <span className="text-muted-foreground block">ZIP</span>
               </span>
             </label>
             <label className="hover:bg-accent has-[:checked]:border-foreground flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
@@ -417,12 +410,8 @@ export function ExportView({
           )}
           <p className="text-muted-foreground mt-3 text-sm text-pretty" data-numeric>
             {state === "done"
-              ? "Downloaded. The files are numbered in the order to post them."
-              : `${template.format.width} × ${template.format.height} PNG.${
-                  measured && checks.length
-                    ? ` ${checks.length} ${checks.length === 1 ? "check is" : "checks are"} still open; you can download anyway.`
-                    : ""
-                }`}
+              ? "Downloaded."
+              : `${template.format.width} × ${template.format.height} PNG`}
           </p>
         </section>
       </div>

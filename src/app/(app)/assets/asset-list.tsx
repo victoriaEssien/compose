@@ -112,8 +112,7 @@ export function AssetList({ assets }: { assets: AssetRow[] }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              The file is removed from storage, so this cannot be undone. Slides already using it
-              will lose their image.
+              Slides using it lose their image. This can’t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

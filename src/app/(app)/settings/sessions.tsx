@@ -36,7 +36,7 @@ export function Sessions({ memberSince }: { memberSince: string }) {
   return (
     <SettingsCard
       title="Sessions"
-      description={`You have been using Compose since ${memberSince}. Signing other devices out leaves this one alone.`}
+      description={`Member since ${memberSince}`}
       footer={
         <>
           <Button type="button" variant="outline" disabled={pending} onClick={revokeOthers}>

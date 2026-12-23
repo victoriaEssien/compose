@@ -73,7 +73,6 @@ function TextField({
 }) {
   const overflow = report?.overflow.includes(id);
   const small = !overflow && report?.small.includes(id);
-  const empty = def.required && !value.trim();
   return (
     <div
       className={cn(
@@ -100,15 +99,9 @@ function TextField({
         className="mt-2 [field-sizing:content] min-h-0 resize-none text-[0.9375rem] leading-relaxed"
       />
       {overflow ? (
-        <p className="text-destructive mt-1.5 text-xs">Does not fit, even at the smallest size.</p>
+        <p className="text-destructive mt-1.5 text-xs">Doesn’t fit.</p>
       ) : small ? (
-        <p className="text-tone mt-1.5 text-xs">Fits, but small to read on a phone.</p>
-      ) : empty ? (
-        <p className="text-tone mt-1.5 text-xs">Shows as a placeholder until you fill it.</p>
-      ) : value.length > def.chars.fits ? (
-        <p className="text-muted-foreground mt-1.5 text-xs">
-          Longer than fits at full size, so the type is smaller.
-        </p>
+        <p className="text-tone mt-1.5 text-xs">Small on a phone.</p>
       ) : null}
     </div>
   );
@@ -169,13 +162,9 @@ function ImageField({
               />
             </button>
           </div>
-          <p className="text-muted-foreground mt-2 text-xs">
-            Click the photo to choose what stays in frame.
-          </p>
+          <p className="text-muted-foreground mt-2 text-xs">Tap the photo to reframe.</p>
           {report?.lowRes.includes(id) && (
-            <p className="text-tone mt-1 text-xs">
-              Shown bigger than it is, so it may look soft. A larger photo is sharper.
-            </p>
+            <p className="text-tone mt-1 text-xs">May look soft. Use a larger photo.</p>
           )}
           <div className="mt-2.5 flex gap-2">
             <Button id={`slot-${id}`} variant="outline" size="sm" onClick={onChoose}>
@@ -483,9 +472,6 @@ export function Panel({
             <h3 className="font-semibold">Not placed</h3>
             {left.length ? (
               <>
-                <p className="text-muted-foreground mt-1 text-pretty">
-                  From your notes, word for word. Copy one into a slot if it belongs.
-                </p>
                 <ul className="mt-2.5 flex flex-col gap-2">
                   {left.map((text, i) => (
                     <li key={i} className="flex items-start gap-2 rounded-lg border p-2.5">
@@ -496,7 +482,7 @@ export function Panel({
                 </ul>
               </>
             ) : (
-              <p className="text-muted-foreground mt-1">Everything in your notes was placed.</p>
+              <p className="text-muted-foreground mt-1">Everything was placed.</p>
             )}
           </section>
         )}
@@ -522,23 +508,21 @@ export function Panel({
         {placement && placement.rejected.length > 0 && (
           <p className="text-muted-foreground text-pretty">
             {placement.rejected.length === 1
-              ? "One piece was left out because it was not word for word in your notes."
-              : `${placement.rejected.length} pieces were left out because they were not word for word in your notes.`}
+              ? "1 piece left out: not word for word."
+              : `${placement.rejected.length} pieces left out: not word for word.`}
           </p>
         )}
-        <section>
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold">Your notes</h3>
-            {notes && <CopyButton text={notes} />}
-          </div>
-          {notes ? (
+        {notes && (
+          <section>
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold">Your notes</h3>
+              <CopyButton text={notes} />
+            </div>
             <p className="bg-muted mt-2 max-h-80 overflow-y-auto rounded-lg p-3 leading-relaxed whitespace-pre-wrap">
               {notes}
             </p>
-          ) : (
-            <p className="text-muted-foreground mt-1">You filled this post in by hand.</p>
-          )}
-        </section>
+          </section>
+        )}
       </TabsContent>
 
       {pickingDef && picking && (

@@ -15,7 +15,7 @@ export default async function Page() {
 
   return (
     <>
-      <PageHeader title="Account" description="How your posts look lives in the Brand Kit." />
+      <PageHeader title="Account" />
 
       <div className="mt-8 grid gap-5">
         <ProfileForm
