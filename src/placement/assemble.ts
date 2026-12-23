@@ -5,10 +5,12 @@
 
 import type { PostData, SlideData, SlideKind, Template } from "@/slides/contract";
 import { blankSlide, variantFor } from "@/slides/post";
-import type { Placement, PlacementNote, PlacementPhoto } from "./schema";
+import type { Placement, PlacementNote, PlacementPhoto, SlideRef } from "./schema";
 import { type Located, locate, overlaps, type Range, slotText, uncovered } from "./verbatim";
 
 type RawSlide = Placement["slides"][number];
+/** A slide as the model sent it, with its number in the model's list. */
+type Raw = { slide: RawSlide; n: number };
 
 export type Assembled = {
   post: PostData;
@@ -19,6 +21,18 @@ export type Assembled = {
 
 const short = (text: string) => (text.length > 60 ? `${text.slice(0, 57)}...` : text);
 
+/** Something on the slide to find it by after edits: its first text, else its first photo. */
+function anchorOf(kind: SlideKind, slide: SlideData): string | null {
+  const values = Object.keys(kind.slots).flatMap((id) => {
+    const value = slide.slots[id];
+    return value === undefined ? [] : [value];
+  });
+  const text = values.find((v): v is string => typeof v === "string");
+  if (text) return text;
+  const photo = values.find((v) => typeof v === "object");
+  return typeof photo === "object" ? photo.src : null;
+}
+
 export function assemble(
   template: Template,
   notes: string,
@@ -26,35 +40,48 @@ export function assemble(
   placement: Placement,
 ): Assembled {
   const problems: string[] = [];
-  const mismatches = placement.mismatches.map((m) => m.trim()).filter(Boolean);
+  /** By the model's slide number, or null for one assemble finds itself. */
+  const mismatches: { text: string; n: number | null }[] = placement.mismatches
+    .map((m) => ({ text: m.text.trim(), n: m.slide }))
+    .filter((m) => m.text);
   const rejected: PlacementNote["rejected"] = [];
   const placed: Range[] = [];
+  /** The post's slide number for each range in `placed`. */
+  const placedOn: number[] = [];
+  /** The model's slide numbers, to the post's. */
+  const postSlide = new Map<number, number>();
   const used = new Set<string>();
 
   // Instructions first, so no slot can take one. A quote that is not in the notes is dropped: the
   // note only ever shows the person's own words back to them.
-  const instructions: PlacementNote["instructions"] = [];
+  const instructions: { quote: string; effect: string; n: number }[] = [];
   const instructionRanges: Range[] = [];
   for (const instruction of placement.instructions) {
     const found = locate(notes, instruction.quote, instructionRanges);
     if (!found) continue;
     instructionRanges.push(found);
-    instructions.push({ quote: found.text, effect: instruction.effect.trim() });
+    instructions.push({
+      quote: found.text,
+      effect: instruction.effect.trim(),
+      n: instruction.slide,
+    });
   }
 
-  const byKind = new Map<string, RawSlide[]>();
+  const byKind = new Map<string, Raw[]>();
   placement.slides.forEach((raw, i) => {
     if (!template.kinds[raw.kind]) {
       problems.push(`slide ${i + 1} has the kind "${raw.kind}", which this template does not have`);
       return;
     }
-    byKind.set(raw.kind, [...(byKind.get(raw.kind) ?? []), raw]);
+    byKind.set(raw.kind, [...(byKind.get(raw.kind) ?? []), { slide: raw, n: i + 1 }]);
   });
 
   const slides: SlideData[] = [];
 
-  function fill(kind: SlideKind, slide: SlideData, raw: RawSlide | undefined) {
-    if (!raw) return;
+  function fill(kind: SlideKind, slide: SlideData, entry: Raw | undefined) {
+    if (!entry) return;
+    const raw = entry.slide;
+    postSlide.set(entry.n, slides.length + 1);
     const at = `slide ${slides.length + 1} (${kind.id})`;
 
     for (const { slot, text } of raw.texts) {
@@ -82,6 +109,7 @@ export function assemble(
       }
       slide.slots[slot] = slotText(found.text, def.multiline);
       placed.push(found);
+      placedOn.push(slides.length + 1);
     }
 
     for (const { slot, photo } of raw.photos) {
@@ -118,9 +146,10 @@ export function assemble(
     }
     const { min, max, item } = step.repeat;
     if (raws.length > max) {
-      mismatches.push(
-        `Your notes have ${raws.length} ${item}s. This template holds ${max}, so the rest are listed as not placed.`,
-      );
+      mismatches.push({
+        text: `Your notes have ${raws.length} ${item}s. This template holds ${max}, so the rest are listed as not placed.`,
+        n: null,
+      });
     }
     const count = Math.min(max, Math.max(min, raws.length));
     for (let i = 0; i < count; i++) {
@@ -143,12 +172,37 @@ export function assemble(
   }
   leftovers.sort((a, b) => a.start - b.start);
 
+  const ref = (slide: number | undefined): SlideRef | null => {
+    const data = slide ? slides[slide - 1] : undefined;
+    if (!slide || !data) return null;
+    return { n: slide, kind: data.kind, anchor: anchorOf(template.kinds[data.kind], data) };
+  };
+  // A leftover goes with the slide holding the text just before it in the notes.
+  const near = (start: number) => {
+    let best: number | undefined;
+    let from = -1;
+    placed.forEach((range, i) => {
+      if (range.start <= start && range.start > from) {
+        from = range.start;
+        best = placedOn[i];
+      }
+    });
+    return best;
+  };
+
   return {
     post: { template: { id: template.id, version: template.version }, slides },
     note: {
-      instructions,
-      leftovers: leftovers.map((l) => l.text),
-      mismatches,
+      instructions: instructions.map(({ quote, effect, n }) => ({
+        quote,
+        effect,
+        at: ref(postSlide.get(n)),
+      })),
+      leftovers: leftovers.map((l) => ({ text: l.text, at: ref(near(l.start)) })),
+      mismatches: mismatches.map(({ text, n }) => ({
+        text,
+        at: ref(n === null ? undefined : postSlide.get(n)),
+      })),
       rejected,
       unusedPhotos: photos.filter((p) => !used.has(p.id)).map((p) => p.name),
     },

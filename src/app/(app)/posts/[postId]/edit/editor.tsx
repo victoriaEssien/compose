@@ -402,6 +402,7 @@ export function Editor({
             tab={tab}
             onTab={setTab}
             onSelectSlot={(s) => setSelection({ slide: index, slot: s })}
+            onSelectSlide={go}
             onPhotos={setPhotos}
             apply={history.apply}
           />

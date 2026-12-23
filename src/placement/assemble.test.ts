@@ -4,7 +4,8 @@ import { bookRecap } from "@/slides/book-recap";
 import { validatePost } from "@/slides/post";
 import { sideBySide } from "@/slides/side-by-side";
 import { assemble } from "./assemble";
-import type { Placement, PlacementPhoto } from "./schema";
+import { findSlide } from "./note";
+import { type Placement, type PlacementPhoto, placementNoteSchema } from "./schema";
 
 // Made-up notes in the shape of a real reading recap: a title that says five books over four,
 // slang, capitals, emoji, and an instruction mixed in.
@@ -77,10 +78,10 @@ const good: Placement = {
     },
   ],
   instructions: [
-    { quote: "[thin book]", effect: "Not on a slide; this template has no book shape." },
+    { quote: "[thin book]", effect: "Not on a slide; this template has no book shape.", slide: 4 },
   ],
   leftovers: [],
-  mismatches: ["Your title says five books. Your notes have four."],
+  mismatches: [{ text: "Your title says five books. Your notes have four.", slide: 1 }],
 };
 
 describe("assemble", () => {
@@ -97,7 +98,12 @@ describe("assemble", () => {
       "closing",
     ]);
     expect(post.slides[0].slots.title).toBe("Five books later...");
-    expect(note.mismatches).toEqual(["Your title says five books. Your notes have four."]);
+    expect(note.mismatches).toEqual([
+      {
+        text: "Your title says five books. Your notes have four.",
+        at: { n: 1, kind: "cover", anchor: "Five books later..." },
+      },
+    ]);
   });
 
   it("alternates the book layouts", () => {
@@ -122,7 +128,11 @@ describe("assemble", () => {
   it("lists instructions, unused photos and nothing as left over when everything was placed", () => {
     const { note } = assemble(bookRecap, notes, photos, good);
     expect(note.instructions).toEqual([
-      { quote: "[thin book]", effect: "Not on a slide; this template has no book shape." },
+      {
+        quote: "[thin book]",
+        effect: "Not on a slide; this template has no book shape.",
+        at: { n: 4, kind: "book", anchor: "The Quiet Orchard" },
+      },
     ]);
     expect(note.unusedPhotos).toEqual(["my-cat.jpg"]);
     expect(note.leftovers).toEqual([]);
@@ -138,7 +148,7 @@ describe("assemble", () => {
     ]);
     expect(problems).toHaveLength(1);
     // The person's real sentences are now on no slide, so the note lists them.
-    expect(note.leftovers).toContain("The girl said she'd be back by nine.");
+    expect(note.leftovers.map((l) => l.text)).toContain("The girl said she'd be back by nine.");
   });
 
   it("never puts an instruction on a slide", () => {
@@ -154,9 +164,11 @@ describe("assemble", () => {
     forgetful.slides.splice(4, 1);
     const { post, note } = assemble(bookRecap, notes, photos, forgetful);
     expect(post.slides.filter((s) => s.kind === "book")).toHaveLength(3);
+    // Each goes with the slide just before it in the notes: The Quiet Orchard.
+    const orchard = { n: 4, kind: "book", anchor: "The Quiet Orchard" };
     expect(note.leftovers).toEqual([
-      "Paper Moons by Dami Ade",
-      "Okay this one made me cry on a bus 🥲",
+      { text: "Paper Moons by Dami Ade", at: orchard },
+      { text: "Okay this one made me cry on a bus 🥲", at: orchard },
     ]);
   });
 
@@ -197,12 +209,57 @@ describe("assemble", () => {
           ],
         },
       ],
-      instructions: [{ quote: "[thin book]", effect: "The right picture is a thin book." }],
+      instructions: [
+        { quote: "[thin book]", effect: "The right picture is a thin book.", slide: 1 },
+      ],
       leftovers: [],
       mismatches: [],
     };
     const { post, problems } = assemble(sideBySide, compareNotes, photos, placement);
     expect(post.slides[0].options).toEqual({ leftBook: "flat", rightBook: "thin" });
     expect(problems).toEqual(['slide 1 (compare): "leftBook" cannot be "enormous"']);
+  });
+});
+
+describe("findSlide", () => {
+  it("follows a slide that was moved, by its content", () => {
+    const { post, note } = assemble(bookRecap, notes, photos, good);
+    const moved = { ...post, slides: [...post.slides].reverse() };
+    expect(findSlide(post, note.instructions[0].at)).toBe(3);
+    expect(moved.slides[findSlide(moved, note.instructions[0].at)!].slots.title).toBe(
+      "The Quiet Orchard",
+    );
+  });
+
+  it("trusts the number of an empty slide only while a slide of its kind is there", () => {
+    const untitled = structuredClone(good);
+    untitled.slides[0].texts = [];
+    const { post, note } = assemble(bookRecap, notes, photos, untitled);
+    const at = note.mismatches[0].at;
+    expect(at).toEqual({ n: 1, kind: "cover", anchor: null });
+    expect(findSlide(post, at)).toBe(0);
+    expect(findSlide({ ...post, slides: post.slides.slice(1) }, at)).toBeNull();
+  });
+
+  it("finds nothing for an item about no slide, or a slide whose content is gone", () => {
+    const { post, note } = assemble(bookRecap, notes, photos, good);
+    expect(findSlide(post, null)).toBeNull();
+    const edited = structuredClone(post);
+    edited.slides[3].slots.title = "The Quiet Orchard (reread)";
+    expect(findSlide(edited, note.instructions[0].at)).toBeNull();
+  });
+
+  it("reads notes stored before items had slides", () => {
+    const old = placementNoteSchema.parse({
+      instructions: [{ quote: "[thin book]", effect: "Done." }],
+      leftovers: ["(still is though)"],
+      mismatches: ["The cover needs a title."],
+      rejected: [],
+      unusedPhotos: [],
+      model: "claude-opus-5-6",
+    });
+    expect(old.leftovers).toEqual([{ text: "(still is though)", at: null }]);
+    expect(old.mismatches[0]).toEqual({ text: "The cover needs a title.", at: null });
+    expect(old.instructions[0].at).toBeNull();
   });
 });
