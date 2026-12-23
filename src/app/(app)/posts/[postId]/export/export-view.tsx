@@ -14,7 +14,8 @@ import {
   Send,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { SlideFill, SlideFrame } from "@/components/slides/slide-frame";
 import { Button } from "@/components/ui/button";
@@ -165,6 +166,10 @@ export function ExportView({
 }) {
   const template = getTemplate(document.template.id, document.template.version)!;
   const count = document.slides.length;
+  // Shown from the browser's cache this page can hold an older copy of the slides (the download
+  // is always drawn fresh); asking once for the current one keeps the preview honest.
+  const router = useRouter();
+  useEffect(() => router.refresh(), [router]);
   const [reports, setReports] = useState<Record<number, SlideReport>>({});
   const [view, setView] = useState<"feed" | "grid">("feed");
   const [current, setCurrent] = useState(0);

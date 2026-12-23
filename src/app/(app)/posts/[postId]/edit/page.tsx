@@ -41,6 +41,7 @@ export default async function Page({ params, searchParams }: Props) {
       templateId={post.template.id}
       templateVersion={post.template.version}
       initial={post.document}
+      version={post.updatedAt.toISOString()}
       notes={post.notes}
       photos={post.photos}
       placement={post.placement}

@@ -30,6 +30,7 @@ import type { PostPhoto } from "@/types/photo";
 import { Filmstrip } from "./filmstrip";
 import { Panel } from "./panel";
 import type { LibraryPhoto } from "./photo-picker";
+import { latestDocumentAction } from "./actions";
 import { Stage } from "./stage";
 import { useAutosave } from "./use-autosave";
 import { useHistory } from "./use-history";
@@ -45,6 +46,7 @@ export function Editor({
   templateId,
   templateVersion,
   initial,
+  version,
   notes,
   photos: initialPhotos,
   placement,
@@ -56,6 +58,8 @@ export function Editor({
   templateId: string;
   templateVersion: number;
   initial: PostData;
+  /** When `initial` was saved, to tell a cached copy from the latest one. */
+  version: string;
   notes: string;
   photos: PostPhoto[];
   placement: PlacementNote | null;
@@ -78,6 +82,24 @@ export function Editor({
   const [photos, setPhotos] = useState(initialPhotos);
   const [tab, setTab] = useState("content");
   const [leaving, setLeaving] = useState<string | null>(null);
+
+  // A cached copy of this page holds the post as it was when the editor first opened: without
+  // this, Back to editing showed the photos but not the words typed since, and the next save
+  // wrote that old copy over them.
+  const { reset } = history;
+  const { rebase } = autosave;
+  useEffect(() => {
+    let live = true;
+    void latestDocumentAction(postId).then((latest) => {
+      if (!live || !latest || latest.version === version) return;
+      reset(latest.document);
+      rebase(latest.document);
+      setPhotos(latest.photos);
+    });
+    return () => {
+      live = false;
+    };
+  }, [postId, version, reset, rebase]);
 
   // Undo can take away the slide or slot that was selected.
   const index = Math.min(selection.slide, doc.slides.length - 1);

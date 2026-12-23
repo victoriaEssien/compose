@@ -49,8 +49,15 @@ export function useHistory<T>(initial: T) {
     );
   }, []);
 
+  /** Starts over from `value`, with nothing to undo: for a newer copy from the server. */
+  const reset = useCallback((value: T) => {
+    group.current = null;
+    setState({ past: [], present: value, future: [] });
+  }, []);
+
   return {
     present: state.present,
+    reset,
     apply,
     undo,
     redo,
