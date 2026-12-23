@@ -7,10 +7,9 @@ const exportFiles = [
 ];
 
 const nextConfig: NextConfig = {
-  // Read with fs at runtime, so tracing has to be told: the v1 PNG routes read the fonts, and v2
-  // export serves the slide fonts to Chrome and unpacks the serverless Chromium from its bin folder.
+  // Read with fs at runtime, so tracing has to be told: export serves the slide fonts to Chrome
+  // and unpacks the serverless Chromium from its bin folder.
   outputFileTracingIncludes: {
-    "/api/posts/**": ["./public/fonts/**"],
     "/api/slides/**": exportFiles,
     "/api/render-check": exportFiles,
   },
@@ -19,7 +18,7 @@ const nextConfig: NextConfig = {
     // default. Vercel caps a request body at 4.5 MB.
     serverActions: { bodySizeLimit: "4mb" },
   },
-  // Pages API routes (the v2 export) leave packages as runtime requires, so Node would load the
+  // Pages API routes (the export) leave packages as runtime requires, so Node would load the
   // real "server-only", which throws. Bundled, Next maps it to its empty module for API routes.
   transpilePackages: ["server-only"],
   images: {

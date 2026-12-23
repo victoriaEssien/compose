@@ -39,24 +39,6 @@ export async function uploadUserFile(userId: string, file: File): Promise<Upload
   return { ok: true, url: blob.url };
 }
 
-/** Skips the upload checks: these bytes came from our own image model, not a user. */
-export async function uploadGeneratedImage(
-  userId: string,
-  bytes: Buffer,
-  contentType: string,
-): Promise<UploadResult> {
-  const token = env().BLOB_READ_WRITE_TOKEN;
-  if (!token) return { ok: false, error: missingToken };
-
-  const blob = await put(`users/${userId}/illustrations/${crypto.randomUUID()}.png`, bytes, {
-    access: "public",
-    contentType,
-    token,
-  });
-
-  return { ok: true, url: blob.url };
-}
-
 /**
  * A finished download. A function's response is capped at 4.5 MB on Vercel and a post's PNGs are
  * far bigger, so the file goes to Blob and the browser downloads it from there. One per post:
