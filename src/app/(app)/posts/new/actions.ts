@@ -6,7 +6,7 @@ import { AiError } from "@/server/ai/structured";
 import { requireUserId } from "@/server/auth";
 import { placeNotes } from "@/server/ai/place";
 import { type PhotoUpload, savePhotoUpload } from "@/server/photos";
-import { createSlidePost, documentProblems } from "@/server/slide-posts";
+import { createSlidePost, documentProblems, isOwnPhoto } from "@/server/slide-posts";
 import type { PostData, Template } from "@/slides/contract";
 import { newPost } from "@/slides/post";
 import { latestTemplate } from "@/slides/registry";
@@ -48,6 +48,10 @@ export async function createPostAction(input: unknown): Promise<CreatePostResult
 
   const template = latestTemplate(templateId);
   if (!template) return { ok: false, error: "That template is not available." };
+  // Earlier uploads arrive by URL, and placement hands every photo to the model.
+  if (photos.some((photo) => !isOwnPhoto(userId, photo.url))) {
+    return { ok: false, error: "Those photos could not be used. Upload them again." };
+  }
   if (mode === "place" && !notes.trim()) {
     return { ok: false, error: "Add your notes first, or fill the slides in by hand." };
   }

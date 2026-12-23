@@ -1,9 +1,10 @@
 /** v2 posts (spec 13): a template, the notes as typed, the photos, and the slides as data. */
 import "server-only";
-import { and, desc, eq, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 
 import type { PlacementNote } from "@/placement/schema";
 import { type PostData, postDataSchema, type Template } from "@/slides/contract";
+import { withoutPhoto } from "@/slides/edit";
 import { validatePost } from "@/slides/post";
 import { getTemplate } from "@/slides/registry";
 import type { PostPhoto } from "@/types/photo";
@@ -171,4 +172,30 @@ export async function otherSlidePosts(userId: string, postId: string, limit = 8)
       ? [{ id: row.id, document: document.data }]
       : [];
   });
+}
+
+/** Every post that used a deleted photo, without it: off its slides and out of its photos. */
+export async function detachPhoto(userId: string, url: string) {
+  const rows = await db()
+    .select({ id: post.id, document: post.document, photos: post.photos })
+    .from(post)
+    .where(
+      and(
+        eq(post.userId, userId),
+        or(
+          sql`strpos(${post.document}::text, ${url}) > 0`,
+          sql`strpos(${post.photos}::text, ${url}) > 0`,
+        ),
+      ),
+    );
+  for (const row of rows) {
+    const document = postDataSchema.safeParse(row.document);
+    await db()
+      .update(post)
+      .set({
+        document: document.success ? withoutPhoto(document.data, url) : row.document,
+        photos: row.photos?.filter((photo) => photo.url !== url) ?? row.photos,
+      })
+      .where(and(eq(post.id, row.id), eq(post.userId, userId)));
+  }
 }

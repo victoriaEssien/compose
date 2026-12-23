@@ -11,3 +11,6 @@ export const postPhotoSchema = z.object({
 });
 
 export type PostPhoto = z.infer<typeof postPhotoSchema>;
+
+/** An earlier upload, offered for a new post or a slot, with how many posts use it. */
+export type LibraryPhoto = { id: string; url: string; name: string; uses: number };
