@@ -28,9 +28,22 @@ export type Rendered = {
   ms: number;
 };
 
+/**
+ * A slot once the slide is fitted: where it is, the size its type ended at (null for a photo), and
+ * whether it still does not fit or runs off the slide.
+ */
+export type SlotMeasure = {
+  slot: string;
+  fontSize: number | null;
+  overflow: boolean;
+  box: { x: number; y: number; width: number; height: number };
+};
+
 export type SlideRenderer = {
   version: string;
   render: (html: string, size: SlideSize, image?: ImageType) => Promise<Rendered>;
+  /** Lays the slide out and fits it, without a picture: for measuring what slots hold. */
+  measure: (html: string, size: SlideSize) => Promise<SlotMeasure[]>;
   close: () => Promise<void>;
 };
 
@@ -45,6 +58,7 @@ type Inspection = {
   emoji: EmojiBox[];
   overflow: string[][];
   empty: string[];
+  offSlide: string[];
 };
 
 // Runs in the slide once it is ready: the font every piece of text asked for first, the faces that
@@ -85,6 +99,13 @@ const INSPECT = `(async () => {
         .filter(Boolean),
     ),
     empty: Array.from(document.querySelectorAll("[data-empty]"), (el) => el.getAttribute("data-slot") || ""),
+    offSlide: Array.from(document.querySelectorAll("[data-slot]:not(img):not([data-empty])"))
+      .filter((el) => {
+        if (!(el.textContent || "").trim()) return false;
+        const r = el.getBoundingClientRect();
+        return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+      })
+      .map((el) => el.getAttribute("data-slot") || ""),
   };
 })()`;
 
@@ -175,9 +196,52 @@ function flagsFrom(check: Inspection): string[] {
     (slots) =>
       `does not fit at the smallest size: ${[...new Set(slots)].join(", ") || "a text block"}`,
   );
+  for (const slot of new Set(check.offSlide)) flags.push(`runs off the slide: ${slot}`);
   for (const slot of new Set(check.empty)) flags.push(`empty: ${slot}`);
   return flags;
 }
+
+// Runs in the fitted slide: where each slot is, the smallest type its text is set in (read from
+// the text itself, since a slot can be a wrapper), and whether it does not fit its box or runs off
+// the slide.
+const MEASURE = `(() => {
+  const over = new Set();
+  for (const el of document.querySelectorAll("[data-overflow]")) {
+    for (const s of [el, ...el.querySelectorAll("[data-slot]")]) {
+      const slot = s.getAttribute("data-slot");
+      if (slot) over.add(slot);
+    }
+  }
+  const slots = new Map();
+  for (const el of document.querySelectorAll("[data-slot]")) {
+    if (el.hasAttribute("data-empty")) continue;
+    const slot = el.getAttribute("data-slot");
+    const r = el.getBoundingClientRect();
+    const entry = slots.get(slot) || { slot, fontSize: null, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    entry.left = Math.min(entry.left, r.left);
+    entry.top = Math.min(entry.top, r.top);
+    entry.right = Math.max(entry.right, r.right);
+    entry.bottom = Math.max(entry.bottom, r.bottom);
+    if (!(el instanceof HTMLImageElement)) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!(n.textContent || "").trim() || !n.parentElement) continue;
+        const size = parseFloat(getComputedStyle(n.parentElement).fontSize);
+        entry.fontSize = Math.min(entry.fontSize ?? Infinity, size);
+      }
+    }
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+      over.add(slot);
+    }
+    slots.set(slot, entry);
+  }
+  return Array.from(slots.values(), (e) => ({
+    slot: e.slot,
+    fontSize: e.fontSize,
+    overflow: over.has(e.slot),
+    box: { x: e.left, y: e.top, width: e.right - e.left, height: e.bottom - e.top },
+  }));
+})()`;
 
 /** A Chromium build to run instead of the installed Chrome, such as the serverless one. */
 export type BrowserBuild = { executablePath: string; args: string[] };
@@ -239,6 +303,14 @@ export async function openRenderer(
         ],
         ms: performance.now() - start,
       };
+    },
+    async measure(html, size) {
+      current.html = html;
+      current.blocked = [];
+      await page.setViewportSize(size);
+      await page.goto(`${ORIGIN}/`, { waitUntil: "load" });
+      await page.waitForSelector("html[data-ready]", { state: "attached", timeout: 15_000 });
+      return (await page.evaluate(MEASURE)) as SlotMeasure[];
     },
     close: () => browser.close(),
   };

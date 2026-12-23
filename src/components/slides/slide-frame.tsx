@@ -3,7 +3,7 @@
 import { type ReactElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import type { SlideReport, SlotBox } from "@/slides/checks";
+import { SMALLEST_READABLE, type SlideReport, type SlotBox } from "@/slides/checks";
 import type { PostData } from "@/slides/contract";
 import { slideShell } from "@/slides/document";
 import { renderSlide } from "@/slides/draw";
@@ -11,10 +11,24 @@ import { fitSlide } from "@/slides/fit";
 import { getTemplate } from "@/slides/registry";
 import type { SlideTheme } from "@/slides/theme";
 
-/** On a 390px-wide phone a 1080px slide shows at about a third: 30px is about 11px there. */
-const SMALLEST_READABLE = 30;
-
 export type { SlideReport, SlotBox };
+
+/**
+ * The smallest type the slot's text is set in. Read from the text itself: a slot can be a wrapper
+ * whose own size is the page default, with the words in a child, as the review's verdict is.
+ */
+function textSize(doc: Document, el: HTMLElement): number {
+  let size = Infinity;
+  const walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim() || !node.parentElement) continue;
+    size = Math.min(
+      size,
+      Number.parseFloat(doc.defaultView!.getComputedStyle(node.parentElement).fontSize),
+    );
+  }
+  return size;
+}
 
 function measure(doc: Document): SlideReport {
   const slotsIn = (selector: string) =>
@@ -32,6 +46,9 @@ function measure(doc: Document): SlideReport {
 
   const boxes: Record<string, SlotBox[]> = {};
   const small = new Set<string>();
+  // Text that runs off the slide does not fit, even where nothing shrinks it, such as a stamp.
+  const offSlide = new Set<string>();
+  const view = doc.defaultView!;
   const lowRes = new Set<string>();
   for (const el of Array.from(doc.querySelectorAll<HTMLElement>("[data-slot]"))) {
     const slot = el.getAttribute("data-slot")!;
@@ -43,12 +60,20 @@ function measure(doc: Document): SlideReport {
         if (needed > 1.15) lowRes.add(slot);
       }
     } else if (!el.hasAttribute("data-empty") && el.textContent?.trim()) {
-      const size = Number.parseFloat(doc.defaultView!.getComputedStyle(el).fontSize);
+      const size = textSize(doc, el);
       if (size < SMALLEST_READABLE) small.add(slot);
+      if (
+        r.left < -1 ||
+        r.top < -1 ||
+        r.right > view.innerWidth + 1 ||
+        r.bottom > view.innerHeight + 1
+      ) {
+        offSlide.add(slot);
+      }
     }
   }
   return {
-    overflow: slotsIn("[data-overflow]"),
+    overflow: [...new Set([...slotsIn("[data-overflow]"), ...offSlide])],
     empty: slotsIn("[data-empty]"),
     small: [...small],
     lowRes: [...lowRes],
