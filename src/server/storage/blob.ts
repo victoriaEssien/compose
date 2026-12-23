@@ -87,6 +87,18 @@ export async function saveExport(
   return blob.downloadUrl;
 }
 
+/** The saved download of a deleted post. */
+export async function deleteExports(userId: string, postId: string) {
+  const token = env().BLOB_READ_WRITE_TOKEN;
+  if (!token) return;
+  const { blobs } = await list({ prefix: `users/${userId}/exports/${postId}/`, token });
+  if (blobs.length)
+    await del(
+      blobs.map((b) => b.url),
+      { token },
+    );
+}
+
 export async function deleteUserFile(url: string) {
   // Without a token nothing was ever uploaded, so there is no blob to orphan.
   const token = env().BLOB_READ_WRITE_TOKEN;

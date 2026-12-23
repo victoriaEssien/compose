@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Loader2, Redo2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { PostMenu } from "@/components/post-menu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -316,6 +317,8 @@ export function Editor({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+
+        <PostMenu postId={postId} title={title} onDeleted={() => router.replace("/dashboard")} />
 
         <Button
           onClick={() => void leave(`/posts/${postId}/export`)}
