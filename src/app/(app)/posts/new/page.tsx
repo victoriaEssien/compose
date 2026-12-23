@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
 import { SlideFill } from "@/components/slides/slide-frame";
+import { listPhotoLibrary } from "@/server/assets";
 import { requireUserId } from "@/server/auth";
 import { loadSlideTheme } from "@/server/brand";
 import { latestTemplate, latestTemplates, templateShape } from "@/slides/registry";
@@ -29,6 +30,7 @@ export default async function Page({
 
   if (template) {
     const sample = templateSamples[template.id];
+    const library = await listPhotoLibrary(userId);
     return (
       <div>
         <Link
@@ -39,7 +41,7 @@ export default async function Page({
           Templates
         </Link>
         <PageHeader className="mt-3" title={template.name} />
-        <NotesForm templateId={template.id} theme={theme} sample={sample} />
+        <NotesForm templateId={template.id} theme={theme} sample={sample} library={library} />
       </div>
     );
   }

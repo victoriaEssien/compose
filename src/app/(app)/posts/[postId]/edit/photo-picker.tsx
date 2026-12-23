@@ -1,9 +1,9 @@
 "use client";
 
 import { ImagePlus, Loader2 } from "lucide-react";
-import Image from "next/image";
 import { useRef, useState } from "react";
 
+import { PhotoGrid } from "@/components/photo-grid";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,40 +13,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { prepareImage } from "@/lib/resize-image";
-import type { PostPhoto } from "@/types/photo";
+import type { LibraryPhoto, PostPhoto } from "@/types/photo";
 import { addPhotoAction } from "./actions";
 
-export type LibraryPhoto = { id: string; url: string; name: string };
-
-function Grid({
-  photos,
-  current,
-  onPick,
-}: {
-  photos: { id: string; url: string; name: string }[];
-  current?: string;
-  onPick: (url: string) => void;
-}) {
-  return (
-    <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-      {photos.map((photo) => (
-        <li key={photo.id}>
-          <button
-            type="button"
-            onClick={() => onPick(photo.url)}
-            aria-label={photo.name}
-            aria-pressed={photo.url === current}
-            className="bg-muted focus-visible:ring-ring hover:ring-foreground/40 aria-pressed:ring-ai relative block aspect-[4/5] w-full overflow-hidden rounded-md ring-1 ring-transparent transition-all focus-visible:ring-2 focus-visible:outline-none aria-pressed:ring-2"
-          >
-            <Image src={photo.url} alt="" fill sizes="140px" className="object-cover" />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Choose a photo for a slot: this post's photos first, then earlier uploads, or a new one. */
+/**
+ * Choose a photo for a slot: this post's photos first, then earlier uploads, or a new one. Earlier
+ * uploads can be deleted unless they are on this post's slides.
+ */
 export function PhotoPicker({
   open,
   onOpenChange,
@@ -55,6 +28,7 @@ export function PhotoPicker({
   current,
   photos,
   library,
+  onSlides,
   onPhotos,
   onPick,
 }: {
@@ -65,6 +39,8 @@ export function PhotoPicker({
   current?: string;
   photos: PostPhoto[];
   library: LibraryPhoto[];
+  /** Every photo on this post's slides right now. */
+  onSlides: ReadonlySet<string>;
   onPhotos: (photos: PostPhoto[]) => void;
   onPick: (url: string) => void;
 }) {
@@ -138,13 +114,22 @@ export function PhotoPicker({
         {photos.length > 0 && (
           <section>
             <h3 className="mb-2.5 text-sm font-semibold">This post</h3>
-            <Grid photos={photos} current={current} onPick={onPick} />
+            <PhotoGrid
+              photos={photos}
+              mark={(photo) => photo.url === current}
+              onPick={(photo) => onPick(photo.url)}
+            />
           </section>
         )}
         {library_.length > 0 && (
           <section>
             <h3 className="mb-2.5 text-sm font-semibold">Earlier uploads</h3>
-            <Grid photos={library_} current={current} onPick={onPick} />
+            <PhotoGrid
+              photos={library_}
+              mark={(photo) => photo.url === current}
+              onPick={(photo) => onPick(photo.url)}
+              deletable={(photo) => !onSlides.has(photo.url)}
+            />
           </section>
         )}
         {photos.length === 0 && library_.length === 0 && (

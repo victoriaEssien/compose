@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { requireUserId } from "@/server/auth";
-import { listAssets } from "@/server/assets";
+import { listPhotoLibrary } from "@/server/assets";
 import { loadSlideTheme } from "@/server/brand";
 import { loadSlidePost } from "@/server/slide-posts";
 import { Editor } from "./editor";
@@ -21,19 +21,17 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params, searchParams }: Props) {
   const userId = await requireUserId();
   const { postId } = await params;
-  const [post, theme, assets] = await Promise.all([
+  const [post, theme, uploads] = await Promise.all([
     loadSlidePost(userId, postId),
     loadSlideTheme(userId),
-    listAssets(userId),
+    listPhotoLibrary(userId),
   ]);
   if (!post) notFound();
   const slide = Number((await searchParams).slide) - 1;
 
   // Earlier uploads, for a slot this post's own photos do not cover.
   const own = new Set(post.photos.map((p) => p.url));
-  const library = assets
-    .filter((a) => a.url.includes(`/users/${userId}/`) && !own.has(a.url))
-    .map((a) => ({ id: a.id, url: a.url, name: a.name }));
+  const library = uploads.filter((photo) => !own.has(photo.url));
 
   return (
     <Editor

@@ -240,7 +240,10 @@ One kit per user to start; several kits with a default later.
 ## 9. Asset library
 
 Uploads (photos, covers, logos, stickers) live in one library and can be reused across posts and kits.
-Photos added while making a post are added to it.
+Photos added while making a post are added to it, and a new post or a slot can pick from it.
+
+Deleting a photo deletes the file from storage and takes it off every post that used it, whose
+slots show as empty. The confirm says how many posts use it.
 
 ## 10. Quality checks
 

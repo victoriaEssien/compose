@@ -17,9 +17,16 @@ import type {
   Template,
   TextSlotDef,
 } from "@/slides/contract";
-import { setDecoration, setNudge, setOption, setSlot, setVariant } from "@/slides/edit";
-import type { PostPhoto } from "@/types/photo";
-import { type LibraryPhoto, PhotoPicker } from "./photo-picker";
+import {
+  photosOnSlides,
+  setDecoration,
+  setNudge,
+  setOption,
+  setSlot,
+  setVariant,
+} from "@/slides/edit";
+import type { LibraryPhoto, PostPhoto } from "@/types/photo";
+import { PhotoPicker } from "./photo-picker";
 
 export type Apply = (change: (doc: PostData) => PostData, key?: string) => void;
 
@@ -534,6 +541,7 @@ export function Panel({
           current={typeof pickingValue === "object" ? pickingValue.src : undefined}
           photos={photos}
           library={library}
+          onSlides={photosOnSlides(doc)}
           onPhotos={onPhotos}
           onPick={(url) => {
             const id = picking;
