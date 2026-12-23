@@ -119,6 +119,19 @@ From the design canvas, for Booked & Slightly Busy:
 - **Side by side** single post: two images, a caption under each.
 - **Pin board** single post: a quote card, a stamp and a caption strip on cork with red string.
 
+Then one for each of the account's other pillars:
+
+- **Recommendations** carousel: an index-card cover, one card per book (cover, title, author, who
+  it's for, why), and the book recap's closing.
+- **Reading update** single post: the cover, a label (currently reading, just finished, up next,
+  did not finish), progress with a bar when it holds a number, and thoughts so far.
+- **Review** single post: the cover over a torn band, the user's stars (chosen, never guessed) and
+  the review in full, with a handwritten verdict.
+- **Reader humour** single post: a setup and a punchline, as two chat bubbles or with the punchline
+  on a sticky note.
+- **Conversation starter** single post: a question in a speech bubble, or this-or-that with two
+  choices and an optional photo each.
+
 ### 4.3 How templates are made
 
 Templates are written in code in this repository. Each has example content (the account's real posts)

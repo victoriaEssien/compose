@@ -4,6 +4,7 @@ import type { SlideContext } from "./contract";
 import { Grain } from "./decorations";
 import { em } from "./fit";
 import { twoDigits } from "./text";
+import { SlotText, unbroken } from "./slots";
 import { fontStack } from "./theme";
 
 export function fonts(ctx: SlideContext) {
@@ -102,4 +103,51 @@ export function ruled(
     backgroundImage: `repeating-linear-gradient(to bottom,transparent 0,transparent ${em(pitch - 2, base)},${c.rule} ${em(pitch - 2, base)},${c.rule} ${em(pitch, base)})`,
     backgroundPosition: `0 ${em(offset, base)}`,
   };
+}
+
+/** The account name, centred across the top of a single post. */
+export function BrandName({ ctx, top, color }: { ctx: SlideContext; top: number; color?: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top,
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <span
+        style={{
+          fontWeight: 700,
+          fontSize: 22,
+          letterSpacing: ".18em",
+          textTransform: "uppercase",
+          color,
+        }}
+      >
+        {ctx.theme.brandName}
+      </span>
+    </div>
+  );
+}
+
+/** The author's name with "by" in front, or the slot's placeholder while it is empty. */
+export function Byline({
+  ctx,
+  slot = "author",
+  style,
+}: {
+  ctx: SlideContext;
+  slot?: string;
+  style: CSSProperties;
+}) {
+  const author = ctx.text(slot);
+  if (!author) return <SlotText ctx={ctx} slot={slot} style={style} />;
+  return (
+    <span data-slot={slot} style={style}>
+      by {unbroken(author)}
+    </span>
+  );
 }

@@ -127,3 +127,39 @@ export function Grain({ width, height }: { width: number; height: number }) {
     </svg>
   );
 }
+
+const STAR_PATH = "M50 6 L60 38 L94 40 L66 58 L77 92 L50 71 L23 92 L34 58 L6 40 L40 38 Z";
+
+/** A star rating out of five, halves included, as chosen by the user. */
+export function Rating({
+  value,
+  size,
+  color,
+  empty,
+  style,
+}: {
+  value: number;
+  size: number;
+  color: string;
+  empty: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <div aria-hidden style={{ display: "flex", gap: size * 0.14, ...style }}>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const fill = Math.max(0, Math.min(1, value - i));
+        return (
+          <svg key={i} width={size} height={size} viewBox="0 0 100 100">
+            <defs>
+              <clipPath id={`star-${i}`}>
+                <rect width={fill * 100} height={100} />
+              </clipPath>
+            </defs>
+            <path d={STAR_PATH} fill={empty} strokeLinejoin="round" />
+            <path d={STAR_PATH} fill={color} clipPath={`url(#star-${i})`} />
+          </svg>
+        );
+      })}
+    </div>
+  );
+}

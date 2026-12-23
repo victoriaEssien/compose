@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countWord, curlyQuotes, splitLastWord } from "./text";
+import { countWord, curlyQuotes, progressFraction, splitLastWord } from "./text";
 
 describe("curlyQuotes", () => {
   it("curls straight quotes and apostrophes", () => {
@@ -39,5 +39,25 @@ describe("countWord", () => {
   it("spells small counts and falls back to digits", () => {
     expect(countWord(4)).toBe("four");
     expect(countWord(14)).toBe("14");
+  });
+});
+
+describe("progressFraction", () => {
+  it("reads a percentage", () => {
+    expect(progressFraction("45% through")).toBe(0.45);
+  });
+
+  it("reads page x of y and x/y", () => {
+    expect(progressFraction("Page 120 of 480 😭")).toBe(0.25);
+    expect(progressFraction("300/400")).toBe(0.75);
+  });
+
+  it("draws no bar without a number to go on", () => {
+    expect(progressFraction("Halfway, help")).toBeNull();
+    expect(progressFraction("0/0")).toBeNull();
+  });
+
+  it("never goes past the end", () => {
+    expect(progressFraction("520 of 480")).toBe(1);
   });
 });

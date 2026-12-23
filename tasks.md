@@ -70,7 +70,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Delete a post from the dashboard or the editor, behind a confirm; its photos stay in Assets (2026-12-23)
 - [x] Copy cut on every signed-in screen: no helper sentences, only short errors and warnings (2026-12-23)
 - [ ] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone
-- [ ] Dogfood: make "Four books later..." by hand, with no AI, and post it
+- [x] Dogfood: make "Four books later..." by hand, with no AI, and post it (2026-12-23)
 
 ## Phase 16: AI placement (P0)
 
@@ -101,7 +101,8 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 ## Phase 18: next (P1)
 
 - [ ] Ask Compose (spec section 7.3): requests that move and restyle without rewording, as validated changes to slide data, with Undo and Compare. Rewording only on explicit request, shown beside the original and applied only when accepted
-- [ ] More templates for the account's pillars: reading update, recommendation, single review, reader humour, conversation starter
+- [x] More templates for the account's pillars: Recommendations (carousel), Reading update, Review (with stars), Reader humour (chat or sticky note), Conversation starter (question or this-or-that) (2026-12-23)
+- [ ] Reuse photos on the new post screen: pick from earlier uploads instead of uploading the same cover again for another post about the same book (the editor's photo picker already lists earlier uploads)
 - [ ] Square and story formats
 - [ ] Brand kit editing for the new tokens
 - [ ] Save a filled-in post as a starting point

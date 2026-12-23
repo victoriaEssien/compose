@@ -40,6 +40,30 @@ That's five! What are you reading right now?`,
   "pin-board": `"So who left the lighthouse door open?"
 SOLVED
 Some mysteries solve themselves`,
+  recommendations: `Books for when you can't sleep
+
+Fourteen Locked Doors by R. J. Okafor
+If you loved a twisty locked room
+Short chapters and a narrator you can't trust.
+
+Salt Year by Imogen Fairweather
+Every chapter is a month on a tiny island 🏝️
+
+What kept you up past midnight?`,
+  "reading-update": `Currently reading The House at Wren's End by Maud Calloway
+Page 212 of 480
+Every chapter ends on a cliffhanger and I keep saying "one more" at 1am.
+no spoilers pls!!`,
+  review: `The Lantern Keeper's Daughter by Odile Marsh, 3.5 stars
+I wanted to love this so badly. Then the twist arrives and nothing before it really matters.
+3.5, but I'd reread it`,
+  "reader-humour": `Me: I'll just read one chapter before bed
+Also me at 3am: well I can't stop NOW 😭
+[sticky note]`,
+  conversation: `Paper or ebook?
+Paper, obviously
+Ebook in bed
+Pick one. No fence sitting.`,
 };
 
 type Item = {
