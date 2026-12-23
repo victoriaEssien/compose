@@ -14,7 +14,8 @@ import {
   Send,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { SlideFill, SlideFrame } from "@/components/slides/slide-frame";
 import { Button } from "@/components/ui/button";
@@ -141,11 +142,6 @@ function GridPreview({
           <li key={`empty-${i}`} className="bg-muted aspect-[4/5]" />
         ))}
       </ul>
-      {others.length === 0 && (
-        <p className="text-muted-foreground px-2 py-2.5 text-xs">
-          Your other posts show here as you make them.
-        </p>
-      )}
     </div>
   );
 }
@@ -165,6 +161,10 @@ export function ExportView({
 }) {
   const template = getTemplate(document.template.id, document.template.version)!;
   const count = document.slides.length;
+  // Shown from the browser's cache this page can hold an older copy of the slides (the download
+  // is always drawn fresh); asking once for the current one keeps the preview honest.
+  const router = useRouter();
+  useEffect(() => router.refresh(), [router]);
   const [reports, setReports] = useState<Record<number, SlideReport>>({});
   const [view, setView] = useState<"feed" | "grid">("feed");
   const [current, setCurrent] = useState(0);
@@ -357,9 +357,7 @@ export function ExportView({
                 <span className="font-medium">
                   All {count} {count === 1 ? "slide" : "slides"}
                 </span>
-                <span className="text-muted-foreground block">
-                  A ZIP, numbered in posting order
-                </span>
+                <span className="text-muted-foreground block">ZIP</span>
               </span>
             </label>
             <label className="hover:bg-accent has-[:checked]:border-foreground flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
@@ -412,12 +410,8 @@ export function ExportView({
           )}
           <p className="text-muted-foreground mt-3 text-sm text-pretty" data-numeric>
             {state === "done"
-              ? "Downloaded. The files are numbered in the order to post them."
-              : `${template.format.width} × ${template.format.height} PNG.${
-                  measured && checks.length
-                    ? ` ${checks.length} ${checks.length === 1 ? "check is" : "checks are"} still open; you can download anyway.`
-                    : ""
-                }`}
+              ? "Downloaded."
+              : `${template.format.width} × ${template.format.height} PNG`}
           </p>
         </section>
       </div>

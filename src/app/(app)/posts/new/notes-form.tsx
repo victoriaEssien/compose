@@ -248,13 +248,7 @@ export function NotesForm({
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold">Photos</h2>
-                <p className="text-muted-foreground mt-1 text-sm text-pretty">
-                  Covers and photos for the slides. Compose looks at each one to match it to the
-                  right slide.
-                </p>
-              </div>
+              <h2 className="text-base font-semibold">Photos</h2>
               <Button
                 type="button"
                 variant="outline"
@@ -336,7 +330,7 @@ export function NotesForm({
                 className="text-muted-foreground hover:border-foreground/30 hover:text-foreground mt-4 flex w-full flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-8 text-sm transition-colors"
               >
                 <span className="font-medium">Drop photos here, or choose them</span>
-                <span className="text-xs">Up to {MAX_PHOTOS}. Large photos are resized first.</span>
+                <span className="text-xs">Up to {MAX_PHOTOS}</span>
               </button>
             )}
             {notice && <p className="text-tone mt-3 text-sm">{notice}</p>}
@@ -352,13 +346,7 @@ export function NotesForm({
           {pending === "place" ? (
             <div className="flex items-center gap-3" role="status">
               <Loader2 className="text-ai size-5 shrink-0 animate-spin" aria-hidden />
-              <p className="text-sm text-pretty">
-                <span className="font-semibold">Placing your words.</span>{" "}
-                <span className="text-muted-foreground">
-                  Every line is checked against your notes before you see it, so this can take a
-                  minute.
-                </span>
-              </p>
+              <p className="text-sm font-semibold">Placing your words…</p>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
@@ -406,13 +394,7 @@ export function NotesForm({
               />
             </div>
           )}
-          <div className="min-w-0">
-            <h2 className="font-display text-base">What goes where</h2>
-            <p className="text-muted-foreground mt-1 text-sm text-pretty">
-              Compose reads your notes and fills these in. Anything that does not fit is listed for
-              you, never dropped.
-            </p>
-          </div>
+          <h2 className="font-display min-w-0 text-base">What goes where</h2>
         </div>
 
         <ol className="mt-5 flex flex-col gap-4 border-t pt-4">
@@ -438,12 +420,6 @@ export function NotesForm({
             );
           })}
         </ol>
-
-        <p className="bg-muted text-muted-foreground mt-5 rounded-lg px-3 py-2.5 text-sm leading-relaxed text-pretty">
-          Notes to Compose, like <span className="text-foreground font-medium">[thin book]</span> or{" "}
-          <span className="text-foreground font-medium">(side by side)</span>, are followed and
-          never put on a slide.
-        </p>
       </aside>
     </div>
   );

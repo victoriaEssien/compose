@@ -48,15 +48,11 @@ export function slideChecks(
     });
     return [
       ...report.empty.map((s) => at("empty", s, `${label(s)} is empty.`)),
-      ...report.overflow.map((s) =>
-        at("overflow", s, `${label(s)} does not fit, even at the smallest size.`),
-      ),
+      ...report.overflow.map((s) => at("overflow", s, `${label(s)} doesn’t fit.`)),
       ...report.small
         .filter((s) => !report.overflow.includes(s))
-        .map((s) => at("small", s, `${label(s)} is small to read on a phone.`)),
-      ...report.lowRes.map((s) =>
-        at("lowRes", s, `${label(s)} may look soft. A larger photo is sharper.`),
-      ),
+        .map((s) => at("small", s, `${label(s)} is small on a phone.`)),
+      ...report.lowRes.map((s) => at("lowRes", s, `${label(s)} may look soft.`)),
     ];
   });
 }

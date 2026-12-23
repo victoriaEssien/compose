@@ -22,7 +22,7 @@ export function Appearance() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <SettingsCard title="Appearance" description="This app only. Slides use your Brand Kit.">
+    <SettingsCard title="Appearance">
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Theme</legend>
         {options.map(({ value, label, Icon }) => {

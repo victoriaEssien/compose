@@ -64,10 +64,18 @@ export function useAutosave(postId: string, document: PostData) {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
+  /** Takes `next` as already saved: it came from the server, so there is nothing to send. */
+  const rebase = useCallback((next: PostData) => {
+    saved.current = next;
+    latest.current = next;
+    setStatus("saved");
+    setError(null);
+  }, []);
+
   const flush = useCallback(async () => {
     const ok = await save();
     return ok && latest.current === saved.current;
   }, [save]);
 
-  return { status, error, retry: save, flush };
+  return { status, error, retry: save, flush, rebase };
 }

@@ -148,7 +148,7 @@ export function PhotoPicker({
           </section>
         )}
         {photos.length === 0 && library_.length === 0 && (
-          <p className="text-muted-foreground text-sm">No photos yet. Upload one to use it here.</p>
+          <p className="text-muted-foreground text-sm">No photos yet.</p>
         )}
       </DialogContent>
     </Dialog>

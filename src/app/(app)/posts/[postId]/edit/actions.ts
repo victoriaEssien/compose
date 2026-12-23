@@ -2,7 +2,8 @@
 
 import { requireUserId } from "@/server/auth";
 import { savePhotoUpload } from "@/server/photos";
-import { addPostPhotos, saveSlideDocument } from "@/server/slide-posts";
+import { addPostPhotos, loadSlidePost, saveSlideDocument } from "@/server/slide-posts";
+import type { PostData } from "@/slides/contract";
 import type { PostPhoto } from "@/types/photo";
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; error: string };
@@ -11,6 +12,20 @@ export async function saveDocumentAction(postId: string, document: unknown): Pro
   const userId = await requireUserId();
   const result = await saveSlideDocument(userId, postId, document);
   return result.ok ? { ok: true, savedAt: result.updatedAt.toISOString() } : result;
+}
+
+export type LatestResult = { document: PostData; photos: PostPhoto[]; version: string } | null;
+
+/**
+ * The post as saved now. The browser can show the editor from its own cache (Back, or a link
+ * back within a few minutes), which holds the post as it was when the editor first opened.
+ */
+export async function latestDocumentAction(postId: string): Promise<LatestResult> {
+  const userId = await requireUserId();
+  const post = await loadSlidePost(userId, postId);
+  return post
+    ? { document: post.document, photos: post.photos, version: post.updatedAt.toISOString() }
+    : null;
 }
 
 export type AddPhotoResult =

@@ -38,11 +38,7 @@ export default async function Page({
           <ArrowLeft className="size-4" aria-hidden />
           Templates
         </Link>
-        <PageHeader
-          className="mt-3"
-          title={template.name}
-          description="Paste your notes as you wrote them. Compose puts each line where it belongs and never changes a word."
-        />
+        <PageHeader className="mt-3" title={template.name} />
         <NotesForm templateId={template.id} theme={theme} sample={sample} />
       </div>
     );
@@ -50,10 +46,7 @@ export default async function Page({
 
   return (
     <div>
-      <PageHeader
-        title="New post"
-        description="Pick a template. Your notes and photos go in next, and every slide wears your colours."
-      />
+      <PageHeader title="New post" />
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {latestTemplates.map((t) => {
           const sample = templateSamples[t.id];

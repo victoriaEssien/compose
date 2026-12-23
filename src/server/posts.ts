@@ -118,6 +118,15 @@ export async function setPostStatus(userId: string, postId: string, status: Post
 }
 
 /** coalesce keeps the first download stamped, so the metric stays honest. */
+/** Deletes a post; its slides go with it. Its photos stay in the asset library. */
+export async function deletePost(userId: string, postId: string): Promise<boolean> {
+  const rows = await db()
+    .delete(post)
+    .where(and(eq(post.id, postId), eq(post.userId, userId)))
+    .returning({ id: post.id });
+  return rows.length > 0;
+}
+
 export async function markExported(userId: string, postId: string) {
   await db()
     .update(post)
