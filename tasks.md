@@ -76,9 +76,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 ## Phase 16: AI placement (P0)
 
-- [ ] Model head-to-head: Claude (Opus 5.6, then Sonnet 5.6) against OpenAI on the three worked examples, scored on word-for-word placement, valid output, speed and cost per post, with token usage logged per call. Add an Anthropic provider beside `src/server/ai/openai.ts` and pick the default
+- [x] Model head-to-head: Claude (Opus 5.6, then Sonnet 5.6) against OpenAI on the three worked examples, scored on word-for-word placement, valid output, speed and cost per post, with token usage logged per call. Add an Anthropic provider beside `src/server/ai/openai.ts` and pick the default
   - [x] Anthropic provider (`src/server/ai/anthropic.ts`), the default when `ANTHROPIC_API_KEY` is set; `PLACEMENT_PROVIDER` overrides. Usage is logged per call for both providers
-  - [ ] Run the head-to-head
+  - [x] Run the head-to-head. Done 2026-12-23 with `pnpm compare-placement` (B&SB notes from the gitignored `fixtures/bsb/notes/`). All three models placed every word exactly and matched all four covers to their books. Opus 5.6: one call, about 8s and $0.05 for the four-book post, the same result on three runs, and the only one that split the asides as published. Sonnet 5.6: one call, about 10s and $0.03, split them once in three. GPT-5.1: three calls and about 21s every time, because its first answer broke the schema and the retry invented a cover title, which the check caught
 - [x] Provider interface accepts images, so covers can be matched to their books
 - [x] Placement stage (spec section 6.1): template, notes and photos in; placement JSON out. `src/placement/` (prompt, schema, `assemble`) and `src/server/ai/place.ts`, which retries once with the problems listed and keeps the cleaner result
 - [x] Word-for-word check in code (spec section 6.2): every placed quote is found in the notes character for character, with only whitespace and line breaks allowed to differ; failures are retried and never shown. Tests: "The girl said" never becomes "said by the girl"; lolll, LOVED IT and 😭 survive; the four-book notes place correctly; the five-versus-four title is flagged, not changed
@@ -123,7 +123,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] **Flow.** Decided 2026-12-22: template first, the user's words placed word for word, edited on the slide
 - [x] **Renderer.** Decided 2026-12-22: the browser. HTML and CSS slide components, exported by headless Chrome, confirmed by the Phase 13 render proof
 - [x] **Render service host.** Decided 2026-12-22: inside the Vercel function, no separate host. Railway is the fallback (see Phase 13)
-- [ ] **AI model.** Settled by the Phase 16 head-to-head
+- [x] **AI model.** Decided 2026-12-23: Claude Opus 5.6 (already the default), by the Phase 16 head-to-head. Sonnet 5.6 if cost ever matters; OpenAI stays as a fallback provider only
 - [x] **Typographic quotes.** Decided 2026-12-22: templates may show straight quotes and apostrophes as curly ones. Display only; the stored text and the word-for-word check use what was typed
 - [ ] **Booked & Slightly Busy handle.** Needed for previews and the brand kit
 
