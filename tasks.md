@@ -104,7 +104,8 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 - [ ] Ask Compose (spec section 7.3): requests that move and restyle without rewording, as validated changes to slide data, with Undo and Compare. Rewording only on explicit request, shown beside the original and applied only when accepted
 - [x] More templates for the account's pillars: Recommendations (carousel), Reading update, Review (with stars), Reader humour (chat or sticky note), Conversation starter (question or this-or-that) (2026-12-23)
-- [ ] Reuse photos on the new post screen: pick from earlier uploads instead of uploading the same cover again for another post about the same book (the editor's photo picker already lists earlier uploads)
+- [x] Reuse photos on the new post screen: "Your photos" picks earlier uploads, several at once in order, instead of uploading the same cover again (2026-12-23)
+  - [x] Delete a photo from either picker or Assets: the file leaves Vercel Blob and every post that used it, so no post points at a missing file and fails to export. The confirm says how many posts use it; the editor will not delete a photo on the open post's slides
 - [ ] Square and story formats
 - [ ] Brand kit editing for the new tokens
 - [ ] Save a filled-in post as a starting point

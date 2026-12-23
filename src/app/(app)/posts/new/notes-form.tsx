@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Loader2, PenLine, RotateCw, Sparkles, X } from "lucide-react";
+import { ImagePlus, Images, Loader2, PenLine, RotateCw, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils";
 import type { PostData } from "@/slides/contract";
 import { latestTemplate } from "@/slides/registry";
 import type { SlideTheme } from "@/slides/theme";
-import type { PostPhoto } from "@/types/photo";
+import type { LibraryPhoto, PostPhoto } from "@/types/photo";
 import { createPostAction, uploadPhotoAction } from "./actions";
+import { LibraryDialog } from "./library-dialog";
 
 const MAX_PHOTOS = 24;
 const MAX_NOTES = 20_000;
@@ -77,6 +78,16 @@ type Item = {
 
 type Saved = { notes: string; photos: PostPhoto[] };
 
+/** The size of an earlier upload, read in the browser as an upload's is. */
+function measure(url: string) {
+  return new Promise<{ width: number; height: number }>((resolve, reject) => {
+    const image = new window.Image();
+    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.onerror = reject;
+    image.src = url;
+  });
+}
+
 function readSaved(): Saved | null {
   try {
     const raw = sessionStorage.getItem(SAVED);
@@ -90,10 +101,12 @@ export function NotesForm({
   templateId,
   theme,
   sample,
+  library,
 }: {
   templateId: string;
   theme: SlideTheme;
   sample?: { post: PostData; slide: number };
+  library: LibraryPhoto[];
 }) {
   const template = latestTemplate(templateId)!;
   const router = useRouter();
@@ -104,6 +117,10 @@ export function NotesForm({
   const [notice, setNotice] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [restored, setRestored] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  // Uploads from this visit join the earlier ones; deleted ones leave before the page reloads.
+  const [uploaded, setUploaded] = useState<LibraryPhoto[]>([]);
+  const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
   const files = useRef(new Map<string, File>());
   const input = useRef<HTMLInputElement>(null);
 
@@ -114,6 +131,13 @@ export function NotesForm({
   const photos = items.flatMap((item) =>
     item.status === "done" && item.photo ? [item.photo] : [],
   );
+  const pool = [...uploaded, ...library.filter((l) => !uploaded.some((u) => u.id === l.id))].filter(
+    (photo) => !deleted.has(photo.id),
+  );
+  const added = new Set(
+    items.flatMap((item) => [item.key, ...(item.photo ? [item.photo.id] : [])]),
+  );
+  const room = MAX_PHOTOS - items.length;
 
   // Restored after mount: session storage does not exist on the server.
   useEffect(() => {
@@ -162,6 +186,8 @@ export function NotesForm({
       if (result.ok) {
         files.current.delete(key);
         update(key, { status: "done", photo: result.photo });
+        const { id, url, name } = result.photo;
+        setUploaded((all) => [{ id, url, name, uses: 0 }, ...all]);
       } else {
         update(key, { status: "failed", error: result.error });
       }
@@ -194,6 +220,44 @@ export function NotesForm({
       }
     };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, fresh.length) }, worker));
+  }
+
+  async function addFromLibrary(picked: LibraryPhoto[]) {
+    setNotice(null);
+    const take = picked.filter((photo) => !added.has(photo.id)).slice(0, Math.max(0, room));
+    setItems((all) => [
+      ...all,
+      ...take.map((photo) => ({
+        key: photo.id,
+        name: photo.name,
+        preview: photo.url,
+        status: "uploading" as const,
+      })),
+    ]);
+    await Promise.all(
+      take.map(async ({ id, url, name }) => {
+        try {
+          const size = await measure(url);
+          update(id, { status: "done", photo: { id, url, name, ...size } });
+        } catch {
+          update(id, { status: "failed", error: "Could not load this photo." });
+        }
+      }),
+    );
+  }
+
+  function forget(photo: LibraryPhoto) {
+    setDeleted((all) => new Set(all).add(photo.id));
+    setUploaded((all) => all.filter((p) => p.id !== photo.id));
+    for (const item of items) {
+      if (
+        (item.key === photo.id || item.photo?.id === photo.id) &&
+        item.preview.startsWith("blob:")
+      ) {
+        URL.revokeObjectURL(item.preview);
+      }
+    }
+    setItems((all) => all.filter((item) => item.key !== photo.id && item.photo?.id !== photo.id));
   }
 
   function remove(key: string) {
@@ -273,15 +337,28 @@ export function NotesForm({
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-semibold">Photos</h2>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => input.current?.click()}
-                disabled={busy || items.length >= MAX_PHOTOS}
-              >
-                <ImagePlus aria-hidden />
-                Add photos
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {pool.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setChoosing(true)}
+                    disabled={busy}
+                  >
+                    <Images aria-hidden />
+                    Your photos
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => input.current?.click()}
+                  disabled={busy || room <= 0}
+                >
+                  <ImagePlus aria-hidden />
+                  Upload
+                </Button>
+              </div>
               <input
                 ref={input}
                 type="file"
@@ -358,6 +435,15 @@ export function NotesForm({
               </button>
             )}
             {notice && <p className="text-tone mt-3 text-sm">{notice}</p>}
+            <LibraryDialog
+              open={choosing}
+              onOpenChange={setChoosing}
+              photos={pool}
+              added={added}
+              room={room}
+              onAdd={(picked) => void addFromLibrary(picked)}
+              onDeleted={forget}
+            />
           </section>
         )}
 
@@ -399,7 +485,7 @@ export function NotesForm({
                 Fill in by hand
               </Button>
               {uploading && (
-                <span className="text-muted-foreground text-sm">Waiting for photos to upload</span>
+                <span className="text-muted-foreground text-sm">Waiting for photos</span>
               )}
             </div>
           )}

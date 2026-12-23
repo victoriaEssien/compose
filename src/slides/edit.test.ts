@@ -14,6 +14,7 @@ import {
   setOption,
   setSlot,
   setVariant,
+  withoutPhoto,
 } from "./edit";
 import { newPost, validatePost } from "./post";
 import { sideBySide } from "./side-by-side";
@@ -158,5 +159,27 @@ describe("slideChecks", () => {
       [1, "cover"],
     ]);
     expect(checks[0].text).toBe("Book title is empty.");
+  });
+});
+
+describe("withoutPhoto", () => {
+  const a = "https://x.public.blob.vercel-storage.com/users/u1/a.jpg";
+  const b = "https://x.public.blob.vercel-storage.com/users/u1/b.jpg";
+
+  it("empties every slot that showed the photo and keeps the rest", () => {
+    let both = setSlot(sideBySide, newPost(sideBySide), 0, "leftImage", {
+      src: a,
+      focus: { x: 0.2, y: 0.5 },
+    });
+    both = setSlot(sideBySide, both, 0, "rightImage", { src: a });
+    both = setSlot(sideBySide, both, 0, "leftCaption", "Pretty girls");
+    const next = withoutPhoto(both, a);
+    expect(next.slides[0].slots).toEqual({ leftCaption: "Pretty girls" });
+    expect(validatePost(next, sideBySide)).toEqual([]);
+  });
+
+  it("returns the same post when the photo is not on it", () => {
+    const one = setSlot(sideBySide, newPost(sideBySide), 0, "leftImage", { src: b });
+    expect(withoutPhoto(one, a)).toBe(one);
   });
 });

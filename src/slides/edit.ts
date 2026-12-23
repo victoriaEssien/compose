@@ -159,3 +159,26 @@ export function moveSlide(template: Template, post: PostData, from: number, to: 
   slides.splice(target, 0, slide);
   return { post: withSlides(post, slides), index: target };
 }
+
+/** Every photo on the post's slides. */
+export function photosOnSlides(post: PostData): Set<string> {
+  return new Set(
+    post.slides.flatMap((slide) =>
+      Object.values(slide.slots).flatMap((v) => (typeof v === "object" ? [v.src] : [])),
+    ),
+  );
+}
+
+/** The post with a deleted photo taken off every slot that showed it; the same post if none did. */
+export function withoutPhoto(post: PostData, src: string): PostData {
+  if (!photosOnSlides(post).has(src)) return post;
+  return withSlides(
+    post,
+    post.slides.map((slide) => ({
+      ...slide,
+      slots: Object.fromEntries(
+        Object.entries(slide.slots).filter(([, v]) => typeof v !== "object" || v.src !== src),
+      ),
+    })),
+  );
+}

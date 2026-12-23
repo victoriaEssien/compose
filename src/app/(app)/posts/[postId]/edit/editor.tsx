@@ -27,10 +27,9 @@ import {
 } from "@/slides/edit";
 import { getTemplate } from "@/slides/registry";
 import type { SlideTheme } from "@/slides/theme";
-import type { PostPhoto } from "@/types/photo";
+import type { LibraryPhoto, PostPhoto } from "@/types/photo";
 import { Filmstrip } from "./filmstrip";
 import { Panel } from "./panel";
-import type { LibraryPhoto } from "./photo-picker";
 import { latestDocumentAction } from "./actions";
 import { Stage } from "./stage";
 import { useAutosave } from "./use-autosave";

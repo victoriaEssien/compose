@@ -45,7 +45,13 @@ export async function renameAssetAction(id: string, name: string): Promise<Asset
 
 export async function deleteAssetAction(id: string): Promise<AssetActionResult> {
   const userId = await requireUserId();
-  await removeAsset(userId, id);
-  revalidatePath("/assets");
+  try {
+    await removeAsset(userId, id);
+  } catch (error) {
+    console.error("[asset] delete", error);
+    return { ok: false, error: "That did not delete. Try again." };
+  }
+  // Posts that used it changed too, and the photo pickers list it.
+  revalidatePath("/", "layout");
   return ok;
 }
