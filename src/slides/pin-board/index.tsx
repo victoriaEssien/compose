@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { SlideContext, SlideKind, Template } from "../contract";
 import { portrait } from "../document";
 import { em, fitProps } from "../fit";
-import { fonts, Page, ruled } from "../parts";
+import { AccountName, fonts, Page, ruled } from "../parts";
 import { SlotImage, SlotParagraphs, SlotText } from "../slots";
 import { alpha, tint } from "../theme";
 
@@ -306,17 +306,7 @@ function BoardSlide(ctx: SlideContext) {
             boxShadow: `0 8px 14px -8px ${alpha(SHADOW, 0.6)}`,
           }}
         >
-          <span
-            style={{
-              fontWeight: 700,
-              fontSize: 22,
-              letterSpacing: ".18em",
-              textTransform: "uppercase",
-              color: c.page,
-            }}
-          >
-            {ctx.theme.brandName}
-          </span>
+          <AccountName ctx={ctx} color={c.page} />
         </div>
       )}
 

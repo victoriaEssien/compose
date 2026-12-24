@@ -47,6 +47,44 @@ export function Page({
   );
 }
 
+/**
+ * The account name in capitals, then the handle when the brand kit has one. Without a handle it
+ * is the bare name span: a wrapper shifts centred labels by a fraction of a pixel.
+ */
+export function AccountName({ ctx, color }: { ctx: SlideContext; color?: string }) {
+  const { brandName, handle } = ctx.theme;
+  const name = (
+    <span
+      style={{
+        fontWeight: 700,
+        fontSize: 22,
+        letterSpacing: ".18em",
+        textTransform: "uppercase",
+        color,
+      }}
+    >
+      {brandName}
+    </span>
+  );
+  if (!handle) return name;
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        gap: 16,
+        minWidth: 0,
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        color,
+      }}
+    >
+      {name}
+      <span style={{ fontWeight: 500, fontSize: 22, letterSpacing: ".02em" }}>@{handle}</span>
+    </span>
+  );
+}
+
 /** Account name and slide counter, from the brand kit and the slide's position. */
 export function SlideHeader({
   ctx,
@@ -70,14 +108,13 @@ export function SlideHeader({
         alignItems: "center",
       }}
     >
-      <span style={{ ...label, fontWeight: 700, textTransform: "uppercase", color }}>
-        {ctx.theme.brandName}
-      </span>
+      <AccountName ctx={ctx} color={color} />
       <span
         style={{
           ...label,
           fontWeight: 500,
           letterSpacing: ".06em",
+          flex: "none",
           color: counterColor ?? ctx.theme.colors.secondary,
         }}
       >
@@ -118,17 +155,7 @@ export function BrandName({ ctx, top, color }: { ctx: SlideContext; top: number;
         justifyContent: "center",
       }}
     >
-      <span
-        style={{
-          fontWeight: 700,
-          fontSize: 22,
-          letterSpacing: ".18em",
-          textTransform: "uppercase",
-          color,
-        }}
-      >
-        {ctx.theme.brandName}
-      </span>
+      <AccountName ctx={ctx} color={color} />
     </div>
   );
 }

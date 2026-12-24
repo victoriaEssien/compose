@@ -7,6 +7,10 @@ import { contrastRatio, readableContrast } from "@/lib/contrast";
 export type SlideTheme = {
   brandName: string;
   tagline: string;
+  /** The Instagram username, without the @. Empty until set. */
+  handle: string;
+  /** How much decoration new posts start with. */
+  decoration: DecorationLevel;
   colors: {
     /** Slide background. */
     page: string;
@@ -35,6 +39,8 @@ export type SlideTheme = {
 export const bookedAndSlightlyBusy: SlideTheme = {
   brandName: "Booked & Slightly Busy",
   tagline: "For people with books to read and things to do.",
+  handle: "",
+  decoration: "full",
   colors: {
     page: "#F7EDE3",
     paper: "#FFFBF6",
@@ -60,6 +66,8 @@ export const bookedAndSlightlyBusy: SlideTheme = {
 export const sampleTheme: SlideTheme = {
   brandName: "Your Book Club",
   tagline: "Books, notes and loud opinions.",
+  handle: "",
+  decoration: "full",
   colors: {
     page: "#F3EDE4",
     paper: "#FFFCF7",
@@ -108,6 +116,21 @@ export const slideThemeSchema = z.object({
     .min(1, "Give your slides a name")
     .max(60, "Keep the name to 60 characters"),
   tagline: z.string().trim().max(90, "Keep the tagline to 90 characters"),
+  // Kits saved before these two existed still load.
+  handle: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/^@/, ""))
+    .pipe(
+      z
+        .string()
+        .regex(
+          /^[A-Za-z0-9._]{0,30}$/,
+          "Use letters, numbers, full stops and underscores, up to 30",
+        ),
+    )
+    .default(""),
+  decoration: z.enum(["full", "light", "minimal"]).default("full"),
   colors: z.object({
     page: hex,
     paper: hex,
@@ -125,6 +148,24 @@ export const slideThemeSchema = z.object({
     hand: z.literal("Caveat"),
   }),
 });
+
+export type DecorationLevel = "full" | "light" | "minimal";
+
+export const decorationLevels: { id: DecorationLevel; label: string }[] = [
+  { id: "full", label: "Full" },
+  { id: "light", label: "Light" },
+  { id: "minimal", label: "Minimal" },
+];
+
+/**
+ * The decorations each level leaves off a new slide. Only ornaments: what holds the text (paper,
+ * cards, bands) and the account name stay at every level.
+ */
+export const decorationsOff: Record<DecorationLevel, string[]> = {
+  full: [],
+  light: ["doodles"],
+  minimal: ["doodles", "tape", "grain", "turn", "swipe", "shelf", "question", "quote"],
+};
 
 /** The roles a theme's colours play, in the words the Brand Kit page uses. */
 export const colorRoles: Record<keyof SlideTheme["colors"], string> = {

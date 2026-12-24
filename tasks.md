@@ -44,6 +44,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [ ] Brand kit tokens (spec section 8): colour roles, type pairing with accent face, decoration level. Extend the brand table and seed the Booked & Slightly Busy kit
   - [x] `brand.theme` holds the slide theme (Zod-checked: name, tagline, nine colour roles, the three faces); until it is set, slides wear the made-up sample theme under the brand's name. Presets are named by colour, not by account
   - [x] "Slide style" on the Brand page: name, tagline, a preset, then each colour, with a live preview of real slides and a warning when a text colour is hard to read. The v1 Brand Kit form is gone (nobody is on v1); the app bar and the dashboard's first-run prompt follow the slide style
+  - [x] Instagram handle (2026-12-24): on the Brand page; drawn after the account name at the top of every slide (it shares the "Account name" switch) and shown in the export preview in place of the name
+  - [x] Decoration level (2026-12-24): Full, Light (no doodles) or Minimal (no doodles, tape, grain or extra notes and drawings; what holds the text and the account name stay). It sets what new posts start with, and the previews follow it; a saved post keeps its own switches, and an added slide copies the one before it
+  - [ ] Type pairings: more font sets to choose from, each with its slot capacities measured
 - [x] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
 - [x] Side by side single post (the Pretty Girls comparison): each picture can be shown flat, as a thick book or as a thin one
 - [x] Pin board single post (the murder board)
@@ -128,7 +131,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] **Render service host.** Decided 2026-12-22: inside the Vercel function, no separate host. Railway is the fallback (see Phase 13)
 - [x] **AI model.** Decided 2026-12-23: Claude Opus 5.6 (already the default), by the Phase 16 head-to-head. Sonnet 5.6 if cost ever matters; OpenAI stays as a fallback provider only
 - [x] **Typographic quotes.** Decided 2026-12-22: templates may show straight quotes and apostrophes as curly ones. Display only; the stored text and the word-for-word check use what was typed
-- [ ] **Booked & Slightly Busy handle.** Needed for previews and the brand kit
+- [x] **Booked & Slightly Busy handle.** No longer needed up front: it is a field on the Brand page (2026-12-24)
 
 ---
 

@@ -73,9 +73,12 @@ function itself. The v1 renderer (Satori) and its templates are gone.
 - `/templates` shows every slide of each template's made-up examples (`templateExamples` in
   `src/slides/samples.ts`) in the signed-in person's slide style. A new template needs an entry
   there; a test checks every template has one.
-- `/brand` edits `brand.theme` (the slide style: name, tagline, nine colours). Presets and the
-  contrast check live in `src/slides/theme.ts`; a hard-to-read text colour warns and never
-  blocks. The v1 Brand Kit columns on the same row are still seeded for new users; nothing reads them.
+- `/brand` edits `brand.theme` (the slide style: name, tagline, handle, nine colours, decoration
+  level). Presets and the contrast check live in `src/slides/theme.ts`; a hard-to-read text colour
+  warns and never blocks. The schema gives every newer field a default, and `loadSlideTheme`
+  parses with it, so a kit saved before a field existed still loads. The decoration level is a
+  starting point (`withDecorationLevel`): new posts and previews get it, saved posts keep their
+  own switches. The v1 Brand Kit columns on the same row are still seeded for new users; nothing reads them.
 - v2 posts live in the same `post` table: `document` holds the slides, `photos` the uploads,
   `placement` the note. Posts from v1 (no `template_id`) are left out of the dashboard and cannot
   be opened; `/posts/<id>` redirects to the editor. The v1 `slide` table and v1 columns stay in the

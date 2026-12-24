@@ -7,8 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { withDecorationLevel } from "@/slides/post";
+import { getTemplate } from "@/slides/registry";
 import { templateSamples } from "@/slides/samples";
-import { colorRoles, contrastIssues, type SlideTheme, themePresets } from "@/slides/theme";
+import {
+  colorRoles,
+  contrastIssues,
+  decorationLevels,
+  type SlideTheme,
+  themePresets,
+} from "@/slides/theme";
 import { type SaveResult, saveSlideStyleAction } from "./actions";
 import { Section } from "./section";
 
@@ -26,6 +34,7 @@ function normalise(value: string) {
 }
 
 const sample = templateSamples["book-recap"].post;
+const sampleTemplate = getTemplate(sample.template.id, sample.template.version)!;
 const previewSlides = [
   { index: 0, label: "The sample cover in your slide style" },
   { index: 1, label: "A sample book slide in your slide style" },
@@ -61,6 +70,10 @@ export function SlideStyleForm({ initial }: { initial: SlideTheme }) {
   const preview = useMemo<SlideTheme>(() => ({ ...theme, colors: good }), [theme, good]);
   // Dragging a colour picker fires on every step; the slides can lag a frame behind.
   const shown = useDeferredValue(preview);
+  const previewPost = useMemo(
+    () => withDecorationLevel(sampleTemplate, sample, shown.decoration),
+    [shown.decoration],
+  );
 
   const issues = contrastIssues(theme.colors);
   // Only the text colour is marked: it is the one to change, whatever it sits on.
@@ -96,6 +109,50 @@ export function SlideStyleForm({ initial }: { initial: SlideTheme }) {
                 onChange={(e) => update({ tagline: e.target.value })}
               />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="handle">Instagram handle</Label>
+              <div className="relative">
+                <span
+                  aria-hidden="true"
+                  className="text-muted-foreground pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm"
+                >
+                  @
+                </span>
+                <Input
+                  id="handle"
+                  value={theme.handle}
+                  maxLength={31}
+                  placeholder="Optional"
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  className="pl-7"
+                  onChange={(e) => update({ handle: e.target.value.replace(/^@/, "") })}
+                />
+              </div>
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Decoration">
+          <div className="grid grid-cols-3 gap-2">
+            {decorationLevels.map((level) => {
+              const active = theme.decoration === level.id;
+              return (
+                <button
+                  key={level.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => update({ decoration: level.id })}
+                  className={cn(
+                    "hover:bg-accent/50 focus-visible:ring-ring min-h-11 cursor-pointer rounded-lg border p-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    active ? "border-foreground" : "hover:border-muted-foreground/40",
+                  )}
+                >
+                  {level.label}
+                </button>
+              );
+            })}
           </div>
         </Section>
 
@@ -218,7 +275,7 @@ export function SlideStyleForm({ initial }: { initial: SlideTheme }) {
                 i === 0 && "lg:col-span-2",
               )}
             >
-              <SlideFill post={sample} index={index} theme={shown} label={label} />
+              <SlideFill post={previewPost} index={index} theme={shown} label={label} />
             </div>
           ))}
         </div>

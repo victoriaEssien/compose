@@ -4,11 +4,12 @@ import { z } from "zod";
 
 import { AiError } from "@/server/ai/structured";
 import { requireUserId } from "@/server/auth";
+import { loadSlideTheme } from "@/server/brand";
 import { placeNotes } from "@/server/ai/place";
 import { type PhotoUpload, savePhotoUpload } from "@/server/photos";
 import { createSlidePost, documentProblems, isOwnPhoto } from "@/server/slide-posts";
 import type { PostData, Template } from "@/slides/contract";
-import { newPost } from "@/slides/post";
+import { newPost, withDecorationLevel } from "@/slides/post";
 import { latestTemplate } from "@/slides/registry";
 import { type PostPhoto, postPhotoSchema } from "@/types/photo";
 
@@ -81,6 +82,8 @@ export async function createPostAction(input: unknown): Promise<CreatePostResult
     const items = Math.max(1, photos.length);
     document = photosInOrder(template, newPost(template, items), photos);
   }
+
+  document = withDecorationLevel(template, document, (await loadSlideTheme(userId)).decoration);
 
   const problems = documentProblems(userId, document, template);
   if (problems.length) {
