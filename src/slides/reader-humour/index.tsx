@@ -278,7 +278,7 @@ const joke: SlideKind = {
       hint: "Optional: a short line of the user's in handwriting at the bottom.",
       required: false,
       multiline: false,
-      chars: { fits: 90, max: 220 },
+      chars: { fits: 85, max: 210 },
       nudge: { move: 24, rotate: 4 },
     },
   },
