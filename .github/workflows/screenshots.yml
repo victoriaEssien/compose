@@ -1,8 +1,7 @@
 name: Screenshots
 
-# Vercel reports every deployment to GitHub. Once one is live, this compares the slides it draws
-# with the committed baselines (scripts/screenshots.ts). When they differ, the before and after
-# pictures are attached to the run.
+# Once Vercel reports a deployment live, compares the slides it draws with the committed baselines
+# (scripts/screenshots.ts), attaching before and after pictures when they differ.
 on: deployment_status
 
 permissions:

@@ -1,0 +1,33 @@
+{
+  "browser": "158.0.8127.0",
+  "shots": {
+    "book-recap-1": "1230901c464f2320c47290d0e5824280713f833115540fe74c18ebd43672c807",
+    "book-recap-2": "5e270a71018449dc3104dc124b36f56b659027e16a925a1b9a41bfa151a161c2",
+    "book-recap-3": "fc20a0ddd388815412c2c0ad9c454c7bfb3dcd53df7585a4d018015c13c809fd",
+    "book-recap-4": "b0feea2e61b52db54dfab2b6dda79f457f2c32192a7e94889d531c28283e6c5b",
+    "book-recap-5": "10e4d0ec3e1e93c5d3a57c0465f2833c6ce5608a5c39f7ca99e0bc6f87b09581",
+    "book-recap-long-1": "d878532aa7519e1fbafecc6fae67fcb8deddebacca937dcc196c1c0e19918372",
+    "book-recap-long-2": "a9f7e81d7db8ceac13556207c5c1dea2d282888b509f2d7237fe0c78b3da17ea",
+    "book-recap-long-3": "e515bd7fe71a85be099d82c30de75358ce7219c98b4be8cbd9f9d2f94cc0d07c",
+    "book-recap-long-4": "f7bac3eea77fe0c12dad63c2ed6ab9c18d746185c377e7dc59f0e146fb575f42",
+    "book-recap-long-5": "fee22e664c305d2a376a06a2341f2fafa21ebfa5984600c6a32bd2522223a4da",
+    "book-recap-empty-1": "8a6ede13e3f78e5a71787235fac6660372fb90779d468a72ab134f4c75464f5e",
+    "book-recap-empty-2": "d380475e66f201a7ebc934e9c0b03decc59bf7a086c0281d2f30f1f643026dec",
+    "book-recap-empty-3": "871cf1d59d7759e299acc909d718e2022fe67edf77e7fe10a7f3df4af5c5eb20",
+    "book-recap-empty-4": "125bf44ef585ae002747e3dbf7506314c7fe21482858a81ebb98be63b76ca275",
+    "book-recap-empty-5": "aee4f37af7db1ab81224ae056b8b92e2f835a5ac549ef067edfdfc58ccb6dfdb",
+    "side-by-side-1": "9c88e68d2e6c5dc78ccd88c6dae5ad44c23210bcb6c62692c2bd15f86440af19",
+    "pin-board-1": "cfe0bf57b6e7493a44ed81668337daaa1b22e46f9ebe8eb92af05a3cb4e5a88d",
+    "reading-update-1": "077156341e2b462e7fa21b5209ff08495c2a5c15a485df4df01d5db961d1ffba",
+    "review-1": "5b4f66880afe39dce1c4a75e8ab703765c120c62cdac49477b315c2ac022e966",
+    "reader-humour-chat-1": "979ad34f32b81676ff69c210a1155f3a1ecfec115aac94f733a498321d1dcb97",
+    "reader-humour-note-1": "8cdd31bd989c7c0237d03c18ddbcf3627b67d56d0fdb97ac6ceb3e589b2f5ef9",
+    "conversation-question-1": "80c6ce9ba3fcc3262307f317719e041b6c9be90d1d22ac7734b887ff518dcae5",
+    "conversation-this-or-that-1": "b24961e8f5806fd14c85e08351f93674d6bc70dc25eeb69d231a1fd5fc39874d",
+    "recommendations-1": "5c3e0b4e1789547758f81575480296546e37a8f8220c5d5302e8763d8b384a2a",
+    "recommendations-2": "623151517928a8ca95d41344f35048af2ad6238c4ab0c2d917e8b7c0e6c69927",
+    "recommendations-3": "ebbb355e1af9fc7feb77b972dfb3dff4a6236da49cd936ca0b0aaa219e1e4885",
+    "recommendations-4": "77db8c3217b32ba7cf5bbabbd59adca6d339f517b824d7e92134b3ac103e1fde",
+    "recommendations-5": "828e5dbc81ebc87c477808b614588e11ca002af7cdc2e47af14a8f26ac0e139d"
+  }
+}

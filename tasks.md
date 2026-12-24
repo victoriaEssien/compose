@@ -26,7 +26,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 - [x] Render proof: the Booked & Slightly Busy cover and all four book slides as React components (`src/slides/`), exported to PNG by headless Chrome (the proof script is now `pnpm slides`), matching the canvas. Fonts, emoji, torn edges, rotation and layering, paper grain and the real covers all render; re-renders are byte-identical; outside requests are blocked. Found and fixed: the Fontsource emoji font never paints in Chrome, and GPU rasterising made about 1 render in 4 differ. Outcome in `AGENTS.md`
 - [x] Render service: done without a separate server. Chrome runs inside the Vercel export function (`@sparticuz/chromium`), saves the PNG or ZIP to Blob, and `/api/render-check` passed on production (2026-12-22). Move Chrome to its own server (Railway) only if cold starts are too slow, the function size limit is hit, or slides draw differently from local
-  - [ ] Screenshot baselines must come from Vercel's Linux environment (`/api/render-check`), not Windows: fonts are bundled, but glyph smoothing differs by OS
+  - [x] Screenshot baselines come from Vercel's Linux environment (`/api/screenshots`), not Windows: fonts are bundled, but glyph smoothing differs by OS
 - [x] Slide fonts: Playfair Display, DM Sans and Caveat (Latin and Latin Extended, variable) and Noto Color Emoji (the COLRv1 build from Google Fonts) in `public/fonts/slides/`, with `fonts.css` and the OFL licences. Served by Compose to both the editor and export
 - [x] App fonts: self-host Bricolage Grotesque and Inter for the interface. Check the licences
   - [x] Both are self-hosted by `next/font` at build time (done with the restyle). Also fixed: the font variables were on `<body>`, so v1 never actually rendered in Inter
@@ -47,10 +47,10 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
 - [x] Side by side single post (the Pretty Girls comparison): each picture can be shown flat, as a thick book or as a thin one
 - [x] Pin board single post (the murder board)
-- [ ] Template gallery page with the three worked examples as fixtures, and screenshot tests drawn by the Vercel export function
+- [x] Template gallery page with the three worked examples as fixtures, and screenshot tests drawn by the Vercel export function
   - [x] `pnpm slides`: renders the samples and the local fixtures (the three worked examples, gitignored in `fixtures/bsb/`), checks every slide and writes a contact sheet
   - [x] Gallery page in the app: Templates in the menu shows every slide of each template's made-up examples in your slide style, carousels as rows that scroll sideways and single posts in a grid, each with "Use this template". The real worked examples stay local: they are unposted and the repository is public
-  - [ ] Screenshot baselines, generated on Vercel (Linux)
+  - [x] Screenshot tests (2026-12-24): all 28 slides of the made-up samples, drawn on each Vercel deployment and checked by CI against the committed baselines. A change fails the check and attaches before and after pictures. Drawing on Vercel is repeatable: separate draws gave identical pictures
 - [x] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
 - [x] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
   - [x] `pnpm slot-capacity` measures what every text slot holds in real renders: the longest text at full size that changes nothing else, and the longest that still works (fits its box and the slide, readable on a phone, covers nothing, leaves the rest fitting)

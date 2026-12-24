@@ -1,6 +1,5 @@
-// What the screenshot tests draw: every slide of every committed sample post, in the made-up
-// theme. Their pictures are drawn on Vercel and compared with `screenshots.json` by
-// `pnpm screenshots`, so a change that moves or restyles a slide never goes unnoticed.
+// What the screenshot tests draw: every slide of every committed sample post, in the made-up theme,
+// compared on Vercel with `screenshots.json` by `pnpm screenshots`.
 
 import type { PostData } from "./contract";
 import { samples } from "./samples";

@@ -1,9 +1,6 @@
-// The screenshot tests' pictures, drawn by the same Chrome as export (pnpm screenshots).
-//
-// Public on purpose, so CI can reach any deployment without a secret: it draws only the made-up
-// sample posts committed to this repository, never anyone's data. Every answer is the same for the
-// life of a deployment, so the CDN keeps it and Chrome runs about once per answer. A request with
-// any other parameters is a 404 before Chrome starts.
+// The screenshot tests' pictures (pnpm screenshots), drawn by the export's Chrome. Public so CI needs
+// no secret: it draws only the committed made-up samples, the CDN keeps each answer for the life of
+// the deployment, and any other request is a 404 before Chrome starts.
 //
 //   GET /api/screenshots              every shot's name, SHA-256 and render problems, as JSON
 //   GET /api/screenshots?shot=<name>  that shot's PNG

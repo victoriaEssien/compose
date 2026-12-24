@@ -1,12 +1,8 @@
-// Screenshot tests: compares the slides a Vercel deployment draws with the committed baselines in
-// src/slides/screenshots.json. Baselines always come from Vercel, never from this machine, because
-// glyph smoothing differs by OS. CI runs this on every deployment (.github/workflows/screenshots.yml).
+// Screenshot tests: compares the slides a Vercel deployment draws with src/slides/screenshots.json.
+// Baselines come from Vercel, never from this machine: glyph smoothing differs by OS.
 //
-//   pnpm screenshots <deployment-url>            check, and save pictures of what changed
+//   pnpm screenshots <deployment-url>            check; pictures of changes go to out/screenshots/
 //   pnpm screenshots <deployment-url> --update   take that deployment's pictures as the baselines
-//
-// For each changed slide, out/screenshots/ gets the deployment's picture and, from the latest
-// production deployment, the picture it had before, with out/screenshots/index.html to compare them.
 
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
