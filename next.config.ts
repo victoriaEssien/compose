@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/slides/**": exportFiles,
     "/api/render-check": exportFiles,
+    "/api/screenshots": exportFiles,
   },
   experimental: {
     // Photos are resized in the browser to 2160px before upload, which can still pass the 1 MB
