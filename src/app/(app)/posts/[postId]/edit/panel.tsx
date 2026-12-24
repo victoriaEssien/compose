@@ -1,13 +1,14 @@
 "use client";
 
-import { Check as CheckIcon, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
+import { ArrowRight, Check as CheckIcon, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import type { PlacementNote } from "@/placement/schema";
+import { findSlide } from "@/placement/note";
+import type { PlacementNote, SlideRef } from "@/placement/schema";
 import type { Check, SlideReport } from "@/slides/checks";
 import type {
   ImageSlotDef,
@@ -220,6 +221,37 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+/** Goes to the slide a note item is about, numbered as the post is now. */
+function SlideLink({
+  doc,
+  at,
+  current,
+  onGo,
+}: {
+  doc: PostData;
+  at: SlideRef | null;
+  current: number;
+  onGo: (index: number) => void;
+}) {
+  const target = findSlide(doc, at);
+  if (target === null) return null;
+  if (target === current) {
+    return <span className="text-muted-foreground shrink-0 py-1 text-xs">This slide</span>;
+  }
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="h-7 shrink-0 gap-1 px-2"
+      onClick={() => onGo(target)}
+      data-numeric
+    >
+      Slide {target + 1}
+      <ArrowRight aria-hidden />
+    </Button>
+  );
+}
+
 export function Panel({
   template,
   doc,
@@ -236,6 +268,7 @@ export function Panel({
   tab,
   onTab,
   onSelectSlot,
+  onSelectSlide,
   onPhotos,
   apply,
 }: {
@@ -255,6 +288,7 @@ export function Panel({
   tab: string;
   onTab: (tab: string) => void;
   onSelectSlot: (slot: string | null) => void;
+  onSelectSlide: (index: number) => void;
   onPhotos: (photos: PostPhoto[]) => void;
   apply: Apply;
 }) {
@@ -467,8 +501,9 @@ export function Panel({
           <section className="border-tone-border bg-tone-surface text-tone rounded-xl border p-3">
             <ul className="flex flex-col gap-1.5">
               {placement.mismatches.map((m, i) => (
-                <li key={i} className="text-pretty">
-                  {m}
+                <li key={i} className="flex items-start justify-between gap-2">
+                  <p className="py-1 text-pretty">{m.text}</p>
+                  <SlideLink doc={doc} at={m.at} current={index} onGo={onSelectSlide} />
                 </li>
               ))}
             </ul>
@@ -480,10 +515,13 @@ export function Panel({
             {left.length ? (
               <>
                 <ul className="mt-2.5 flex flex-col gap-2">
-                  {left.map((text, i) => (
-                    <li key={i} className="flex items-start gap-2 rounded-lg border p-2.5">
-                      <p className="min-w-0 flex-1 whitespace-pre-wrap">{text}</p>
-                      <CopyButton text={text} />
+                  {left.map((item, i) => (
+                    <li key={i} className="rounded-lg border p-2.5">
+                      <p className="whitespace-pre-wrap">{item.text}</p>
+                      <div className="mt-1.5 -mb-1 flex items-center justify-end gap-1">
+                        <SlideLink doc={doc} at={item.at} current={index} onGo={onSelectSlide} />
+                        <CopyButton text={item.text} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -498,9 +536,12 @@ export function Panel({
             <h3 className="font-semibold">Notes to Compose</h3>
             <ul className="mt-2 flex flex-col gap-2">
               {placement.instructions.map((instruction, i) => (
-                <li key={i}>
-                  <p className="font-medium">{instruction.quote}</p>
-                  <p className="text-muted-foreground mt-0.5 text-pretty">{instruction.effect}</p>
+                <li key={i} className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">{instruction.quote}</p>
+                    <p className="text-muted-foreground mt-0.5 text-pretty">{instruction.effect}</p>
+                  </div>
+                  <SlideLink doc={doc} at={instruction.at} current={index} onGo={onSelectSlide} />
                 </li>
               ))}
             </ul>

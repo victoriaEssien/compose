@@ -21,7 +21,8 @@
     "db:studio": "drizzle-kit studio",
     "slides": "tsx --tsconfig scripts/tsconfig.json scripts/render-slides.tsx",
     "landing-images": "tsx --tsconfig scripts/tsconfig.json scripts/landing-images.tsx",
-    "compare-placement": "tsx --tsconfig scripts/tsconfig.json --conditions=react-server scripts/compare-placement.ts"
+    "compare-placement": "tsx --tsconfig scripts/tsconfig.json --conditions=react-server scripts/compare-placement.ts",
+    "slot-capacity": "tsx --tsconfig scripts/tsconfig.json scripts/slot-capacity.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",

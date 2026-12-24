@@ -102,6 +102,13 @@ same `placeNotes` the app uses, and compares the result slot by slot with the pu
 makes paid API calls, so ask before running it; `pnpm compare-placement four opus` narrows it to one
 example and one model. The report goes to `out/placement/report.md`.
 
+`pnpm slot-capacity` measures what each text slot holds, in sample slides through local Chrome
+(free). For every slot it finds the longest text at full size that changes nothing else on the
+slide, and the longest that still works: fits its box and the slide, readable on a phone, covering
+no other slot. Rerun it after changing a template's layout, and set the slot's `chars` from it.
+Text grows in whole words, so a slot that holds a word or two, like the pin board's stamp, needs a
+direct check with real words.
+
 - Every slide is its own HTML document (`SlideDocument`), so the app's CSS never reaches it. The
   editor shows it the same way: `SlideFrame` (`src/components/slides/slide-frame.tsx`) writes the
   same shell into a same-origin iframe, renders the slide into it with its own React root, fits the

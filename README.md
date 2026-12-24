@@ -71,6 +71,7 @@ link to the Google account with the same email address on first sign-in.
 | `pnpm slides`            | Render every sample and local fixture post to PNGs and check them |
 | `pnpm landing-images`    | Re-render the slide pictures on the landing and sign-in pages     |
 | `pnpm compare-placement` | Place the local B&SB notes with each AI model and compare (paid)  |
+| `pnpm slot-capacity`     | Measure how much text every template slot holds in real renders   |
 | `pnpm db:generate`       | Generate a migration from the schema                              |
 | `pnpm db:migrate`        | Apply migrations                                                  |
 | `pnpm db:studio`         | Open Drizzle Studio                                               |

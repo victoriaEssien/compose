@@ -248,7 +248,7 @@ const update: SlideKind = {
       hint: "The book's title, as the user wrote it.",
       required: true,
       multiline: false,
-      chars: { fits: 28, max: 70 },
+      chars: { fits: 34, max: 50 },
     },
     author: {
       type: "text",
@@ -264,7 +264,7 @@ const update: SlideKind = {
       hint: 'Optional: how far along, in the user\'s words, such as "Page 212 of 480" or "45%". A number draws a progress bar.',
       required: false,
       multiline: false,
-      chars: { fits: 18, max: 34 },
+      chars: { fits: 18, max: 24 },
       nudge: { move: 24, rotate: 4 },
     },
     thoughts: {
@@ -273,7 +273,7 @@ const update: SlideKind = {
       hint: "What the user thinks of it so far, word for word.",
       required: true,
       multiline: true,
-      chars: { fits: 170, max: 330 },
+      chars: { fits: 190, max: 400 },
     },
     aside: {
       type: "text",
@@ -281,7 +281,7 @@ const update: SlideKind = {
       hint: "Optional: a short line of the user's in handwriting at the end.",
       required: false,
       multiline: false,
-      chars: { fits: 26, max: 50 },
+      chars: { fits: 26, max: 34 },
       nudge: { move: 30, rotate: 6 },
     },
   },

@@ -498,7 +498,7 @@ export const book: SlideKind = {
       hint: "The book's title, as the user wrote it.",
       required: true,
       multiline: false,
-      chars: { fits: 30, max: 60 },
+      chars: { fits: 50, max: 60 },
     },
     author: {
       type: "text",
@@ -514,7 +514,7 @@ export const book: SlideKind = {
       hint: "What the user thought of the book, in their words. Split only between sentences or lines.",
       required: true,
       multiline: true,
-      chars: { fits: 240, max: 420 },
+      chars: { fits: 300, max: 330 },
     },
     aside: {
       type: "text",
@@ -522,7 +522,7 @@ export const book: SlideKind = {
       hint: "Optional: one short line of the user's own, set in handwriting. Often the last line of their reaction.",
       required: false,
       multiline: false,
-      chars: { fits: 36, max: 70 },
+      chars: { fits: 30, max: 60 },
       nudge: { move: 80, rotate: 10 },
     },
   },

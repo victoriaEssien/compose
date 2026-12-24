@@ -322,7 +322,7 @@ export const cover: SlideKind = {
       hint: "The post's title. Its last word is set in italics.",
       required: true,
       multiline: false,
-      chars: { fits: 22, max: 40 },
+      chars: { fits: 28, max: 60 },
     },
     subtitle: {
       type: "text",
@@ -330,7 +330,7 @@ export const cover: SlideKind = {
       hint: "One line under the title.",
       required: false,
       multiline: false,
-      chars: { fits: 45, max: 90 },
+      chars: { fits: 90, max: 200 },
     },
   },
   variants: [{ id: "notebook", label: "Notebook page" }],

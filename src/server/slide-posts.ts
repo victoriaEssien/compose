@@ -2,7 +2,7 @@
 import "server-only";
 import { and, desc, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 
-import type { PlacementNote } from "@/placement/schema";
+import { type PlacementNote, placementNoteSchema } from "@/placement/schema";
 import { type PostData, postDataSchema, type Template } from "@/slides/contract";
 import { withoutPhoto } from "@/slides/edit";
 import { validatePost } from "@/slides/post";
@@ -101,7 +101,7 @@ export async function loadSlidePost(userId: string, postId: string): Promise<Sli
     template,
     document: document.data,
     photos: row.photos ?? [],
-    placement: row.placement,
+    placement: row.placement ? (placementNoteSchema.safeParse(row.placement).data ?? null) : null,
     updatedAt: row.updatedAt,
   };
 }

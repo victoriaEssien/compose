@@ -2,7 +2,7 @@ import type { SlotDef, Template } from "@/slides/contract";
 import type { PlacementPhoto } from "./schema";
 
 /** Bumped when the instructions change, so placements can be compared across versions. */
-export const PLACEMENT_PROMPT_VERSION = "place.v1";
+export const PLACEMENT_PROMPT_VERSION = "place.v2";
 
 export const PLACEMENT_SYSTEM = `You place a person's own words and photos into a social media post template. You never write copy.
 
@@ -21,7 +21,9 @@ Leave a slot out when nothing in the notes belongs there. Never fill a slot with
 
 Report, besides the slides:
 - leftovers: exact quotes of anything in the notes you did not place and that is not an instruction.
-- mismatches: short plain sentences to the person about content that does not match itself or the template, such as "Your title says five books. Your notes have four." Never suggest new wording.`;
+- mismatches: short plain sentences to the person about content that does not match itself or the template, such as "Your title says five books. Your notes have four." Never suggest new wording.
+
+Give each instruction and mismatch the number of the slide in your slides list it is about, so the person can go straight to it, or 0 when it is about none.`;
 
 function describeSlot(id: string, slot: SlotDef): string {
   const need = slot.required ? "required" : "optional";

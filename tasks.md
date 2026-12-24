@@ -28,9 +28,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Render service: done without a separate server. Chrome runs inside the Vercel export function (`@sparticuz/chromium`), saves the PNG or ZIP to Blob, and `/api/render-check` passed on production (2026-12-22). Move Chrome to its own server (Railway) only if cold starts are too slow, the function size limit is hit, or slides draw differently from local
   - [ ] Screenshot baselines must come from Vercel's Linux environment (`/api/render-check`), not Windows: fonts are bundled, but glyph smoothing differs by OS
 - [x] Slide fonts: Playfair Display, DM Sans and Caveat (Latin and Latin Extended, variable) and Noto Color Emoji (the COLRv1 build from Google Fonts) in `public/fonts/slides/`, with `fonts.css` and the OFL licences. Served by Compose to both the editor and export
-- [ ] App fonts: self-host Bricolage Grotesque and Inter for the interface. Check the licences
+- [x] App fonts: self-host Bricolage Grotesque and Inter for the interface. Check the licences
   - [x] Both are self-hosted by `next/font` at build time (done with the restyle). Also fixed: the font variables were on `<body>`, so v1 never actually rendered in Inter
-  - [ ] Confirm both licences and record them
+  - [x] Confirm both licences and record them (2026-12-23): Inter, Bricolage Grotesque and Geist Mono are all SIL Open Font License 1.1, read from the name tables of the files the build serves. The licences with each copyright line are in `public/fonts/app/`
 - [x] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
   - [ ] Check the signed-in pages (editor, Brand Kit, Assets, Settings) with a real account and data. The restyle was checked on a temporary route with made-up data, because the dev database may be production's
   - [ ] Check the 44px touch sizing on a real phone
@@ -52,7 +52,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
   - [ ] Gallery page in the app
   - [ ] Screenshot baselines, generated on Vercel (Linux)
 - [x] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
-- [ ] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
+- [x] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
+  - [x] `pnpm slot-capacity` measures what every text slot holds in real renders: the longest text at full size that changes nothing else, and the longest that still works (fits its box and the slide, readable on a phone, covers nothing, leaves the rest fitting)
+  - [x] Apply the numbers (2026-12-24), the tightest result across each template's layouts, rounded down. Book reaction 240/420 to 300/330, because the "cover on the right" layout holds about 330. Lowered where the layout holds less (recommendation and reading update titles, progress, asides, review title, pin board quote, stamp 12 to 10, caption 80 to 60, joke punchline). Raised where it holds much more (recommendation why, reading update thoughts, review text, side-by-side captions, joke setup and caption, conversation choices and prompt). Short labels such as author lines keep their numbers: there the room comes from the slide's slack, not the design
 
 ## Phase 15: editor (P0)
 
@@ -62,9 +64,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Template picker with real previews in the user's brand kit (`/posts/new`), then notes and photos on `/posts/new?template=…`. Photos are resized in the browser to 2160px and uploaded one at a time
 - [x] Editor shell per the canvas at `/posts/[postId]/edit`: filmstrip, stage with the selection drawn over the slide, side panel (Content, Design, From your notes). On a phone: stage, filmstrip row, then the panel (no bottom toolbar yet)
 - [x] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it. `SlideFrame` fits the text and reports what it measured
-- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
+- [x] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
   - [x] Each emoji font source is marked `tech(color-COLRv1)`, so Safari skips it and draws the device's own emoji in the editor; Chrome and the export keep Noto (2026-12-23)
-  - [ ] Check 😭 in the editor on an iPhone, and whether line breaks differ from the export. If they do, show the export render before download, or add the SVG build of Noto for Safari
+  - [x] Check 😭 in the editor on an iPhone, and an export from it: both work (2026-12-24, checked by the user)
 - [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
 - [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
 - [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
@@ -83,20 +85,20 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Placement stage (spec section 6.1): template, notes and photos in; placement JSON out. `src/placement/` (prompt, schema, `assemble`) and `src/server/ai/place.ts`, which retries once with the problems listed and keeps the cleaner result
 - [x] Word-for-word check in code (spec section 6.2): every placed quote is found in the notes character for character, with only whitespace and line breaks allowed to differ; failures are retried and never shown. Tests: "The girl said" never becomes "said by the girl"; lolll, LOVED IT and 😭 survive; the four-book notes place correctly; the five-versus-four title is flagged, not changed
 - [x] Instructions in the notes ("[thin book]", "red string murder board background?") steer the placement and never reach a slide
-- [ ] Placement note beside the filled slides: instructions read, leftovers, empty slots and mismatches, each linked to its slide
+- [x] Placement note beside the filled slides: instructions read, leftovers, empty slots and mismatches, each linked to its slide
   - [x] "From your notes" in the editor: mismatches, what was not placed (word for word, with Copy), instructions and what was done, unused photos, the notes themselves. Empty slots are checks
-  - [ ] Link each item to its slide
+  - [x] Link each item to its slide (2026-12-23): instructions and mismatches carry the slide the model names, mapped to the post's order; a leftover goes with the slide holding the text just before it in the notes. Each link finds its slide by a piece of its content, so it survives moving and removing slides, and shows nothing rather than a wrong slide. Notes stored before this still read
 - [ ] Dogfood: the three worked examples from pasted notes, each in under five minutes
 
 ## Phase 17: checks and export (P0)
 
-- [ ] Quality checks on the rendered slide (spec section 10): overflow, text too small on a phone, low-resolution photos, empty slots, leftovers, mismatches, nudged elements too close to the edge, dimensions. Never blocks export
+- [x] Quality checks on the rendered slide (spec section 10): overflow, text too small on a phone, low-resolution photos, empty slots, leftovers, mismatches, nudged elements too close to the edge, dimensions. Never blocks export. Dimensions need no check: every slide is drawn at its template's size
   - [x] Overflow, small type, low-resolution photos and empty required slots, measured in the browser (`src/slides/checks.ts`), in the editor header and on the export page. Leftovers and mismatches are in the editor's notes tab
-  - [ ] Nudged elements too close to the edge
-- [ ] PNG and ZIP export, numbered in order
+  - [x] Moved elements near the edge or over another slot (2026-12-23), compared with where the template put them, so a template's own layout is never flagged. Text that runs off the slide now counts as not fitting, and type size is read from the text itself (the review's verdict was always called small)
+- [x] PNG and ZIP export, numbered in order
   - [x] `/api/slides/[postId]` draws v2 posts with headless Chrome, photos inlined after an ownership check: a numbered ZIP, or `?slide=n` for one PNG, saved to Blob and downloaded from there. Chrome is the installed one locally and `@sparticuz/chromium` on Vercel
   - [x] Export a real post on production: works (2026-12-22, a pin board with its photo slots empty)
-  - [ ] Export a post with photos on production, to prove photos are inlined there too
+  - [x] Export a post with photos on production: works (2026-12-23, "Four books later..." with its four covers)
 - [x] Preview in the feed and on the profile grid (`/posts/[postId]/export`), the grid with your other posts' covers
 - [x] Retire what v2 replaced: Satori rendering, `measure.ts` and `fit.ts`, the nine developer templates, illustration generation, the v1 editor, its routes and AI pipeline (2026-12-23). The v1 tables and columns stay; dropping them is a migration to decide on separately
 

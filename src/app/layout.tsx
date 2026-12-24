@@ -7,7 +7,8 @@ import "./globals.css";
 /**
  * Inter carries the interface; Bricolage Grotesque sets the headings, at 700 with
  * negative tracking. next/font self-hosts both at build time, so no request goes
- * to Google from a visitor's browser.
+ * to Google from a visitor's browser. All three faces here are under the SIL Open
+ * Font License (checked in the served files); the licences are in public/fonts/app/.
  */
 const inter = Inter({
   variable: "--font-inter",

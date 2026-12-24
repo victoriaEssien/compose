@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bookRecap } from "./book-recap";
-import { slideChecks } from "./checks";
+import { type SlideReport, slideChecks } from "./checks";
 import {
   addItem,
   duplicateSlide,
@@ -159,6 +159,38 @@ describe("slideChecks", () => {
       [1, "cover"],
     ]);
     expect(checks[0].text).toBe("Book title is empty.");
+  });
+
+  const measured = (boxes: SlideReport["boxes"]): SlideReport => ({
+    empty: [],
+    overflow: [],
+    small: [],
+    lowRes: [],
+    boxes,
+  });
+  const box = (x: number, y: number, width: number, height: number) => [{ x, y, width, height }];
+
+  it("flags a moved element that ends up near the edge", () => {
+    const moved = setNudge(bookRecap, post(), 1, "cover", { x: -60, y: 0, rotate: 0 });
+    const report = measured({ cover: box(10, 300, 372, 558), title: box(460, 300, 500, 120) });
+    expect(slideChecks(bookRecap, moved, [undefined, report]).map((c) => c.text)).toEqual([
+      "Book cover is close to the edge.",
+    ]);
+  });
+
+  it("flags a moved element that now covers another slot", () => {
+    const moved = setNudge(bookRecap, post(), 1, "aside", { x: 0, y: 80, rotate: 0 });
+    const report = measured({ aside: box(460, 1050, 400, 90), reaction: box(460, 1100, 520, 200) });
+    expect(slideChecks(bookRecap, moved, [undefined, report]).map((c) => c.text)).toEqual([
+      "Handwritten line covers your reaction.",
+    ]);
+  });
+
+  it("leaves the template's own placement alone", () => {
+    const report = measured({ cover: box(10, 300, 372, 558), aside: box(460, 1000, 400, 90) });
+    expect(slideChecks(bookRecap, post(), [undefined, report])).toEqual([]);
+    const away = setNudge(bookRecap, post(), 1, "cover", { x: 40, y: 0, rotate: 0 });
+    expect(slideChecks(bookRecap, away, [undefined, report])).toEqual([]);
   });
 });
 

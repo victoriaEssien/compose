@@ -260,7 +260,7 @@ const joke: SlideKind = {
       hint: 'The first line of the joke, as the user wrote it, such as "Me: one more chapter".',
       required: true,
       multiline: true,
-      chars: { fits: 60, max: 140 },
+      chars: { fits: 90, max: 280 },
       nudge: { move: 24, rotate: 3 },
     },
     punchline: {
@@ -269,7 +269,7 @@ const joke: SlideKind = {
       hint: "The line that answers it, as the user wrote it.",
       required: true,
       multiline: true,
-      chars: { fits: 50, max: 120 },
+      chars: { fits: 90, max: 110 },
       nudge: { move: 30, rotate: 5 },
     },
     caption: {
@@ -278,7 +278,7 @@ const joke: SlideKind = {
       hint: "Optional: a short line of the user's in handwriting at the bottom.",
       required: false,
       multiline: false,
-      chars: { fits: 40, max: 80 },
+      chars: { fits: 90, max: 220 },
       nudge: { move: 24, rotate: 4 },
     },
   },

@@ -208,7 +208,7 @@ const review: SlideKind = {
       hint: "The book's title, as the user wrote it.",
       required: true,
       multiline: false,
-      chars: { fits: 30, max: 70 },
+      chars: { fits: 40, max: 44 },
     },
     author: {
       type: "text",
@@ -224,7 +224,7 @@ const review: SlideKind = {
       hint: "The user's review, word for word, in their paragraphs.",
       required: true,
       multiline: true,
-      chars: { fits: 260, max: 520 },
+      chars: { fits: 300, max: 600 },
     },
     verdict: {
       type: "text",
@@ -232,7 +232,7 @@ const review: SlideKind = {
       hint: "Optional: the user's one-line verdict, in handwriting at the end.",
       required: false,
       multiline: false,
-      chars: { fits: 26, max: 50 },
+      chars: { fits: 28, max: 100 },
       nudge: { move: 30, rotate: 6 },
     },
   },

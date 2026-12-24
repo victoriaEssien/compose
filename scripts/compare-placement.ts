@@ -183,6 +183,9 @@ const examples: Example[] = [
   { name: "pin-board", template: "pin-board", covers: [] },
 ];
 
+/** The slide a note item links to, for the report. */
+const on = (at: { n: number } | null) => (at ? ` (slide ${at.n})` : "");
+
 const plain = (text: string) =>
   text
     .replace(/[\u2018\u2019]/g, "'")
@@ -303,12 +306,14 @@ async function main() {
           ...(note.instructions.length
             ? [
                 "Read as instructions:",
-                ...note.instructions.map((i) => `- ${i.quote}: ${i.effect}`),
+                ...note.instructions.map((i) => `- ${i.quote}: ${i.effect}${on(i.at)}`),
               ]
             : []),
-          ...(note.leftovers.length ? ["Not placed:", ...note.leftovers.map((l) => `- ${l}`)] : []),
+          ...(note.leftovers.length
+            ? ["Not placed:", ...note.leftovers.map((l) => `- ${l.text}${on(l.at)}`)]
+            : []),
           ...(note.mismatches.length
-            ? ["Mismatches:", ...note.mismatches.map((m) => `- ${m}`)]
+            ? ["Mismatches:", ...note.mismatches.map((m) => `- ${m.text}${on(m.at)}`)]
             : []),
           ...(note.unusedPhotos.length ? [`Photos not used: ${note.unusedPhotos.join(", ")}`] : []),
           "",
