@@ -47,9 +47,26 @@ export function Page({
   );
 }
 
-/** The account name in capitals, then the handle when the brand kit has one. */
+/**
+ * The account name in capitals, then the handle when the brand kit has one. Without a handle it
+ * is the bare name span: a wrapper shifts centred labels by a fraction of a pixel.
+ */
 export function AccountName({ ctx, color }: { ctx: SlideContext; color?: string }) {
   const { brandName, handle } = ctx.theme;
+  const name = (
+    <span
+      style={{
+        fontWeight: 700,
+        fontSize: 22,
+        letterSpacing: ".18em",
+        textTransform: "uppercase",
+        color,
+      }}
+    >
+      {brandName}
+    </span>
+  );
+  if (!handle) return name;
   return (
     <span
       style={{
@@ -59,14 +76,11 @@ export function AccountName({ ctx, color }: { ctx: SlideContext; color?: string 
         minWidth: 0,
         overflow: "hidden",
         whiteSpace: "nowrap",
-        fontSize: 22,
         color,
       }}
     >
-      <span style={{ fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase" }}>
-        {brandName}
-      </span>
-      {handle && <span style={{ fontWeight: 500, letterSpacing: ".02em" }}>@{handle}</span>}
+      {name}
+      <span style={{ fontWeight: 500, fontSize: 22, letterSpacing: ".02em" }}>@{handle}</span>
     </span>
   );
 }

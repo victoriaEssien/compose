@@ -32,7 +32,8 @@ function repository(): string | null {
   if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
   try {
     const origin = execFileSync("git", ["remote", "get-url", "origin"], { encoding: "utf8" });
-    return origin.match(/github\.com[:/]([^/]+\/[^/.\s]+)/)?.[1] ?? null;
+    // Also an SSH host alias such as git@github.com-personal:owner/name.git.
+    return origin.match(/github\.com[^:/]*[:/]([^/\s]+\/[^/\s]+?)(?:\.git)?\s*$/)?.[1] ?? null;
   } catch {
     return null;
   }
@@ -157,6 +158,7 @@ async function main() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   const live = changed.length ? await production() : null;
+  if (changed.length && !live) console.warn("No production deployment found: no before pictures.");
   const liveDrawn =
     live && live !== target
       ? await getJson<Drawn>(`${live}/api/screenshots`).catch(() => null)
