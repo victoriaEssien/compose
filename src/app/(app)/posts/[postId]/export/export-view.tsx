@@ -50,7 +50,9 @@ function FeedPreview({
         >
           {theme.brandName.slice(0, 1).toUpperCase()}
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{theme.brandName}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+          {theme.handle || theme.brandName}
+        </span>
         <MoreHorizontal className="text-muted-foreground size-5" aria-hidden />
       </div>
       <div className="relative">

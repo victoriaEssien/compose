@@ -106,6 +106,13 @@ describe("slides", () => {
     expect(validatePost(added.post, bookRecap)).toEqual([]);
   });
 
+  it("switches off on a new book what the last book has switched off", () => {
+    const start = post();
+    start.slides[3] = { ...start.slides[3], hidden: ["doodles", "tape"] };
+    const added = addItem(bookRecap, start, 1)!;
+    expect(added.post.slides[added.index].hidden).toEqual(["doodles", "tape"]);
+  });
+
   it("adds at the end of the books when the slide chosen is not a book", () => {
     expect(addItem(bookRecap, post(), 0)!.index).toBe(4);
   });

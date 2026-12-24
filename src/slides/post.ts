@@ -9,7 +9,7 @@ import type {
   Template,
 } from "./contract";
 import { curlyQuotes } from "./text";
-import type { SlideTheme } from "./theme";
+import { type DecorationLevel, decorationsOff, type SlideTheme } from "./theme";
 
 /** A slide of `kind` with nothing in it yet and every option at its default. */
 export function blankSlide(kind: SlideKind, variant: string): SlideData {
@@ -33,6 +33,27 @@ export function newPost(template: Template, items = 1): PostData {
     return Array.from({ length: count }, (_, i) => blankSlide(kind, variantFor(kind, i)));
   });
   return { template: { id: template.id, version: template.version }, slides };
+}
+
+/**
+ * The post with the ornaments its brand's decoration level leaves off switched off on every slide.
+ * For new posts and previews only: a saved post keeps the switches its slides have.
+ */
+export function withDecorationLevel(
+  template: Template,
+  post: PostData,
+  level: DecorationLevel,
+): PostData {
+  const off = decorationsOff[level];
+  if (!off.length) return post;
+  return {
+    ...post,
+    slides: post.slides.map((slide) => {
+      const kind = template.kinds[slide.kind];
+      const add = kind.decorations.map((d) => d.id).filter((id) => off.includes(id));
+      return { ...slide, hidden: [...new Set([...slide.hidden, ...add])] };
+    }),
+  };
 }
 
 /** Everything wrong with a post for its template, in plain words. Empty when it is valid. */

@@ -4,7 +4,7 @@ import type { SlideContext, SlideKind, SlotDef, Template } from "../contract";
 import { Sparkle, Tape } from "../decorations";
 import { portrait } from "../document";
 import { fitProps } from "../fit";
-import { fonts, Page, ruled } from "../parts";
+import { AccountName, fonts, Page, ruled } from "../parts";
 import { SlotImage, SlotText } from "../slots";
 import { alpha } from "../theme";
 
@@ -118,16 +118,7 @@ function CompareSlide(ctx: SlideContext) {
             justifyContent: "center",
           }}
         >
-          <span
-            style={{
-              fontWeight: 700,
-              fontSize: 22,
-              letterSpacing: ".18em",
-              textTransform: "uppercase",
-            }}
-          >
-            {ctx.theme.brandName}
-          </span>
+          <AccountName ctx={ctx} />
         </div>
       )}
 

@@ -361,4 +361,5 @@ exported.
 
 - **Render service host.** Where Chrome runs, and how fast a cold start is.
 - **Fonts.** How further faces are added, and their licences.
-- **Booked & Slightly Busy handle.** Unknown; previews show the account name until it is set.
+- **Booked & Slightly Busy handle.** Entered on the Brand page; until then, previews show the
+  account name and slides show the name alone.

@@ -5,15 +5,17 @@ import { SlideFill } from "@/components/slides/slide-frame";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Template } from "@/slides/contract";
+import { withDecorationLevel } from "@/slides/post";
 import { isCarousel, latestTemplates, slideRange } from "@/slides/registry";
 import { templateExamples } from "@/slides/samples";
 import type { SlideTheme } from "@/slides/theme";
 
-/** Every slide of a template's made-up examples, in order. */
-function exampleSlides(template: Template) {
-  return (templateExamples[template.id] ?? []).flatMap((post) =>
-    post.slides.map((_, index) => ({ post, index })),
-  );
+/** Every slide of a template's made-up examples, in order, decorated as the brand starts posts. */
+function exampleSlides(template: Template, theme: SlideTheme) {
+  return (templateExamples[template.id] ?? []).flatMap((example) => {
+    const post = withDecorationLevel(template, example, theme.decoration);
+    return post.slides.map((_, index) => ({ post, index }));
+  });
 }
 
 function UseTemplate({ template }: { template: Template }) {
@@ -40,7 +42,7 @@ export function TemplateGallery({ theme }: { theme: SlideTheme }) {
         <SectionHeader title="Carousels" />
         <div className="grid grid-cols-1 gap-12">
           {carousels.map((template) => {
-            const slides = exampleSlides(template);
+            const slides = exampleSlides(template, theme);
             return (
               <article key={template.id} aria-labelledby={`template-${template.id}`}>
                 <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -82,7 +84,7 @@ export function TemplateGallery({ theme }: { theme: SlideTheme }) {
         <SectionHeader title="Single posts" />
         <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {singles.map((template) => {
-            const slides = exampleSlides(template);
+            const slides = exampleSlides(template, theme);
             return (
               <article
                 key={template.id}

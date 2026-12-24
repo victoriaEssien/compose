@@ -28,3 +28,21 @@ describe("slideThemeSchema", () => {
     expect(result.error?.issues[0].message).toBe("Give your slides a name");
   });
 });
+
+describe("slideThemeSchema", () => {
+  it("loads a kit saved before the handle and decoration level existed", () => {
+    const older: Partial<typeof sampleTheme> = { ...sampleTheme };
+    delete older.handle;
+    delete older.decoration;
+    const parsed = slideThemeSchema.parse(older);
+    expect(parsed.handle).toBe("");
+    expect(parsed.decoration).toBe("full");
+  });
+
+  it("keeps a handle without its @, and refuses one Instagram would", () => {
+    expect(slideThemeSchema.parse({ ...sampleTheme, handle: " @book.club_2 " }).handle).toBe(
+      "book.club_2",
+    );
+    expect(slideThemeSchema.safeParse({ ...sampleTheme, handle: "book club" }).success).toBe(false);
+  });
+});

@@ -117,7 +117,10 @@ export function setNudge(
   return replaceSlide(post, index, { ...slide, nudges });
 }
 
-/** A blank repeated slide after `after` (or at the end of the group). Returns its index. */
+/**
+ * A blank repeated slide after `after` (or at the end of the group), with the same decorations
+ * switched off as the group's last slide. Returns its index.
+ */
 export function addItem(template: Template, post: PostData, after?: number) {
   const group = repeatGroup(template, post);
   if (!group || group.count >= group.max) return null;
@@ -125,6 +128,8 @@ export function addItem(template: Template, post: PostData, after?: number) {
   const at =
     after !== undefined && after >= group.start && after <= group.end ? after + 1 : group.end + 1;
   const slide = blankSlide(kind, variantFor(kind, group.count));
+  const like = post.slides[group.end];
+  if (like) slide.hidden = [...like.hidden];
   const slides = [...post.slides];
   slides.splice(at, 0, slide);
   return { post: withSlides(post, slides), index: at };

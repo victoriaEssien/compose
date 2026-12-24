@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { bookRecap } from "./book-recap";
 import { type PostData, postDataSchema } from "./contract";
-import { newPost, slideContext, validatePost, variantFor } from "./post";
+import { newPost, slideContext, validatePost, variantFor, withDecorationLevel } from "./post";
 import { getTemplate, latestTemplates, templates } from "./registry";
 import { samples, templateExamples, templateSamples } from "./samples";
 import { unbroken } from "./slots";
@@ -213,5 +213,37 @@ describe("unbroken", () => {
     const html = renderToStaticMarkup(unbroken("Pippa Fitz-Amobi’s brains"));
     expect(html).toBe('Pippa <span style="white-space:nowrap">Fitz-Amobi’s</span> brains');
     expect(unbroken("No hyphens - here")).toBe("No hyphens - here");
+  });
+});
+
+describe("withDecorationLevel", () => {
+  it("leaves off only ornaments, and only on slides that have them", () => {
+    const post = withDecorationLevel(bookRecap, newPost(bookRecap, 1), "minimal");
+    const [cover, book, closing] = post.slides.map((slide) => slide.hidden);
+    expect(cover).toEqual(["tape", "doodles", "shelf", "swipe", "grain"]);
+    expect(book).toEqual(["tape", "doodles", "grain"]);
+    expect(closing).toEqual(["doodles", "tape", "turn", "grain"]);
+  });
+
+  it("keeps what a slide already has off, once, and changes nothing at full", () => {
+    const post = newPost(bookRecap, 1);
+    post.slides[1].hidden = ["doodles", "number"];
+    expect(withDecorationLevel(bookRecap, post, "light").slides[1].hidden).toEqual([
+      "doodles",
+      "number",
+    ]);
+    expect(withDecorationLevel(bookRecap, post, "full")).toBe(post);
+  });
+});
+
+describe("account name", () => {
+  it("is followed by the handle once the brand kit has one", () => {
+    const post = newPost(bookRecap, 1);
+    const draw = (handle: string) => {
+      const ctx = slideContext(post, bookRecap, { ...theme, handle }, 1);
+      return renderToStaticMarkup(ctx.kind.render(ctx));
+    };
+    expect(draw("booked.busy")).toContain("@booked.busy");
+    expect(draw("")).not.toContain("@");
   });
 });

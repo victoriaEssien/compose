@@ -6,7 +6,9 @@ import { SlideFill } from "@/components/slides/slide-frame";
 import { listPhotoLibrary } from "@/server/assets";
 import { requireUserId } from "@/server/auth";
 import { loadSlideTheme } from "@/server/brand";
+import { withDecorationLevel } from "@/slides/post";
 import { latestTemplate, latestTemplates, templateShape } from "@/slides/registry";
+import type { Template } from "@/slides/contract";
 import { templateSamples } from "@/slides/samples";
 import { NotesForm } from "./notes-form";
 
@@ -28,8 +30,14 @@ export default async function Page({
   const [{ template: chosen }, theme] = await Promise.all([searchParams, loadSlideTheme(userId)]);
   const template = chosen ? latestTemplate(chosen) : undefined;
 
+  // Samples are shown decorated as this brand's new posts start.
+  const sampleFor = (t: Template) => {
+    const sample = templateSamples[t.id];
+    return sample && { ...sample, post: withDecorationLevel(t, sample.post, theme.decoration) };
+  };
+
   if (template) {
-    const sample = templateSamples[template.id];
+    const sample = sampleFor(template);
     const library = await listPhotoLibrary(userId);
     return (
       <div>
@@ -51,7 +59,7 @@ export default async function Page({
       <PageHeader title="New post" />
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {latestTemplates.map((t) => {
-          const sample = templateSamples[t.id];
+          const sample = sampleFor(t);
           return (
             <li key={t.id}>
               <Link
