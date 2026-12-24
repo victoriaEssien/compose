@@ -245,7 +245,7 @@ function sideSlots(side: "left" | "right", name: string): Record<string, SlotDef
       hint: `The user's caption under the ${side} picture.`,
       required: true,
       multiline: false,
-      chars: { fits: 40, max: 90 },
+      chars: { fits: 100, max: 240 },
     },
   };
 }

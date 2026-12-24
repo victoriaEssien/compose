@@ -206,7 +206,7 @@ export const closing: SlideKind = {
       hint: "The question that starts the conversation in the comments.",
       required: true,
       multiline: false,
-      chars: { fits: 40, max: 90 },
+      chars: { fits: 50, max: 140 },
     },
     prompt: {
       type: "text",
@@ -214,7 +214,7 @@ export const closing: SlideKind = {
       hint: "Optional: the user's own line asking people to comment.",
       required: false,
       multiline: false,
-      chars: { fits: 70, max: 130 },
+      chars: { fits: 80, max: 250 },
     },
   },
   variants: [{ id: "notebook", label: "Notebook page" }],

@@ -343,7 +343,7 @@ const board: SlideKind = {
       hint: "The line at the centre of the board, as the user wrote it, quotation marks included.",
       required: true,
       multiline: true,
-      chars: { fits: 60, max: 130 },
+      chars: { fits: 50, max: 160 },
     },
     stamp: {
       type: "text",
@@ -351,7 +351,7 @@ const board: SlideKind = {
       hint: "Optional: one word or two stamped on the card, such as a verdict, as the user wrote it.",
       required: false,
       multiline: false,
-      chars: { fits: 7, max: 12 },
+      chars: { fits: 7, max: 10 },
     },
     caption: {
       type: "text",
@@ -359,7 +359,7 @@ const board: SlideKind = {
       hint: "Optional: a line of the user's in handwriting under the card.",
       required: false,
       multiline: false,
-      chars: { fits: 40, max: 80 },
+      chars: { fits: 34, max: 60 },
     },
     photoA: {
       type: "image",

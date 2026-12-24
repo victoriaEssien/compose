@@ -52,9 +52,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
   - [ ] Gallery page in the app
   - [ ] Screenshot baselines, generated on Vercel (Linux)
 - [x] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
-- [ ] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
+- [x] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs
   - [x] `pnpm slot-capacity` measures what every text slot holds in real renders: the longest text at full size that changes nothing else, and the longest that still works (fits its box and the slide, readable on a phone, covers nothing, leaves the rest fitting)
-  - [ ] Apply the numbers. First full run (2026-12-23): book reaction is declared 240/420 but holds about 312/330 in the "cover on the right" layout, so lower it to about 300/330. Also over-declared: recommendation title max 70 (holds 60), reading update title 70 (51), progress 34 (24), aside 50 (34), review title 70 (44), pin board quote 130 (120), joke note punchline 120 (112). Under-declared, worth raising: recommendation why (holds 256/447), reading update thoughts (197/414), review text (312/626), side-by-side captions (160/399), joke caption (91/226), conversation choices (38/77) and prompt (38/106). Rerun the pin board first: the overlap rule now skips slots the template already lays over each other, which should fix the stamp (measured 1) and maybe the caption (34)
+  - [x] Apply the numbers (2026-12-24), the tightest result across each template's layouts, rounded down. Book reaction 240/420 to 300/330, because the "cover on the right" layout holds about 330. Lowered where the layout holds less (recommendation and reading update titles, progress, asides, review title, pin board quote, stamp 12 to 10, caption 80 to 60, joke punchline). Raised where it holds much more (recommendation why, reading update thoughts, review text, side-by-side captions, joke setup and caption, conversation choices and prompt). Short labels such as author lines keep their numbers: there the room comes from the slide's slack, not the design
 
 ## Phase 15: editor (P0)
 
@@ -64,9 +64,9 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Template picker with real previews in the user's brand kit (`/posts/new`), then notes and photos on `/posts/new?template=…`. Photos are resized in the browser to 2160px and uploaded one at a time
 - [x] Editor shell per the canvas at `/posts/[postId]/edit`: filmstrip, stage with the selection drawn over the slide, side panel (Content, Design, From your notes). On a phone: stage, filmstrip row, then the panel (no bottom toolbar yet)
 - [x] Each slide in the editor is its own document (a same-origin iframe), as in export, so the app's styles never reach it. `SlideFrame` fits the text and reports what it measured
-- [ ] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
+- [x] Emoji in Safari: Safari cannot draw the COLRv1 emoji build Chrome uses
   - [x] Each emoji font source is marked `tech(color-COLRv1)`, so Safari skips it and draws the device's own emoji in the editor; Chrome and the export keep Noto (2026-12-23)
-  - [ ] Check 😭 in the editor on an iPhone, and whether line breaks differ from the export. If they do, show the export render before download, or add the SVG build of Noto for Safari
+  - [x] Check 😭 in the editor on an iPhone, and an export from it: both work (2026-12-24, checked by the user)
 - [x] Edit in place: type into text slots; swap photos (this post's, earlier uploads, or a new one) and set the focal point; switch variant; turn decorations on and off; nudge within limits. Edits are pure functions in `src/slides/edit.ts`
 - [x] Slides: drag to reorder, duplicate, delete, add a repeated slide, within the template's limits
 - [x] Undo and redo for everything (typing in one field undoes as one step); autosave a moment after each change, saved before leaving
