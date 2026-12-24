@@ -4,6 +4,8 @@ import { z } from "zod";
 // map with model-chosen keys is something structured output handles poorly. Every list is
 // required, so an empty answer is explicit.
 
+// A plain number, not .int(): Zod gives an integer huge minimum and maximum bounds, which
+// structured output may refuse. assemble rounds it.
 const SLIDE =
   "Which slide in your slides list this is about, counting from 1, or 0 when it is about none.";
 
@@ -44,7 +46,7 @@ export const placementSchema = z.object({
       z.object({
         quote: z.string().describe("The instruction, copied exactly from the notes."),
         effect: z.string().describe("What you did about it, in a few plain words."),
-        slide: z.number().int().describe(SLIDE),
+        slide: z.number().describe(SLIDE),
       }),
     )
     .describe("Parts of the notes that are directions to you rather than text for the post."),
@@ -57,7 +59,7 @@ export const placementSchema = z.object({
     .array(
       z.object({
         text: z.string().describe("One short sentence to the person."),
-        slide: z.number().int().describe(SLIDE),
+        slide: z.number().describe(SLIDE),
       }),
     )
     .describe(

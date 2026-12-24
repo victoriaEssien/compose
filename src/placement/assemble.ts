@@ -42,7 +42,7 @@ export function assemble(
   const problems: string[] = [];
   /** By the model's slide number, or null for one assemble finds itself. */
   const mismatches: { text: string; n: number | null }[] = placement.mismatches
-    .map((m) => ({ text: m.text.trim(), n: m.slide }))
+    .map((m) => ({ text: m.text.trim(), n: Math.round(m.slide) }))
     .filter((m) => m.text);
   const rejected: PlacementNote["rejected"] = [];
   const placed: Range[] = [];
@@ -63,7 +63,7 @@ export function assemble(
     instructions.push({
       quote: found.text,
       effect: instruction.effect.trim(),
-      n: instruction.slide,
+      n: Math.round(instruction.slide),
     });
   }
 
