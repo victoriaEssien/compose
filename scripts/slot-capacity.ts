@@ -3,6 +3,7 @@
 //
 //   pnpm slot-capacity            every template
 //   pnpm slot-capacity recap      only templates whose id contains "recap"
+//   pnpm slot-capacity --fonts modern   with another font set (theme.ts), Classic by default
 //
 // For every text slot of every slide kind, in each sample slide of that kind (so the other slots
 // hold typical content), the slot gets longer and longer made-up prose, and is measured against
@@ -21,7 +22,16 @@ import { blankSlide } from "../src/slides/post";
 import { latestTemplates } from "../src/slides/registry";
 import { slideHtml } from "../src/slides/render";
 import { samples } from "../src/slides/samples";
-import { sampleTheme } from "../src/slides/theme";
+import { fontSets, sampleTheme } from "../src/slides/theme";
+
+const args = process.argv.slice(2);
+const fontsAt = args.indexOf("--fonts");
+const fontSet = (() => {
+  const set = fontsAt >= 0 ? fontSets.find((f) => f.id === args[fontsAt + 1]) : fontSets[0];
+  if (!set) throw new Error(`Font sets: ${fontSets.map((f) => f.id).join(", ")}`);
+  return set;
+})();
+const theme = { ...sampleTheme, fonts: fontSet.fonts };
 
 // Made up, in the voice of a reading account, so word lengths and punctuation are typical.
 const PROSE =
@@ -70,7 +80,7 @@ async function measureWith(
     template: { id: template.id, version: template.version },
     slides: [{ ...slide, slots: { ...slide.slots, [slot]: text } }],
   };
-  const all = await renderer.measure(slideHtml(post, 0, sampleTheme), template.format);
+  const all = await renderer.measure(slideHtml(post, 0, theme), template.format);
   return new Map(all.map((m) => [m.slot, m]));
 }
 
@@ -131,7 +141,9 @@ async function longest(ok: (text: string) => Promise<boolean>, hi = 1600) {
 }
 
 async function main() {
-  const words = process.argv.slice(2).map((w) => w.toLowerCase());
+  const words = args
+    .filter((_, i) => fontsAt < 0 || (i !== fontsAt && i !== fontsAt + 1))
+    .map((w) => w.toLowerCase());
   const templates = latestTemplates.filter(
     (t) => !words.length || words.some((w) => t.id.includes(w)),
   );
@@ -139,6 +151,7 @@ async function main() {
     "/fonts/": path.join(process.cwd(), "public", "fonts"),
   });
   try {
+    console.log(`Font set: ${fontSet.label}`);
     console.log("template / kind / slot  [context]: declared fits/max -> measured fits/max");
     for (const template of templates) {
       for (const [kindId, kind] of Object.entries(template.kinds)) {

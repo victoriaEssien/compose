@@ -360,6 +360,8 @@ exported.
 ## 17. Open questions
 
 - **Render service host.** Where Chrome runs, and how fast a cold start is.
-- **Fonts.** How further faces are added, and their licences.
+- **Fonts.** Added a whole set at a time (headlines, text, notes) from Fontsource's builds of
+  Google Fonts, all SIL Open Font License, and measured for slot capacities before they are
+  offered. Classic, Editorial and Modern so far.
 - **Booked & Slightly Busy handle.** Entered on the Brand page; until then, previews show the
   account name and slides show the name alone.

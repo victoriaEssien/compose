@@ -36,6 +36,39 @@ export type SlideTheme = {
   };
 };
 
+export type FontSet = { id: string; label: string; fonts: SlideTheme["fonts"] };
+
+/**
+ * The font sets a brand kit chooses from: headlines, text and handwritten notes. Templates are
+ * measured with every set, so each slot's `chars` holds in all of them.
+ */
+export const fontSets: FontSet[] = [
+  {
+    id: "classic",
+    label: "Classic",
+    fonts: { display: "Playfair Display", body: "DM Sans", hand: "Caveat" },
+  },
+  {
+    id: "editorial",
+    label: "Editorial",
+    fonts: { display: "Fraunces", body: "Work Sans", hand: "Caveat" },
+  },
+  {
+    id: "modern",
+    label: "Modern",
+    fonts: { display: "Plus Jakarta Sans", body: "Inter", hand: "Playpen Sans" },
+  },
+];
+
+export function fontSetOf(fonts: SlideTheme["fonts"]): FontSet | undefined {
+  return fontSets.find(
+    (set) =>
+      set.fonts.display === fonts.display &&
+      set.fonts.body === fonts.body &&
+      set.fonts.hand === fonts.hand,
+  );
+}
+
 export const bookedAndSlightlyBusy: SlideTheme = {
   brandName: "Booked & Slightly Busy",
   tagline: "For people with books to read and things to do.",
@@ -142,11 +175,9 @@ export const slideThemeSchema = z.object({
     soft: hex,
     accent: hex,
   }),
-  fonts: z.object({
-    display: z.literal("Playfair Display"),
-    body: z.literal("DM Sans"),
-    hand: z.literal("Caveat"),
-  }),
+  fonts: z
+    .object({ display: z.string(), body: z.string(), hand: z.string() })
+    .refine((fonts) => fontSetOf(fonts), "Choose one of the font sets"),
 });
 
 export type DecorationLevel = "full" | "light" | "minimal";
