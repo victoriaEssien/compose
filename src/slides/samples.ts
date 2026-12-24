@@ -303,3 +303,15 @@ export const templateSamples: Record<string, { post: PostData; slide: number }> 
   conversation: { post: thisOrThat, slide: 0 },
   recommendations: { post: picks, slide: 1 },
 };
+
+/** The made-up posts the Templates page shows for each template: every slide of each. */
+export const templateExamples: Record<string, PostData[]> = {
+  "book-recap": [recap],
+  recommendations: [picks],
+  "reading-update": [update],
+  review: [review],
+  "side-by-side": [compare],
+  "pin-board": [board],
+  "reader-humour": [chat, note],
+  conversation: [question, thisOrThat],
+};

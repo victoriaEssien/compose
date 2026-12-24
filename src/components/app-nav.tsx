@@ -1,6 +1,6 @@
 "use client";
 
-import { Images, LayoutGrid, Palette } from "lucide-react";
+import { Images, LayoutGrid, LayoutTemplate, Palette } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/dashboard", label: "Posts", Icon: LayoutGrid },
+  { href: "/templates", label: "Templates", Icon: LayoutTemplate },
   { href: "/brand", label: "Brand Kit", Icon: Palette },
   { href: "/assets", label: "Assets", Icon: Images },
 ];
@@ -18,7 +19,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /**
- * The three places your posts live. `bar` is the desktop header: text only, set
+ * The four places in the app. `bar` is the desktop header: text only, set
  * in a row. `list` is the phone menu: stacked, with icons, at a 44px height.
  */
 export function AppNav({

@@ -5,7 +5,7 @@ import { bookRecap } from "./book-recap";
 import { type PostData, postDataSchema } from "./contract";
 import { newPost, slideContext, validatePost, variantFor } from "./post";
 import { getTemplate, latestTemplates, templates } from "./registry";
-import { samples, templateSamples } from "./samples";
+import { samples, templateExamples, templateSamples } from "./samples";
 import { unbroken } from "./slots";
 import { bookedAndSlightlyBusy as theme } from "./theme";
 
@@ -181,6 +181,15 @@ describe("templates", () => {
     for (const template of latestTemplates) {
       const sample = templateSamples[template.id];
       expect(sample?.post.template.id, template.id).toBe(template.id);
+    }
+  });
+
+  it("shows every template on the Templates page with its own posts", () => {
+    for (const template of latestTemplates) {
+      const examples = templateExamples[template.id] ?? [];
+      expect(examples.length, template.id).toBeGreaterThan(0);
+      for (const post of examples)
+        expect(post.template, template.id).toEqual({ id: template.id, version: template.version });
     }
   });
 
