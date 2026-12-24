@@ -134,8 +134,10 @@ Then one for each of the account's other pillars:
 
 ### 4.3 How templates are made
 
-Templates are written in code in this repository. Each has example content (the account's real posts)
-and screenshot tests, so a change to a template can't silently break posts made with it. A slide
+Templates are written in code in this repository. Each has made-up example content, committed and
+shown on the Templates page in the person's slide style; the account's real posts, kept out of the
+public repository; and screenshot tests, so a change to a template can't silently break posts made
+with it. A slide
 records the template version it was made with; a newer version is offered, never forced. There is no
 in-app template builder. Later, a user can save a filled-in post as their own starting point.
 

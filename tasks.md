@@ -49,7 +49,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Pin board single post (the murder board)
 - [ ] Template gallery page with the three worked examples as fixtures, and screenshot tests drawn by the Vercel export function
   - [x] `pnpm slides`: renders the samples and the local fixtures (the three worked examples, gitignored in `fixtures/bsb/`), checks every slide and writes a contact sheet
-  - [ ] Gallery page in the app
+  - [x] Gallery page in the app: Templates in the menu shows every slide of each template's made-up examples in your slide style, carousels as rows that scroll sideways and single posts in a grid, each with "Use this template". The real worked examples stay local: they are unposted and the repository is public
   - [ ] Screenshot baselines, generated on Vercel (Linux)
 - [x] Text fitting in the browser: type shrinks within each slot's limits, then reports overflow
 - [x] Tune each slot's `chars` capacity (used by placement) against real renders once placement runs

@@ -70,6 +70,9 @@ function itself. The v1 renderer (Satori) and its templates are gone.
   loads the real package, which throws. Bundled, Next swaps in its empty module.
 - `/api/render-check` (signed in) draws the first sample slide and returns the PNG, with the
   browser version, timings and any problems in `X-Render-*` headers. Use it to check a deploy.
+- `/templates` shows every slide of each template's made-up examples (`templateExamples` in
+  `src/slides/samples.ts`) in the signed-in person's slide style. A new template needs an entry
+  there; a test checks every template has one.
 - `/brand` edits `brand.theme` (the slide style: name, tagline, nine colours). Presets and the
   contrast check live in `src/slides/theme.ts`; a hard-to-read text colour warns and never
   blocks. The v1 Brand Kit columns on the same row are still seeded for new users; nothing reads them.

@@ -40,11 +40,20 @@ export function latestTemplate(id: string): Template | undefined {
   return latestTemplates.find((t) => t.id === id);
 }
 
-/** "Carousel, 3 to 20 slides" or "Single post", from the template's sequence. */
-export function templateShape(template: Template): string {
+/** True when a post can have more than one slide. */
+export function isCarousel(template: Template): boolean {
+  return template.sequence.some((step) => step.repeat) || template.sequence.length > 1;
+}
+
+/** "3 to 20 slides" or "3 slides", from the template's sequence. */
+export function slideRange(template: Template): string {
   const fixed = template.sequence.filter((step) => !step.repeat).length;
   const repeat = template.sequence.find((step) => step.repeat)?.repeat;
-  if (!repeat && fixed === 1) return "Single post";
-  if (!repeat) return `Carousel, ${fixed} slides`;
-  return `Carousel, ${fixed + repeat.min} to ${fixed + repeat.max} slides`;
+  if (!repeat) return fixed === 1 ? "1 slide" : `${fixed} slides`;
+  return `${fixed + repeat.min} to ${fixed + repeat.max} slides`;
+}
+
+/** "Carousel, 3 to 20 slides" or "Single post", from the template's sequence. */
+export function templateShape(template: Template): string {
+  return isCarousel(template) ? `Carousel, ${slideRange(template)}` : "Single post";
 }
