@@ -1,5 +1,6 @@
 /** Draws a v2 post's slides as PNGs for download (spec 11), with headless Chrome. */
 import "server-only";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 import { env } from "@/lib/env";
@@ -8,6 +9,7 @@ import type { PostData } from "@/slides/contract";
 import { getTemplate } from "@/slides/registry";
 import { slideHtml } from "@/slides/render";
 import { samples } from "@/slides/samples";
+import { shots } from "@/slides/shots";
 import { sampleTheme, type SlideTheme } from "@/slides/theme";
 import { isOwnPhoto, type SlidePost } from "./slide-posts";
 
@@ -130,5 +132,36 @@ export async function renderCheck() {
       ms: Math.round(rendered.ms),
       browser: renderer.version,
     };
+  });
+}
+
+/**
+ * The screenshot tests' slides (shots.ts), drawn here. A SHA-256 of each picture, which is the
+ * same on every run of the same code and Chrome, with anything that did not render.
+ */
+export async function drawShots() {
+  return withRenderer(async (renderer) => {
+    const drawn = [];
+    for (const { name, post, index } of shots) {
+      const template = getTemplate(post.template.id, post.template.version)!;
+      const rendered = await renderer.render(slideHtml(post, index, sampleTheme), template.format);
+      const sha256 = createHash("sha256").update(rendered.png).digest("hex");
+      drawn.push({ name, sha256, problems: rendered.problems });
+    }
+    return { browser: renderer.version, shots: drawn };
+  });
+}
+
+/** One of the screenshot tests' slides as a PNG, or null when there is no shot by that name. */
+export async function drawShot(name: string): Promise<Buffer | null> {
+  const shot = shots.find((s) => s.name === name);
+  if (!shot) return null;
+  const template = getTemplate(shot.post.template.id, shot.post.template.version)!;
+  return withRenderer(async (renderer) => {
+    const rendered = await renderer.render(
+      slideHtml(shot.post, shot.index, sampleTheme),
+      template.format,
+    );
+    return rendered.png;
   });
 }

@@ -112,6 +112,15 @@ no other slot. Rerun it after changing a template's layout, and set the slot's `
 Text grows in whole words, so a slot that holds a word or two, like the pin board's stamp, needs a
 direct check with real words.
 
+Screenshot tests: every slide of every committed sample (`src/slides/shots.ts`) is drawn on Vercel by
+the export's Chrome at `/api/screenshots`, and its SHA-256 is compared with
+`src/slides/screenshots.json`. CI runs `pnpm screenshots <deployment-url>` once Vercel reports a
+deployment live (`.github/workflows/screenshots.yml`); a changed slide fails it and attaches before
+and after pictures. If the change is intended, run `pnpm screenshots <preview-url> --update` and
+commit the baselines. Never take baselines from Windows: glyph smoothing differs by OS. The route
+is public because it draws only the made-up samples, and the CDN keeps each answer for the life of
+a deployment.
+
 - Every slide is its own HTML document (`SlideDocument`), so the app's CSS never reaches it. The
   editor shows it the same way: `SlideFrame` (`src/components/slides/slide-frame.tsx`) writes the
   same shell into a same-origin iframe, renders the slide into it with its own React root, fits the
