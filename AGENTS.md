@@ -132,6 +132,11 @@ a deployment.
 - Fonts come only from `public/fonts/slides/fonts.css`. Build every `font-family` with `fontStack()`,
   so missing glyphs fall back to the bundled emoji font, never to fonts on the machine. Faux bold and
   italic are off (`font-synthesis: none`): add the real face instead.
+- A brand kit picks one whole font set (`fontSets` in `src/slides/theme.ts`): headlines, text and
+  notes. To add a set, take the Fontsource 5 variable builds (Latin and Latin Extended; italic too
+  for the headline face), add their blocks to `fonts.css` and their licences as `OFL-<name>.txt`,
+  then run `pnpm slot-capacity --fonts <id>` and lower any slot's `chars` the set cannot hold. The
+  screenshot tests draw the samples in every set.
 - Launch Chrome with `--disable-gpu` and `--force-color-profile=srgb`. With the GPU on, about 1
   render in 4 resampled a scaled photo differently; software rasterising is deterministic and
   matches a server without a GPU. The sRGB flag keeps a display's colour profile out of the PNG.

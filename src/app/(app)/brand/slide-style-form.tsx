@@ -14,6 +14,8 @@ import {
   colorRoles,
   contrastIssues,
   decorationLevels,
+  fontSetOf,
+  fontSets,
   type SlideTheme,
   themePresets,
 } from "@/slides/theme";
@@ -131,6 +133,31 @@ export function SlideStyleForm({ initial }: { initial: SlideTheme }) {
                 />
               </div>
             </div>
+          </div>
+        </Section>
+
+        <Section title="Fonts">
+          <div className="grid gap-2 sm:grid-cols-3">
+            {fontSets.map((set) => {
+              const active = fontSetOf(theme.fonts)?.id === set.id;
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => update({ fonts: { ...set.fonts } })}
+                  className={cn(
+                    "hover:bg-accent/50 focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start gap-0.5 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    active ? "border-foreground" : "hover:border-muted-foreground/40",
+                  )}
+                >
+                  <span className="text-sm font-medium">{set.label}</span>
+                  <span className="text-muted-foreground text-xs text-pretty">
+                    {Object.values(set.fonts).join(", ")}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </Section>
 

@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { contrastIssues, sampleTheme, slideThemeSchema, themePresets } from "./theme";
+import { contrastIssues, fontSets, sampleTheme, slideThemeSchema, themePresets } from "./theme";
 
 describe("contrastIssues", () => {
   it("passes every preset, so picking one never raises a warning", () => {
@@ -44,5 +47,32 @@ describe("slideThemeSchema", () => {
       "book.club_2",
     );
     expect(slideThemeSchema.safeParse({ ...sampleTheme, handle: "book club" }).success).toBe(false);
+  });
+
+  it("takes any one font set whole, never a mix of two", () => {
+    for (const set of fontSets) {
+      expect(slideThemeSchema.safeParse({ ...sampleTheme, fonts: set.fonts }).success, set.id).toBe(
+        true,
+      );
+    }
+    const mixed = { ...fontSets[0].fonts, display: fontSets[2].fonts.display };
+    expect(slideThemeSchema.safeParse({ ...sampleTheme, fonts: mixed }).success).toBe(false);
+  });
+});
+
+describe("font sets", () => {
+  const css = readFileSync(
+    path.join(process.cwd(), "public", "fonts", "slides", "fonts.css"),
+    "utf8",
+  );
+  const faces = [...css.matchAll(/font-family: "([^"]+)";\s*font-style: (\w+);/g)].map(
+    ([, family, style]) => `${family} ${style}`,
+  );
+
+  it("declares every face a set uses, with italics for headlines", () => {
+    for (const { id, fonts } of fontSets) {
+      for (const family of Object.values(fonts)) expect(faces, id).toContain(`${family} normal`);
+      expect(faces, id).toContain(`${fonts.display} italic`);
+    }
   });
 });

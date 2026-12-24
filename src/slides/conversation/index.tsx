@@ -271,7 +271,7 @@ const question: SlideKind = {
       hint: 'Optional: the user\'s nudge to answer, such as "Tell me in the comments", in handwriting.',
       required: false,
       multiline: false,
-      chars: { fits: 38, max: 100 },
+      chars: { fits: 34, max: 100 },
       nudge: { move: 24, rotate: 4 },
     },
   },

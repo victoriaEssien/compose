@@ -349,7 +349,7 @@ const board: SlideKind = {
       hint: "Optional: a line of the user's in handwriting under the card.",
       required: false,
       multiline: false,
-      chars: { fits: 34, max: 60 },
+      chars: { fits: 29, max: 60 },
     },
     photoA: {
       type: "image",

@@ -41,12 +41,12 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 ## Phase 14: templates (P0)
 
 - [x] Template contract (spec section 4.1): id, version, format, fixed and repeating slide kinds, a Zod slot schema (text and image slots with limits), variants, decorations that can be turned off, allowed nudges, and the brand kit tokens it reads. `src/slides/contract.ts`, with `post.ts` (new posts, validation, the render context), `registry.ts` and `render.tsx`
-- [ ] Brand kit tokens (spec section 8): colour roles, type pairing with accent face, decoration level. Extend the brand table and seed the Booked & Slightly Busy kit
+- [x] Brand kit tokens (spec section 8): colour roles, type pairing with accent face, decoration level. Extend the brand table and seed the Booked & Slightly Busy kit (its colours are the "Plum and cream" preset, chosen on the Brand page)
   - [x] `brand.theme` holds the slide theme (Zod-checked: name, tagline, nine colour roles, the three faces); until it is set, slides wear the made-up sample theme under the brand's name. Presets are named by colour, not by account
   - [x] "Slide style" on the Brand page: name, tagline, a preset, then each colour, with a live preview of real slides and a warning when a text colour is hard to read. The v1 Brand Kit form is gone (nobody is on v1); the app bar and the dashboard's first-run prompt follow the slide style
   - [x] Instagram handle (2026-12-24): on the Brand page; drawn after the account name at the top of every slide (it shares the "Account name" switch) and shown in the export preview in place of the name
   - [x] Decoration level (2026-12-24): Full, Light (no doodles) or Minimal (no doodles, tape, grain or extra notes and drawings; what holds the text and the account name stay). It sets what new posts start with, and the previews follow it; a saved post keeps its own switches, and an added slide copies the one before it
-  - [ ] Type pairings: more font sets to choose from, each with its slot capacities measured
+  - [x] Type pairings (2026-12-24): Classic (Playfair Display, DM Sans, Caveat), Editorial (Fraunces, Work Sans, Caveat) and Modern (Plus Jakarta Sans, Inter, Playpen Sans), chosen on the Brand page. Each new face is scaled to the width of the Classic face it replaces, every slot was measured with each set and lowered where a set holds less, and the screenshot tests draw every set
 - [x] Book recap carousel: cover, book slide with three variants that alternate automatically, closing
 - [x] Side by side single post (the Pretty Girls comparison): each picture can be shown flat, as a thick book or as a thin one
 - [x] Pin board single post (the murder board)

@@ -399,7 +399,7 @@ const pick: SlideKind = {
       hint: 'Optional: the user\'s one line on who should read it, such as "If you loved Rebecca", in handwriting.',
       required: false,
       multiline: false,
-      chars: { fits: 40, max: 70 },
+      chars: { fits: 40, max: 64 },
     },
     why: {
       type: "text",

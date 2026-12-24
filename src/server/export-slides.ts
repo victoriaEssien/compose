@@ -142,9 +142,9 @@ export async function renderCheck() {
 export async function drawShots() {
   return withRenderer(async (renderer) => {
     const drawn = [];
-    for (const { name, post, index } of shots) {
+    for (const { name, post, index, theme } of shots) {
       const template = getTemplate(post.template.id, post.template.version)!;
-      const rendered = await renderer.render(slideHtml(post, index, sampleTheme), template.format);
+      const rendered = await renderer.render(slideHtml(post, index, theme), template.format);
       const sha256 = createHash("sha256").update(rendered.png).digest("hex");
       drawn.push({ name, sha256, problems: rendered.problems });
     }
@@ -159,7 +159,7 @@ export async function drawShot(name: string): Promise<Buffer | null> {
   const template = getTemplate(shot.post.template.id, shot.post.template.version)!;
   return withRenderer(async (renderer) => {
     const rendered = await renderer.render(
-      slideHtml(shot.post, shot.index, sampleTheme),
+      slideHtml(shot.post, shot.index, shot.theme),
       template.format,
     );
     return rendered.png;
