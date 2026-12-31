@@ -280,7 +280,7 @@ const picks: PostData = {
 /** A post built slide by slide, mixing the two styles. */
 const own: PostData = {
   template: { id: "own", version: 1 },
-  slides: [recap.slides[0], recap.slides[1], picks.slides[1], recap.slides[2], recap.slides[4]],
+  slides: [recap.slides[0], recap.slides[1], picks.slides[3], recap.slides[2], recap.slides[4]],
 };
 
 /** One made-up slide of each kind a free template offers, for the slide picker. */
