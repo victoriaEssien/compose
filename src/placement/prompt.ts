@@ -34,11 +34,16 @@ function describeSlot(id: string, slot: SlotDef): string {
 
 /** The template as placement needs it: its slides in order, their slots, limits and options. */
 export function describeTemplate(template: Template): string {
+  const described = new Map<string, number>();
   const steps = template.sequence.map((step, n) => {
     const kind = template.kinds[step.kind];
     const count = step.repeat
       ? `repeated, one per ${step.repeat.item}, ${step.repeat.min} to ${step.repeat.max}`
       : "once";
+    const first = described.get(kind.id);
+    if (first)
+      return `${n + 1}. Kind "${kind.id}" (${kind.label}), ${count}. Slots as slide ${first}.`;
+    described.set(kind.id, n + 1);
     const slots = Object.entries(kind.slots).map(([id, slot]) => describeSlot(id, slot));
     const options = Object.entries(kind.options ?? {}).map(
       ([id, option]) =>
