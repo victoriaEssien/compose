@@ -95,6 +95,12 @@ such as the pin board's cork and red string, are the exception). `registry.ts` l
 a post can be on: a change that would move or restyle existing posts is a new version beside the
 old one.
 
+A template with `free` set (Build your own, `src/slides/own/`) has no sequence: its slides are any
+of its kinds in any order, picked in the new post form (`slide-list.tsx`) and in the editor
+(`KindPicker`). Its kinds are the other carousels' kinds, so bumping one of those templates bumps
+this one too. Placement and new posts see it through `withKinds`, as a fixed template with exactly
+the picked slides. Each kind it offers needs a sample slide in `kindSamples` for the picker.
+
 `pnpm slides` renders every sample post (`src/slides/samples.ts`, made up, safe to commit) and every
 post data JSON under `fixtures/` to `out/slides/`, with a contact sheet at `out/slides/index.html`.
 It uses the Chrome installed on the machine (`playwright-core`, no bundled browser, harness in
