@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PostMenu } from "@/components/post-menu";
+import { KindPicker } from "@/components/slides/kind-picker";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,7 +20,10 @@ import { type SlideReport, slideChecks } from "@/slides/checks";
 import type { PostData } from "@/slides/contract";
 import {
   addItem,
+  addSlide,
+  changeKind,
   duplicateSlide,
+  isMovable,
   isRepeated,
   moveSlide,
   removeSlide,
@@ -82,6 +86,8 @@ export function Editor({
   const [photos, setPhotos] = useState(initialPhotos);
   const [tab, setTab] = useState("content");
   const [leaving, setLeaving] = useState<string | null>(null);
+  // A free template's slide picker: adding a slide after this one, or changing this one.
+  const [picking, setPicking] = useState<"add" | "change" | null>(null);
 
   // A cached copy of this page holds the post as it was when the editor first opened: without
   // this, Back to editing showed the photos but not the words typed since, and the next save
@@ -179,48 +185,23 @@ export function Editor({
     return () => window.removeEventListener("keydown", onKey);
   }, [history, go, index]);
 
-  const actions = repeated
+  /** A change that lands on a slide, as a button's action, or nothing when it cannot be made. */
+  const run = (result: { post: PostData; index: number } | null) =>
+    result
+      ? () => {
+          history.apply(() => result.post);
+          go(result.index);
+        }
+      : undefined;
+  const removed = removeSlide(template, doc, index);
+  const actions = isMovable(template, doc, index)
     ? {
-        earlier:
-          group && index > group.start
-            ? () => {
-                const moved = moveSlide(template, doc, index, index - 1);
-                if (moved) {
-                  history.apply(() => moved.post);
-                  go(moved.index);
-                }
-              }
-            : undefined,
-        later:
-          group && index < group.end
-            ? () => {
-                const moved = moveSlide(template, doc, index, index + 1);
-                if (moved) {
-                  history.apply(() => moved.post);
-                  go(moved.index);
-                }
-              }
-            : undefined,
-        duplicate:
-          group && group.count < group.max
-            ? () => {
-                const copy = duplicateSlide(template, doc, index);
-                if (copy) {
-                  history.apply(() => copy.post);
-                  go(copy.index);
-                }
-              }
-            : undefined,
-        remove:
-          group && group.count > group.min
-            ? () => {
-                const next = removeSlide(template, doc, index);
-                if (next) {
-                  history.apply(() => next);
-                  go(Math.min(index, next.slides.length - 1));
-                }
-              }
-            : undefined,
+        earlier: run(moveSlide(template, doc, index, index - 1)),
+        later: run(moveSlide(template, doc, index, index + 1)),
+        duplicate: run(duplicateSlide(template, doc, index)),
+        remove: run(
+          removed && { post: removed, index: Math.min(index, removed.slides.length - 1) },
+        ),
       }
     : {};
 
@@ -348,11 +329,8 @@ export function Editor({
               }
             }}
             onAdd={() => {
-              const added = addItem(template, doc, repeated ? index : undefined);
-              if (added) {
-                history.apply(() => added.post);
-                go(added.index);
-              }
+              if (template.free) setPicking("add");
+              else run(addItem(template, doc, repeated ? index : undefined))?.();
             }}
           />
         </div>
@@ -380,11 +358,18 @@ export function Editor({
         </section>
 
         <div className="bg-card order-3 lg:order-none lg:min-h-0 lg:overflow-y-auto lg:border-l">
-          <div className="px-4 pt-4">
-            <p className="text-muted-foreground text-xs font-medium" data-numeric>
-              Slide {index + 1} of {doc.slides.length}
-            </p>
-            <h2 className="font-display mt-0.5 text-lg">{itemLabel}</h2>
+          <div className="flex items-end justify-between gap-3 px-4 pt-4">
+            <div className="min-w-0">
+              <p className="text-muted-foreground text-xs font-medium" data-numeric>
+                Slide {index + 1} of {doc.slides.length}
+              </p>
+              <h2 className="font-display mt-0.5 truncate text-lg">{itemLabel}</h2>
+            </div>
+            {template.free && (
+              <Button variant="outline" size="sm" onClick={() => setPicking("change")}>
+                Change slide
+              </Button>
+            )}
           </div>
           <Panel
             template={template}
@@ -408,6 +393,27 @@ export function Editor({
           />
         </div>
       </div>
+
+      {template.free && (
+        <KindPicker
+          template={template}
+          theme={theme}
+          open={picking !== null}
+          onOpenChange={(open) => {
+            if (!open) setPicking(null);
+          }}
+          title={picking === "change" ? "Change this slide" : "Add a slide"}
+          current={picking === "change" ? slide.kind : undefined}
+          onPick={(next) => {
+            if (picking === "change") {
+              const changed = changeKind(template, doc, index, next, theme.decoration);
+              if (changed) history.apply(() => changed);
+            } else {
+              run(addSlide(template, doc, next, index, theme.decoration))?.();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

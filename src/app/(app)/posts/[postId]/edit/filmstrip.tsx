@@ -7,13 +7,13 @@ import { SlideFill } from "@/components/slides/slide-frame";
 import { cn } from "@/lib/utils";
 import type { SlideReport } from "@/slides/checks";
 import type { PostData, Template } from "@/slides/contract";
-import { isRepeated, repeatGroup } from "@/slides/edit";
+import { isMovable, repeatGroup } from "@/slides/edit";
 import type { SlideTheme } from "@/slides/theme";
 
 /**
  * Every slide, small, in order: a column beside the stage on a wide screen, a row under it on a
- * phone. Repeated slides can be dragged into a new order; the buttons on the stage do the same
- * from the keyboard.
+ * phone. Repeated slides, and every slide of a free template, can be dragged into a new order; the
+ * buttons on the stage do the same from the keyboard.
  */
 export function Filmstrip({
   template,
@@ -40,13 +40,21 @@ export function Filmstrip({
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const group = repeatGroup(template, doc);
-  const canAdd = group && group.count < group.max;
+  // A free template adds after the last slide; a fixed one after its repeated slides.
+  const addAfter = template.free
+    ? doc.slides.length < template.free.max
+      ? doc.slides.length - 1
+      : -1
+    : group && group.count < group.max
+      ? group.end
+      : -1;
+  const addLabel = template.free ? "Add slide" : `Add ${group?.item}`;
 
   return (
     <ol className="flex gap-3 overflow-x-auto px-4 py-3 lg:flex-col lg:items-center lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:py-5">
       {doc.slides.map((slide, i) => {
         const kind = template.kinds[slide.kind];
-        const movable = isRepeated(template, doc, i);
+        const movable = isMovable(template, doc, i);
         return (
           <li key={i} className="flex shrink-0 flex-col items-center gap-3">
             <div className="flex items-start gap-1.5">
@@ -108,14 +116,14 @@ export function Filmstrip({
               </button>
             </div>
 
-            {canAdd && group && i === group.end && (
+            {i === addAfter && (
               <button
                 type="button"
                 onClick={onAdd}
                 className="text-muted-foreground hover:text-foreground hover:border-foreground/40 ml-5.5 flex h-12 w-16 flex-col items-center justify-center gap-0.5 rounded-[4px] border border-dashed text-[0.6875rem] font-medium transition-colors lg:h-14 lg:w-[88px]"
               >
                 <Plus className="size-4" aria-hidden />
-                Add {group.item}
+                {addLabel}
               </button>
             )}
           </li>

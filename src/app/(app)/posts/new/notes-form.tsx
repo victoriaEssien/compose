@@ -11,12 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { prepareImage } from "@/lib/resize-image";
 import { cn } from "@/lib/utils";
-import type { PostData } from "@/slides/contract";
+import type { PostData, Template } from "@/slides/contract";
 import { latestTemplate } from "@/slides/registry";
 import type { SlideTheme } from "@/slides/theme";
 import type { LibraryPhoto, PostPhoto } from "@/types/photo";
 import { createPostAction, uploadPhotoAction } from "./actions";
 import { LibraryDialog } from "./library-dialog";
+import { SlideList } from "./slide-list";
 
 const MAX_PHOTOS = 24;
 const MAX_NOTES = 20_000;
@@ -26,6 +27,17 @@ const SAVED = "compose:new-post";
 
 /** Made-up notes in the shape each template expects, as a hint of what to paste. */
 const examples: Record<string, string> = {
+  own: `Five books later...
+A little recap of my reading year.
+
+Night Ferry by Ana Reyes
+Stayed up until 2am for this one. The ending?? I did NOT see it coming 😭
+
+Salt Year by Imogen Fairweather
+If you want something cosy
+Every chapter is a month on a tiny island 🏝️
+
+What are you reading right now?`,
   "book-recap": `Five books later...
 A little recap of my reading year.
 
@@ -76,7 +88,7 @@ type Item = {
   error?: string;
 };
 
-type Saved = { notes: string; photos: PostPhoto[] };
+type Saved = { notes: string; photos: PostPhoto[]; slides?: string[] };
 
 /** The size of an earlier upload, read in the browser as an upload's is. */
 function measure(url: string) {
@@ -118,6 +130,8 @@ export function NotesForm({
   const [dragging, setDragging] = useState(false);
   const [restored, setRestored] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  // The slides of a free template, picked before the notes go into them.
+  const [slides, setSlides] = useState<string[]>(template.free?.start ?? []);
   // Uploads from this visit join the earlier ones; deleted ones leave before the page reloads.
   const [uploaded, setUploaded] = useState<LibraryPhoto[]>([]);
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
@@ -144,6 +158,10 @@ export function NotesForm({
     const saved = readSaved();
     if (saved) {
       setNotes(saved.notes);
+      const kinds = saved.slides ?? [];
+      if (template.free && kinds.length && kinds.every((kind) => template.kinds[kind])) {
+        setSlides(kinds.slice(0, template.free.max));
+      }
       setItems(
         saved.photos.map((photo) => ({
           key: photo.id,
@@ -155,14 +173,17 @@ export function NotesForm({
       );
     }
     setRestored(true);
+    // Read once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!restored) return;
-    sessionStorage.setItem(SAVED, JSON.stringify({ notes, photos } satisfies Saved));
+    const saved: Saved = { notes, photos, ...(template.free ? { slides } : {}) };
+    sessionStorage.setItem(SAVED, JSON.stringify(saved));
     // photos is derived from items; items is the real dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notes, items, restored]);
+  }, [notes, items, slides, restored]);
 
   function update(key: string, patch: Partial<Item>) {
     setItems((all) => all.map((item) => (item.key === key ? { ...item, ...patch } : item)));
@@ -271,7 +292,13 @@ export function NotesForm({
     setError(null);
     setPending(mode);
     try {
-      const result = await createPostAction({ templateId, notes, photos, mode });
+      const result = await createPostAction({
+        templateId,
+        notes,
+        photos,
+        mode,
+        ...(template.free ? { slides } : {}),
+      });
       if (result.ok) {
         sessionStorage.removeItem(SAVED);
         router.push(`/posts/${result.postId}/edit`);
@@ -288,7 +315,12 @@ export function NotesForm({
   const canPlace = notes.trim().length > 0 && !uploading && !busy;
 
   return (
-    <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div
+      className={cn(
+        "mt-8 grid items-start gap-6",
+        template.free ? "lg:grid-cols-[minmax(0,1fr)_340px]" : "lg:grid-cols-[minmax(0,1fr)_300px]",
+      )}
+    >
       <div className="flex flex-col gap-5">
         <section className="bg-card rounded-2xl border p-4 sm:p-5">
           <div className="flex items-baseline justify-between gap-4">
@@ -492,45 +524,72 @@ export function NotesForm({
         </div>
       </div>
 
-      <aside className="bg-card rounded-2xl border p-4 sm:p-5 lg:sticky lg:top-24">
-        <div className="flex gap-4">
-          {sample && (
-            <div className="w-24 shrink-0 overflow-hidden rounded-md border">
-              <SlideFill
-                post={sample.post}
-                index={sample.slide}
-                theme={theme}
-                label={`An example of ${template.name}`}
-              />
-            </div>
-          )}
-          <h2 className="font-display min-w-0 text-base">What goes where</h2>
-        </div>
-
-        <ol className="mt-5 flex flex-col gap-4 border-t pt-4">
-          {template.sequence.map((step) => {
-            const kind = template.kinds[step.kind];
-            return (
-              <li key={step.kind}>
-                <p className="text-sm font-semibold">
-                  {kind.label}
-                  {step.repeat && (
-                    <span className="text-muted-foreground font-normal">
-                      {" "}
-                      · one per {step.repeat.item}, up to {step.repeat.max}
-                    </span>
-                  )}
-                </p>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  {Object.values(kind.slots)
-                    .map((slot) => slot.label)
-                    .join(", ")}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
+      <aside
+        className={cn(
+          "bg-card rounded-2xl border p-4 sm:p-5 lg:sticky lg:top-24",
+          // The slides are picked before the notes go in, so on a phone they come first.
+          template.free && "order-first lg:order-none",
+        )}
+      >
+        {template.free ? (
+          <SlideList template={template} theme={theme} kinds={slides} onChange={setSlides} />
+        ) : (
+          <WhatGoesWhere template={template} theme={theme} sample={sample} />
+        )}
       </aside>
     </div>
+  );
+}
+
+/** A fixed template's slides and what each one holds. */
+function WhatGoesWhere({
+  template,
+  theme,
+  sample,
+}: {
+  template: Template;
+  theme: SlideTheme;
+  sample?: { post: PostData; slide: number };
+}) {
+  return (
+    <>
+      <div className="flex gap-4">
+        {sample && (
+          <div className="w-24 shrink-0 overflow-hidden rounded-md border">
+            <SlideFill
+              post={sample.post}
+              index={sample.slide}
+              theme={theme}
+              label={`An example of ${template.name}`}
+            />
+          </div>
+        )}
+        <h2 className="font-display min-w-0 text-base">What goes where</h2>
+      </div>
+
+      <ol className="mt-5 flex flex-col gap-4 border-t pt-4">
+        {template.sequence.map((step) => {
+          const kind = template.kinds[step.kind];
+          return (
+            <li key={step.kind}>
+              <p className="text-sm font-semibold">
+                {kind.label}
+                {step.repeat && (
+                  <span className="text-muted-foreground font-normal">
+                    {" "}
+                    · one per {step.repeat.item}, up to {step.repeat.max}
+                  </span>
+                )}
+              </p>
+              <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                {Object.values(kind.slots)
+                  .map((slot) => slot.label)
+                  .join(", ")}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }

@@ -9,7 +9,7 @@ import { placeNotes } from "@/server/ai/place";
 import { type PhotoUpload, savePhotoUpload } from "@/server/photos";
 import { createSlidePost, documentProblems, isOwnPhoto } from "@/server/slide-posts";
 import type { PostData, Template } from "@/slides/contract";
-import { newPost, withDecorationLevel } from "@/slides/post";
+import { newPost, withDecorationLevel, withKinds } from "@/slides/post";
 import { latestTemplate } from "@/slides/registry";
 import { type PostPhoto, postPhotoSchema } from "@/types/photo";
 
@@ -24,6 +24,8 @@ const createSchema = z.object({
   notes: z.string().max(20_000),
   photos: z.array(postPhotoSchema).max(24),
   mode: z.enum(["place", "hand"]),
+  /** The slides picked for a free template, in order. */
+  slides: z.array(z.string()).max(20).optional(),
 });
 
 export type CreatePostResult = { ok: true; postId: string } | { ok: false; error: string };
@@ -49,6 +51,17 @@ export async function createPostAction(input: unknown): Promise<CreatePostResult
 
   const template = latestTemplate(templateId);
   if (!template) return { ok: false, error: "That template is not available." };
+  // A free template is placed into, and starts with, exactly the slides that were picked.
+  const picked = parsed.data.slides ?? [];
+  if (
+    template.free &&
+    (!picked.length ||
+      picked.length > template.free.max ||
+      picked.some((kind) => !template.kinds[kind]))
+  ) {
+    return { ok: false, error: "Pick your slides first." };
+  }
+  const shaped = template.free ? withKinds(template, picked) : template;
   // Earlier uploads arrive by URL, and placement hands every photo to the model.
   if (photos.some((photo) => !isOwnPhoto(userId, photo.url))) {
     return { ok: false, error: "Those photos could not be used. Upload them again." };
@@ -62,7 +75,7 @@ export async function createPostAction(input: unknown): Promise<CreatePostResult
   if (mode === "place") {
     try {
       const placed = await placeNotes({
-        template,
+        template: shaped,
         notes,
         photos: photos.map((photo, i) => ({ id: `p${i + 1}`, name: photo.name, url: photo.url })),
       });
@@ -80,7 +93,7 @@ export async function createPostAction(input: unknown): Promise<CreatePostResult
     }
   } else {
     const items = Math.max(1, photos.length);
-    document = photosInOrder(template, newPost(template, items), photos);
+    document = photosInOrder(shaped, newPost(shaped, items), photos);
   }
 
   document = withDecorationLevel(template, document, (await loadSlideTheme(userId)).decoration);
