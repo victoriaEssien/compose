@@ -3,9 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import { bookRecap } from "./book-recap";
 import { type PostData, postDataSchema } from "./contract";
-import { newPost, slideContext, validatePost, variantFor, withDecorationLevel } from "./post";
-import { getTemplate, latestTemplates, templates } from "./registry";
-import { samples, templateExamples, templateSamples } from "./samples";
+import { buildYourOwn } from "./own";
+import {
+  newPost,
+  slideContext,
+  validatePost,
+  variantFor,
+  withDecorationLevel,
+  withKinds,
+} from "./post";
+import { getTemplate, latestTemplates, templateShape, templates } from "./registry";
+import { kindSamples, samples, templateExamples, templateSamples } from "./samples";
 import { unbroken } from "./slots";
 import { bookedAndSlightlyBusy as theme } from "./theme";
 
@@ -245,5 +253,44 @@ describe("account name", () => {
     };
     expect(draw("booked.busy")).toContain("@booked.busy");
     expect(draw("")).not.toContain("@");
+  });
+});
+
+describe("a free template", () => {
+  const mixed: PostData = {
+    template: { id: "own", version: 1 },
+    slides: ["closing", "book", "card-cover", "pick", "book"].map((kind) => ({
+      ...newPost(withKinds(buildYourOwn, [kind])).slides[0],
+    })),
+  };
+
+  it("starts with a cover", () => {
+    expect(newPost(buildYourOwn).slides.map((s) => s.kind)).toEqual(["cover"]);
+  });
+
+  it("takes its kinds in any order, up to twenty slides", () => {
+    expect(validatePost(mixed, buildYourOwn)).toEqual([]);
+    const long = { ...mixed, slides: Array.from({ length: 21 }, () => mixed.slides[1]) };
+    expect(validatePost(long, buildYourOwn)).toEqual(["has 21 slides, at most 20"]);
+    const foreign = { ...mixed, slides: [{ ...mixed.slides[0], kind: "board" }] };
+    expect(validatePost(foreign, buildYourOwn)).toEqual(["slide 1: unknown kind board"]);
+  });
+
+  it("numbers its books across both styles", () => {
+    const numbers = mixed.slides.map((_, i) => slideContext(mixed, buildYourOwn, theme, i));
+    expect(numbers.map((ctx) => ctx.itemNo)).toEqual([0, 1, 0, 2, 3]);
+    expect(numbers[0].itemCount).toBe(3);
+  });
+
+  it("is a carousel of up to twenty slides", () => {
+    expect(templateShape(buildYourOwn)).toBe("Carousel, 1 to 20 slides");
+  });
+
+  it("names every kind it offers in the picker, and has a sample of each", () => {
+    const offered = buildYourOwn.free!.groups.flatMap((g) => g.kinds.map((k) => k.id));
+    expect(offered.sort()).toEqual(Object.keys(buildYourOwn.kinds).sort());
+    for (const id of offered) expect(kindSamples.own[id]?.kind, id).toBe(id);
+    for (const kind of Object.values(buildYourOwn.kinds))
+      expect(buildYourOwn.kinds[kind.id], kind.id).toBe(kind);
   });
 });

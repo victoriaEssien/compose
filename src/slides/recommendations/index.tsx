@@ -433,3 +433,5 @@ export const recommendations: Template = {
   ],
   kinds: { cover, pick, closing },
 };
+
+export { cover as cardCover, pick };

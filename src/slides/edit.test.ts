@@ -4,7 +4,10 @@ import { bookRecap } from "./book-recap";
 import { type SlideReport, slideChecks } from "./checks";
 import {
   addItem,
+  addSlide,
+  changeKind,
   duplicateSlide,
+  isMovable,
   isRepeated,
   moveSlide,
   removeSlide,
@@ -17,6 +20,7 @@ import {
   withoutPhoto,
 } from "./edit";
 import { newPost, validatePost } from "./post";
+import { buildYourOwn } from "./own";
 import { sideBySide } from "./side-by-side";
 
 const post = () => newPost(bookRecap, 3); // cover, 3 books, closing
@@ -220,5 +224,90 @@ describe("withoutPhoto", () => {
   it("returns the same post when the photo is not on it", () => {
     const one = setSlot(sideBySide, newPost(sideBySide), 0, "leftImage", { src: b });
     expect(withoutPhoto(one, a)).toBe(one);
+  });
+});
+
+describe("a free template", () => {
+  const start = () => newPost(buildYourOwn); // a notebook cover
+
+  it("adds a slide of the picked kind after the current one, its layout after its kind's last", () => {
+    const one = addSlide(buildYourOwn, start(), "book", 0, "full")!;
+    const two = addSlide(buildYourOwn, one.post, "book", 1, "full")!;
+    const card = addSlide(buildYourOwn, two.post, "pick", 0, "full")!;
+    expect(card.index).toBe(1);
+    expect(card.post.slides.map((s) => [s.kind, s.variant])).toEqual([
+      ["cover", "notebook"],
+      ["pick", "card"],
+      ["book", "left"],
+      ["book", "right"],
+    ]);
+    expect(validatePost(card.post, buildYourOwn)).toEqual([]);
+  });
+
+  it("starts a kind with what the decoration level leaves off, then copies its last slide", () => {
+    const first = addSlide(buildYourOwn, start(), "book", 0, "minimal")!;
+    expect(first.post.slides[1].hidden).toEqual(["tape", "doodles", "grain"]);
+    const shown = setDecoration(buildYourOwn, first.post, 1, "tape", true);
+    const second = addSlide(buildYourOwn, shown, "book", 1, "minimal")!;
+    expect(second.post.slides[2].hidden).toEqual(["doodles", "grain"]);
+  });
+
+  it("stops at twenty slides", () => {
+    let doc = start();
+    for (let i = 0; i < 19; i++) doc = addSlide(buildYourOwn, doc, "book", i, "full")!.post;
+    expect(doc.slides).toHaveLength(20);
+    expect(addSlide(buildYourOwn, doc, "book", 0, "full")).toBeNull();
+    expect(duplicateSlide(buildYourOwn, doc, 3)).toBeNull();
+  });
+
+  it("moves, copies and removes any slide, but keeps one", () => {
+    const doc = addSlide(buildYourOwn, start(), "closing", 0, "full")!.post;
+    expect(isMovable(buildYourOwn, doc, 0)).toBe(true);
+    expect(moveSlide(buildYourOwn, doc, 1, 0)!.post.slides.map((s) => s.kind)).toEqual([
+      "closing",
+      "cover",
+    ]);
+    expect(duplicateSlide(buildYourOwn, doc, 0)!.post.slides.map((s) => s.kind)).toEqual([
+      "cover",
+      "cover",
+      "closing",
+    ]);
+    const one = removeSlide(buildYourOwn, doc, 0)!;
+    expect(one.slides.map((s) => s.kind)).toEqual(["closing"]);
+    expect(removeSlide(buildYourOwn, one, 0)).toBeNull();
+  });
+
+  it("changes a slide's kind and keeps its words and photo where the new kind has room", () => {
+    let doc = addSlide(buildYourOwn, start(), "book", 0, "full")!.post;
+    doc = setSlot(buildYourOwn, doc, 1, "title", "Salt Year");
+    doc = setSlot(buildYourOwn, doc, 1, "cover", { src: "https://example.com/salt.jpg" });
+    doc = setSlot(buildYourOwn, doc, 1, "reaction", "Short.\nLOVED IT!!!");
+    doc = setSlot(buildYourOwn, doc, 1, "aside", "(read it twice)");
+    doc = setNudge(buildYourOwn, doc, 1, "aside", { x: 10, y: 0, rotate: 0 });
+    doc = setDecoration(buildYourOwn, doc, 1, "doodles", false);
+
+    const card = changeKind(buildYourOwn, doc, 1, "pick", "full")!;
+    expect(card.slides[1]).toMatchObject({
+      kind: "pick",
+      variant: "card",
+      slots: {
+        title: "Salt Year",
+        cover: { src: "https://example.com/salt.jpg" },
+        why: "Short.\nLOVED IT!!!",
+        audience: "(read it twice)",
+      },
+      hidden: ["doodles"],
+      nudges: {},
+    });
+    expect(validatePost(card, buildYourOwn)).toEqual([]);
+
+    const back = changeKind(buildYourOwn, card, 1, "book", "full")!;
+    expect(back.slides[1].slots).toMatchObject({ reaction: "Short.\nLOVED IT!!!" });
+    expect(changeKind(buildYourOwn, back, 1, "book", "full")).toBeNull();
+  });
+
+  it("is not something a fixed template does", () => {
+    expect(addSlide(bookRecap, post(), "book", 1, "full")).toBeNull();
+    expect(changeKind(bookRecap, post(), 1, "closing", "full")).toBeNull();
   });
 });

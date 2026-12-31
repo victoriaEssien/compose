@@ -1,6 +1,7 @@
 import { bookRecap } from "./book-recap";
 import type { Template } from "./contract";
 import { conversationStarter } from "./conversation";
+import { buildYourOwn } from "./own";
 import { pinBoard } from "./pin-board";
 import { readerHumour } from "./reader-humour";
 import { readingUpdate } from "./reading-update";
@@ -13,6 +14,7 @@ import { sideBySide } from "./side-by-side";
  * change that would move or restyle existing posts is a new version alongside the old one.
  */
 export const templates: Template[] = [
+  buildYourOwn,
   bookRecap,
   recommendations,
   readingUpdate,
@@ -42,11 +44,16 @@ export function latestTemplate(id: string): Template | undefined {
 
 /** True when a post can have more than one slide. */
 export function isCarousel(template: Template): boolean {
-  return template.sequence.some((step) => step.repeat) || template.sequence.length > 1;
+  return (
+    Boolean(template.free) ||
+    template.sequence.some((step) => step.repeat) ||
+    template.sequence.length > 1
+  );
 }
 
 /** "3 to 20 slides" or "3 slides", from the template's sequence. */
 export function slideRange(template: Template): string {
+  if (template.free) return `1 to ${template.free.max} slides`;
   const fixed = template.sequence.filter((step) => !step.repeat).length;
   const repeat = template.sequence.find((step) => step.repeat)?.repeat;
   if (!repeat) return fixed === 1 ? "1 slide" : `${fixed} slides`;

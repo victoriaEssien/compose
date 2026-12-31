@@ -60,6 +60,19 @@ export type SequenceStep = {
   repeat?: { min: number; max: number; item: string };
 };
 
+/** A template whose slides the person picks one at a time: any of its kinds, in any order. */
+export type FreeShape = {
+  max: number;
+  /** What a new post starts with. */
+  start: string[];
+  /** The kinds to pick from, in the order the picker shows them, each with its name there. */
+  groups: { label: string; kinds: Choice[] }[];
+  /** Kinds that each hold one numbered item, such as a book: what "No. 2" and "all three" count. */
+  items: string[];
+  /** When a slide changes kind, a slot the new kind lacks hands its value to this one. */
+  carry: Record<string, string>;
+};
+
 export type Template = {
   id: string;
   /** Bumped whenever a change would move or restyle existing posts. Slides pin the version. */
@@ -67,7 +80,9 @@ export type Template = {
   name: string;
   description: string;
   format: SlideSize;
+  /** The slides in order. Empty when the template is free. */
   sequence: SequenceStep[];
+  free?: FreeShape;
   kinds: Record<string, SlideKind>;
 };
 

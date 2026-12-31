@@ -32,8 +32,8 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
   - [x] Both are self-hosted by `next/font` at build time (done with the restyle). Also fixed: the font variables were on `<body>`, so v1 never actually rendered in Inter
   - [x] Confirm both licences and record them (2026-12-23): Inter, Bricolage Grotesque and Geist Mono are all SIL Open Font License 1.1, read from the name tables of the files the build serves. The licences with each copyright line are in `public/fonts/app/`
 - [x] Restyle the app chrome to the light studio from the canvas: warm light desk `#EFEEEA`, white panels, ink `#17161A` for primary actions, cobalt `#2B45E0` only for AI actions, amber for warnings, Bricolage Grotesque headings over Inter, the three-card mark. Replaces v1's warm dark (Phase 11)
-  - [ ] Check the signed-in pages (editor, Brand Kit, Assets, Settings) with a real account and data. The restyle was checked on a temporary route with made-up data, because the dev database may be production's
-  - [ ] Check the 44px touch sizing on a real phone
+  - [x] Check the signed-in pages (editor, Brand Kit, Assets, Settings) with a real account and data (2026-12-31: checked in use with the real account). The restyle was checked on a temporary route with made-up data, because the dev database may be production's
+  - [x] Check the 44px touch sizing on a real phone (2026-12-31: used on an iPhone)
 - [x] Landing page for v2: the light studio, "Your words, placed. Never rewritten.", real template output from the made-up sample posts in a made-up brand (`pnpm landing-images`), the notes beside the slide they became, the three templates and three steps
 - [x] Sign-in: Google only, in a split layout with the work on the desk beside it. Email and password, the reset page, the password settings and Resend are gone; existing password accounts link to Google by email address
 - [x] Google OAuth client: created, with the redirect URIs for localhost and production, and `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set locally and on Vercel
@@ -76,7 +76,7 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 - [x] Reopening the editor (Back, or Back to editing from export) loads the latest save, even from a cached page (2026-12-23)
 - [x] Delete a post from the dashboard or the editor, behind a confirm; its photos stay in Assets (2026-12-23)
 - [x] Copy cut on every signed-in screen: no helper sentences, only short errors and warnings (2026-12-23)
-- [ ] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone
+- [x] Browser check of create, edit and export with a real account, once migration 0003 has run: desktop and a phone (2026-12-31: done in use, export and emoji checked on an iPhone)
 - [x] Dogfood: make "Four books later..." by hand, with no AI, and post it (2026-12-23)
 
 ## Phase 16: AI placement (P0)
@@ -107,12 +107,16 @@ Keep from v1: the app shell, sign-in, database, uploads, brand kit storage, the 
 
 ## Phase 18: next (P1)
 
+- [ ] Photo cover (asked 2026-12-31): a cover whose background is your own photo, such as a book stack or a shelf, with the title on a card and your @handle under it. Layouts: card in the middle, card at the bottom, or the words straight on the photo over a dark wash
+- [ ] Cover wall (asked 2026-12-31): a slide of book covers only, no titles. Up to 12 a slide (4 across, 3 down), bigger when there are fewer (4 as 2 by 2, 6 as 3 by 2, 9 as 3 by 3); more covers carry on to another slide
+- [ ] Two books a slide (asked 2026-12-31): a cover, title, author and your words for each of two books
+- [x] Build your own (2026-12-31): a template with no set order. Pick your slides beside your notes (notebook or card cover, notebook book or book card, closing question), then place your notes into exactly those slides or fill them in by hand. In the editor, Add slide opens a picker with an example of each kind, Change slide switches the kind with its words and photos carried over, and any slide can be moved, copied or removed. Photo cover, two books a slide and cover wall join the picker as they are built
 - [ ] Ask Compose (spec section 7.3): requests that move and restyle without rewording, as validated changes to slide data, with Undo and Compare. Rewording only on explicit request, shown beside the original and applied only when accepted
 - [x] More templates for the account's pillars: Recommendations (carousel), Reading update, Review (with stars), Reader humour (chat or sticky note), Conversation starter (question or this-or-that) (2026-12-23)
 - [x] Reuse photos on the new post screen: "Your photos" picks earlier uploads, several at once in order, instead of uploading the same cover again (2026-12-23)
   - [x] Delete a photo from either picker or Assets: the file leaves Vercel Blob and every post that used it, so no post points at a missing file and fails to export. The confirm says how many posts use it; the editor will not delete a photo on the open post's slides
 - [ ] Square and story formats
-- [ ] Brand kit editing for the new tokens
+- [x] Brand kit editing for the new tokens: colours, fonts, decoration level and Instagram handle on the Brand page (2026-12-24)
 - [ ] Save a filled-in post as a starting point
 
 ## Phase 19: later (P2)

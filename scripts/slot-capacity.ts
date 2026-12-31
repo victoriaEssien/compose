@@ -144,8 +144,9 @@ async function main() {
   const words = args
     .filter((_, i) => fontsAt < 0 || (i !== fontsAt && i !== fontsAt + 1))
     .map((w) => w.toLowerCase());
+  // A free template's kinds are measured in the templates they come from.
   const templates = latestTemplates.filter(
-    (t) => !words.length || words.some((w) => t.id.includes(w)),
+    (t) => !t.free && (!words.length || words.some((w) => t.id.includes(w))),
   );
   const renderer = await openRenderer({
     "/fonts/": path.join(process.cwd(), "public", "fonts"),

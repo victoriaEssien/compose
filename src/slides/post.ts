@@ -24,13 +24,29 @@ export function variantFor(kind: SlideKind, index: number): string {
   return kind.variants[index % kind.variants.length].id;
 }
 
-/** An empty post with `items` repeated slides, ready to fill by hand or by placement. */
+/**
+ * A free template seen as a fixed one with these slides, each once: what placement and a new post
+ * work from once the person has picked their slides.
+ */
+export function withKinds(template: Template, kinds: string[]): Template {
+  return { ...template, free: undefined, sequence: kinds.map((kind) => ({ kind })) };
+}
+
+/**
+ * An empty post with `items` repeated slides, ready to fill by hand or by placement. A free
+ * template starts with its `start` slides. A kind's slides alternate their layouts.
+ */
 export function newPost(template: Template, items = 1): PostData {
+  if (template.free) return newPost(withKinds(template, template.free.start));
+  const seen = new Map<string, number>();
   const slides = template.sequence.flatMap((step) => {
     const kind = template.kinds[step.kind];
-    if (!step.repeat) return [blankSlide(kind, kind.variants[0].id)];
-    const count = Math.min(step.repeat.max, Math.max(step.repeat.min, items));
-    return Array.from({ length: count }, (_, i) => blankSlide(kind, variantFor(kind, i)));
+    const count = step.repeat ? Math.min(step.repeat.max, Math.max(step.repeat.min, items)) : 1;
+    return Array.from({ length: count }, () => {
+      const n = seen.get(kind.id) ?? 0;
+      seen.set(kind.id, n + 1);
+      return blankSlide(kind, variantFor(kind, n));
+    });
   });
   return { template: { id: template.id, version: template.version }, slides };
 }
@@ -65,7 +81,10 @@ export function validatePost(post: PostData, template: Template): string[] {
     );
   }
 
-  let i = 0;
+  if (template.free && post.slides.length > template.free.max) {
+    problems.push(`has ${post.slides.length} slides, at most ${template.free.max}`);
+  }
+  let i = template.free ? post.slides.length : 0;
   for (const step of template.sequence) {
     let count = 0;
     while (i < post.slides.length && post.slides[i].kind === step.kind) {
@@ -135,12 +154,11 @@ export function slideContext(
 ): SlideContext {
   const slide = post.slides[index];
   const kind = template.kinds[slide.kind];
-  const repeated = template.sequence.find((step) => step.repeat)?.kind;
-  const items = post.slides.filter((s) => s.kind === repeated);
-  const itemNo =
-    slide.kind === repeated
-      ? post.slides.slice(0, index + 1).filter((s) => s.kind === repeated).length
-      : 0;
+  const itemKinds =
+    template.free?.items ?? template.sequence.flatMap((step) => (step.repeat ? [step.kind] : []));
+  const isItem = (s: SlideData) => itemKinds.includes(s.kind);
+  const items = post.slides.filter(isItem);
+  const itemNo = isItem(slide) ? post.slides.slice(0, index + 1).filter(isItem).length : 0;
 
   return {
     theme,

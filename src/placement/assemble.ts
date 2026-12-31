@@ -135,16 +135,31 @@ export function assemble(
     }
   }
 
+  // A kind can be in the sequence more than once (slides the person picked), so each step takes
+  // the model's next slides of its kind.
+  const taken = new Map<string, number>();
+  const take = (kind: string, count: number) => {
+    const from = taken.get(kind) ?? 0;
+    taken.set(kind, from + count);
+    return (byKind.get(kind) ?? []).slice(from, from + count);
+  };
+  const made = new Map<string, number>();
+  const blank = (kind: SlideKind) => {
+    const n = made.get(kind.id) ?? 0;
+    made.set(kind.id, n + 1);
+    return blankSlide(kind, variantFor(kind, n));
+  };
+
   for (const step of template.sequence) {
     const kind = template.kinds[step.kind];
-    const raws = byKind.get(step.kind) ?? [];
     if (!step.repeat) {
-      const slide = blankSlide(kind, kind.variants[0].id);
-      fill(kind, slide, raws[0]);
+      const slide = blank(kind);
+      fill(kind, slide, take(step.kind, 1)[0]);
       slides.push(slide);
       continue;
     }
     const { min, max, item } = step.repeat;
+    const raws = take(step.kind, Infinity);
     if (raws.length > max) {
       mismatches.push({
         text: `Your notes have ${raws.length} ${item}s. This template holds ${max}, so the rest are listed as not placed.`,
@@ -153,10 +168,17 @@ export function assemble(
     }
     const count = Math.min(max, Math.max(min, raws.length));
     for (let i = 0; i < count; i++) {
-      const slide = blankSlide(kind, variantFor(kind, i));
+      const slide = blank(kind);
       fill(kind, slide, raws[i]);
       slides.push(slide);
     }
+  }
+  const extra = [...byKind].some(([kind, raws]) => raws.length > (taken.get(kind) ?? 0));
+  if (extra && !template.sequence.some((step) => step.repeat)) {
+    mismatches.push({
+      text: "Your notes have more than these slides hold, so the rest are listed as not placed.",
+      n: null,
+    });
   }
 
   // The model's leftovers, then anything else no slot or instruction covers.

@@ -1,9 +1,10 @@
 // What the editor can do to a post (spec 7), as pure functions from one post to the next. Each one
 // keeps the post valid for its template: fixed slides stay put and repeated slides stay within
-// their limits, so the editor never has to check.
+// their limits, so the editor never has to check. In a free template every slide is loose.
 
-import type { ImageValue, Nudge, PostData, SlideData, Template } from "./contract";
+import type { ImageValue, Nudge, PostData, SlideData, SlideKind, Template } from "./contract";
 import { blankSlide, variantFor } from "./post";
+import { type DecorationLevel, decorationsOff } from "./theme";
 
 function withSlides(post: PostData, slides: SlideData[]): PostData {
   return { ...post, slides };
@@ -36,6 +37,23 @@ export function repeatGroup(template: Template, post: PostData) {
 export function isRepeated(template: Template, post: PostData, index: number) {
   const group = repeatGroup(template, post);
   return Boolean(group && index >= group.start && index <= group.end);
+}
+
+/** The slides a slide can move among, first and last, or null when it stays put. */
+function moveRange(template: Template, post: PostData, index: number) {
+  if (template.free) return { start: 0, end: post.slides.length - 1 };
+  const group = repeatGroup(template, post);
+  return group && index >= group.start && index <= group.end ? group : null;
+}
+
+export function isMovable(template: Template, post: PostData, index: number) {
+  return moveRange(template, post, index) !== null;
+}
+
+/** What a new slide of `kind` switches off: what its kind's last slide has off, else the level's. */
+function hiddenFor(kind: SlideKind, like: SlideData | undefined, level: DecorationLevel) {
+  if (like) return [...like.hidden];
+  return kind.decorations.map((d) => d.id).filter((id) => decorationsOff[level].includes(id));
 }
 
 /**
@@ -135,8 +153,76 @@ export function addItem(template: Template, post: PostData, after?: number) {
   return { post: withSlides(post, slides), index: at };
 }
 
-/** A copy of a repeated slide right after it. Returns the copy's index. */
+/**
+ * A blank slide of `kind` after `after`, in a free template, with the layout after its kind's
+ * last one. Returns its index.
+ */
+export function addSlide(
+  template: Template,
+  post: PostData,
+  kindId: string,
+  after: number,
+  level: DecorationLevel,
+) {
+  const kind = template.kinds[kindId];
+  if (!template.free || !kind || post.slides.length >= template.free.max) return null;
+  const same = post.slides.filter((s) => s.kind === kindId);
+  const slide = blankSlide(kind, variantFor(kind, same.length));
+  slide.hidden = hiddenFor(kind, same.at(-1), level);
+  const at = Math.max(0, Math.min(post.slides.length, after + 1));
+  const slides = [...post.slides];
+  slides.splice(at, 0, slide);
+  return { post: withSlides(post, slides), index: at };
+}
+
+/**
+ * The slide as another kind, in a free template. Each value goes to the slot of the same name, or
+ * the one the template's `carry` names, if that slot takes it. Options and switches the kinds share
+ * stay; nudges go with the old layout.
+ */
+export function changeKind(
+  template: Template,
+  post: PostData,
+  index: number,
+  kindId: string,
+  level: DecorationLevel,
+) {
+  const kind = template.kinds[kindId];
+  const old = post.slides[index];
+  if (!template.free || !kind || !old || old.kind === kindId) return null;
+  const before = post.slides.slice(0, index).filter((s) => s.kind === kindId).length;
+  const slide = blankSlide(kind, variantFor(kind, before));
+
+  for (const [id, value] of Object.entries(old.slots)) {
+    for (const target of [id, template.free.carry[id]]) {
+      const def = target ? kind.slots[target] : undefined;
+      if (!target || !def || slide.slots[target] !== undefined) continue;
+      if (def.type === "image" && typeof value === "object") slide.slots[target] = value;
+      else if (def.type === "text" && typeof value === "string")
+        slide.slots[target] = def.multiline ? value : value.replace(/\r?\n/g, " ");
+      else continue;
+      break;
+    }
+  }
+  for (const [id, choice] of Object.entries(old.options)) {
+    if (kind.options?.[id]?.choices.some((c) => c.id === choice)) slide.options[id] = choice;
+  }
+  const had = new Set(template.kinds[old.kind]?.decorations.map((d) => d.id));
+  const fresh = new Set(hiddenFor(kind, undefined, level));
+  slide.hidden = kind.decorations
+    .map((d) => d.id)
+    .filter((id) => (had.has(id) ? old.hidden.includes(id) : fresh.has(id)));
+  return replaceSlide(post, index, slide);
+}
+
+/** A copy of a repeated slide, or of any slide in a free template, right after it. */
 export function duplicateSlide(template: Template, post: PostData, index: number) {
+  if (template.free) {
+    if (post.slides.length >= template.free.max || !post.slides[index]) return null;
+    const slides = [...post.slides];
+    slides.splice(index + 1, 0, structuredClone(post.slides[index]));
+    return { post: withSlides(post, slides), index: index + 1 };
+  }
   const group = repeatGroup(template, post);
   if (!group || !isRepeated(template, post, index) || group.count >= group.max) return null;
   const slides = [...post.slides];
@@ -145,6 +231,13 @@ export function duplicateSlide(template: Template, post: PostData, index: number
 }
 
 export function removeSlide(template: Template, post: PostData, index: number) {
+  if (template.free) {
+    if (post.slides.length <= 1 || !post.slides[index]) return null;
+    return withSlides(
+      post,
+      post.slides.filter((_, i) => i !== index),
+    );
+  }
   const group = repeatGroup(template, post);
   if (!group || !isRepeated(template, post, index) || group.count <= group.min) return null;
   return withSlides(
@@ -153,11 +246,11 @@ export function removeSlide(template: Template, post: PostData, index: number) {
   );
 }
 
-/** Moves a repeated slide to another place among the repeated slides. */
+/** Moves a repeated slide among the repeated slides, or any slide of a free template anywhere. */
 export function moveSlide(template: Template, post: PostData, from: number, to: number) {
-  const group = repeatGroup(template, post);
-  if (!group || !isRepeated(template, post, from)) return null;
-  const target = Math.max(group.start, Math.min(group.end, to));
+  const range = moveRange(template, post, from);
+  if (!range) return null;
+  const target = Math.max(range.start, Math.min(range.end, to));
   if (target === from) return null;
   const slides = [...post.slides];
   const [slide] = slides.splice(from, 1);

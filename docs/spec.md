@@ -102,6 +102,10 @@ Step 3 is a shortcut, not a requirement: a template can be filled entirely by ha
   handwritten line) and image slots (cover, photo).
 - A carousel template has **fixed slides** (cover, closing) and a **repeating slide** (one per book),
   so it fits however many items you bring.
+- **Build your own** is the free template: no set order. You pick each slide from kinds made to go
+  together (covers, books in either style, a closing question), add, move and remove any of them,
+  and change a slide's kind with its words and photos carried over. Notes are placed into exactly
+  the slides you picked. Every slide is still a designed one; this is not a blank canvas.
 - Each slide kind has **layout variants** (the book slide has three: cover left, cover right, cover
   centred). Neighbouring slides alternate automatically; the user can switch any slide.
 - **Styling comes from the brand kit:** colours by role, the type pairing with its accent face, and

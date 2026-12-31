@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { bookRecap } from "@/slides/book-recap";
-import { validatePost } from "@/slides/post";
+import { buildYourOwn } from "@/slides/own";
+import { validatePost, withKinds } from "@/slides/post";
 import { sideBySide } from "@/slides/side-by-side";
 import { assemble } from "./assemble";
+import { describeTemplate } from "./prompt";
 import { findSlide } from "./note";
 import { type Placement, type PlacementPhoto, placementNoteSchema } from "./schema";
 
@@ -218,6 +220,45 @@ describe("assemble", () => {
     const { post, problems } = assemble(sideBySide, compareNotes, photos, placement);
     expect(post.slides[0].options).toEqual({ leftBook: "flat", rightBook: "thin" });
     expect(problems).toEqual(['slide 1 (compare): "leftBook" cannot be "enormous"']);
+  });
+});
+
+describe("assemble, into slides the person picked", () => {
+  const picked = withKinds(buildYourOwn, ["cover", "book", "book", "closing"]);
+  const placement = (books: number): Placement => ({
+    ...good,
+    slides: [good.slides[0], ...good.slides.slice(1, 1 + books), good.slides[5]],
+    instructions: [],
+    mismatches: [],
+  });
+
+  it("fills a kind's slides in turn, alternating their layouts", () => {
+    const { post, note, problems } = assemble(picked, notes, photos, placement(2));
+    expect(problems).toEqual([]);
+    expect(validatePost(post, buildYourOwn)).toEqual([]);
+    expect(post.template).toEqual({ id: "own", version: 1 });
+    expect(post.slides.map((s) => [s.kind, s.variant, s.slots.title])).toEqual([
+      ["cover", "notebook", "Five books later..."],
+      ["book", "left", "Night Ferry"],
+      ["book", "right", "Salt Year"],
+      ["closing", "notebook", undefined],
+    ]);
+    expect(note.mismatches).toEqual([]);
+  });
+
+  it("lists what does not fit the picked slides, and says so", () => {
+    const { post, note } = assemble(picked, notes, photos, placement(4));
+    expect(post.slides).toHaveLength(4);
+    expect(note.leftovers.map((l) => l.text).join("\n")).toContain("The Quiet Orchard");
+    expect(note.mismatches.map((m) => m.text)).toEqual([
+      "Your notes have more than these slides hold, so the rest are listed as not placed.",
+    ]);
+  });
+
+  it("describes a kind's slots once", () => {
+    const text = describeTemplate(picked);
+    expect(text).toContain('3. Kind "book" (Book), once. Slots as slide 2.');
+    expect(text.match(/- reaction/g)).toHaveLength(1);
   });
 });
 

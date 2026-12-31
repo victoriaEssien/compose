@@ -277,6 +277,23 @@ const picks: PostData = {
   ],
 };
 
+/** A post built slide by slide, mixing the two styles. */
+const own: PostData = {
+  template: { id: "own", version: 1 },
+  slides: [recap.slides[0], recap.slides[1], picks.slides[3], recap.slides[2], recap.slides[4]],
+};
+
+/** One made-up slide of each kind a free template offers, for the slide picker. */
+export const kindSamples: Record<string, Record<string, SlideData>> = {
+  own: {
+    cover: recap.slides[0],
+    "card-cover": { ...picks.slides[0], kind: "card-cover" },
+    book: recap.slides[1],
+    pick: picks.slides[1],
+    closing: recap.slides[4],
+  },
+};
+
 export const samples: { name: string; post: PostData }[] = [
   { name: "book-recap", post: recap },
   { name: "book-recap-long", post: long },
@@ -290,10 +307,12 @@ export const samples: { name: string; post: PostData }[] = [
   { name: "conversation-question", post: question },
   { name: "conversation-this-or-that", post: thisOrThat },
   { name: "recommendations", post: picks },
+  { name: "own", post: own },
 ];
 
 /** The made-up post each template is previewed with, and the slide that shows it best. */
 export const templateSamples: Record<string, { post: PostData; slide: number }> = {
+  own: { post: own, slide: 0 },
   "book-recap": { post: recap, slide: 1 },
   "side-by-side": { post: compare, slide: 0 },
   "pin-board": { post: board, slide: 0 },
@@ -306,6 +325,7 @@ export const templateSamples: Record<string, { post: PostData; slide: number }> 
 
 /** The made-up posts the Templates page shows for each template: every slide of each. */
 export const templateExamples: Record<string, PostData[]> = {
+  own: [own],
   "book-recap": [recap],
   recommendations: [picks],
   "reading-update": [update],
