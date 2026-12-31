@@ -29,6 +29,11 @@
     "recommendations-3": "ebbb355e1af9fc7feb77b972dfb3dff4a6236da49cd936ca0b0aaa219e1e4885",
     "recommendations-4": "77db8c3217b32ba7cf5bbabbd59adca6d339f517b824d7e92134b3ac103e1fde",
     "recommendations-5": "828e5dbc81ebc87c477808b614588e11ca002af7cdc2e47af14a8f26ac0e139d",
+    "own-1": "1230901c464f2320c47290d0e5824280713f833115540fe74c18ebd43672c807",
+    "own-2": "5e270a71018449dc3104dc124b36f56b659027e16a925a1b9a41bfa151a161c2",
+    "own-3": "48279b1a93dd8aac68a3bc988bb076d2c980c3fd452ebcd9964cff9027b49a4f",
+    "own-4": "df420b6972b47c104ff247d801eee8d3f0f172152b17d381f294aff0311f9487",
+    "own-5": "10e4d0ec3e1e93c5d3a57c0465f2833c6ce5608a5c39f7ca99e0bc6f87b09581",
     "editorial-book-recap-1": "700a8f1be1e0d9be7b557753107c45c45b003d7e966989c9396d4473041b140f",
     "editorial-book-recap-2": "60ff976d974083ae3f31ee8b5cafb5516fc0b34c0d41f8a7e274c64840e0ffe3",
     "editorial-book-recap-3": "c7ecbe998ad99f161928acad06f860158db4b075efb6a272283406debbe6adf9",
@@ -52,6 +57,11 @@
     "editorial-recommendations-3": "dadfedc92a66ff95dbf5d39811552ae81562b14e4f83d034aea8abac450679e0",
     "editorial-recommendations-4": "20fd7fef3bb05d375b8aa8ebbec7d5999f611ee92fc08d5029ab74a35aed7d77",
     "editorial-recommendations-5": "a4c6329e02e4fc90d50d8e8e293ad6dd7465ac455ae2b620922d72304664f81b",
+    "editorial-own-1": "700a8f1be1e0d9be7b557753107c45c45b003d7e966989c9396d4473041b140f",
+    "editorial-own-2": "60ff976d974083ae3f31ee8b5cafb5516fc0b34c0d41f8a7e274c64840e0ffe3",
+    "editorial-own-3": "8d12f57536d6dd688ce4764ba93a8dff9b3f546de8331a04f9d98e78b4bb8b04",
+    "editorial-own-4": "4ddb6ecce82c22ae0f6e858b558613db081cc20ab28c72747a7fef33d9030eac",
+    "editorial-own-5": "1b88d032c41d59428018cc75213430760c85fe868888ff3b72a1a1cd86facbcf",
     "modern-book-recap-1": "5563516163e3a125d62c4ecf3c1b80023a100e4449f5830e977dbd491ef3bd4c",
     "modern-book-recap-2": "3977244ccdf4482c569c05226238a2d2479cf8130b0b350da2bf8de1cb82a785",
     "modern-book-recap-3": "650d01e3ebcd41d8ae432a87136b1c10ecff9d323c7310a90f0c6b8d650e1d83",
@@ -74,6 +84,11 @@
     "modern-recommendations-2": "fc2c90f89b797180d7c656e88bb4caa60363559f4e090f4fb0d016a6a5d03a14",
     "modern-recommendations-3": "64b82720cd70daeeaf792814ec37dd687d5963248b8cb4a9027c742329d8797e",
     "modern-recommendations-4": "8390a3f93964672fa65f54a35565fe59120a07a6034837c3cec45550acf25a14",
-    "modern-recommendations-5": "69064f9b2d88b58064ae8aa5f13361d67e97c1010b4f641eddabe7ae1deb7ced"
+    "modern-recommendations-5": "69064f9b2d88b58064ae8aa5f13361d67e97c1010b4f641eddabe7ae1deb7ced",
+    "modern-own-1": "5563516163e3a125d62c4ecf3c1b80023a100e4449f5830e977dbd491ef3bd4c",
+    "modern-own-2": "3977244ccdf4482c569c05226238a2d2479cf8130b0b350da2bf8de1cb82a785",
+    "modern-own-3": "a9d83047dff8286453cb47050fd6a92f8d0fdbf13a85b27cf36a8420f9089004",
+    "modern-own-4": "6d6811d0ebd8efb488e7a147b855c9d74a4170a92e357bdcab3361b662394709",
+    "modern-own-5": "c097491f9a9c2d2c44952b3236fb51cc158972f29908ff01a4d9d4692c400ed0"
   }
 }
